@@ -14,6 +14,10 @@ const { preview = false } = Astro.props;
 const typical = r.stages.filter((s) => s.typical);
 const blind = r.stages.filter((s) => !s.typical);
 const ex = r.example;
+const nf = new Intl.NumberFormat('he-IL');
+const ils = (n: number) => `${nf.format(n)} ₪`;
+const sales = ex.sides.map((s) => s.customers * ex.dealValue);
+const diff = Math.max(...sales) - Math.min(...sales);
 
 function chartPath(points: { y: number }[], w = 300, h = 110) {
   const max = Math.max(...points.map((p) => p.y), 1);
@@ -56,32 +60,45 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
       </div>
     </figure>
 
-    <div class="ab" role="group" aria-labelledby="ab-title" data-ab>
-      <div class="ab__head">
-        <h3 id="ab-title" class="ab__title">{ex.title}</h3>
-        <p class="ab__note">{ex.note}</p>
+    <div class="vs" role="group" aria-labelledby="vs-title" data-vs>
+      <div class="vs__head">
+        <h3 id="vs-title" class="vs__title">{ex.title.map((line) => <span>{line}</span>)}</h3>
+        <p class="vs__intro">{ex.intro}</p>
+        <p class="vs__note">{ex.note}</p>
       </div>
-      <p class="ab__budget"><Icon name="wallet" size={20} />{ex.budget}</p>
-      <div class="ab__panels">
-        {ex.panels.map((p) => {
-          const max = Math.max(...p.rows.map((row) => row.value), 1);
-          return (
-            <figure class:list={['abp', `abp--${p.kind}`]}>
-              <figcaption class="abp__cap"><span class="abp__label">{p.label}</span><span class="abp__metric">{p.metric}</span></figcaption>
-              <ul class="abp__rows" role="list">
-                {p.rows.map((row, i) => (
-                  <li class:list={['abp__row', { 'is-win': p.win === i }]}>
-                    <span class="abp__name">{row.name}{p.win === i && ' '}{p.win === i && <span class="abp__tag">{p.tag}</span>}</span>
-                    <span class="abp__track" aria-hidden="true"><span class="abp__bar" style={`--w:${Math.round((row.value / max) * 100)}%;--d:${i}`}></span></span>
-                    <span class="abp__val"><b>{row.value}</b> {row.unit}</span>
-                    <span class="abp__cost">{row.cost}</span>
-                  </li>
-                ))}
+      <div class="vs__cards">
+        {ex.sides.map((s) => (
+          <div class:list={['vs__card', `vs__card--${s.kind}`]} role="group" aria-labelledby={`vs-${s.kind}`}>
+            <div class="vs__who">
+              <h4 id={`vs-${s.kind}`} class="vs__name" dir="auto">{s.name}</h4>
+              <p class="vs__method">{s.method}</p>
+            </div>
+            <div class="vs__row">
+              <p class="vs__lbl">{ex.labels.sees}: {s.metric}</p>
+              <ul class="vs__sees" role="list">
+                {s.sees.map((x) => <li class:list={{ 'is-pick': x.pick }}>{x.text}{x.pick && <Icon name="check" size={16} stroke={3} label="נבחר" />}</li>)}
               </ul>
-              <p class="abp__verdict"><Icon name={p.kind === 'real' ? 'check' : 'x'} size={18} stroke={3} />{p.verdict}</p>
-            </figure>
-          );
-        })}
+            </div>
+            <div class="vs__row">
+              <p class="vs__lbl">{ex.labels.decides}</p>
+              <p class="vs__decide">{s.decides}</p>
+            </div>
+            <div class="vs__row vs__row--gets">
+              <p class="vs__lbl">{ex.labels.gets}</p>
+              <p class="vs__count"><b>{s.customers}</b> לקוחות</p>
+              <span class="vs__ppl" aria-hidden="true">
+                {Array.from({ length: s.customers }, (_, i) => (
+                  <svg viewBox="0 0 24 24" focusable="false" style={`--i:${i}`}><circle cx="12" cy="7.5" r="4.5" /><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" /></svg>
+                ))}
+              </span>
+              <p class="vs__sales">{ils(s.customers * ex.dealValue)} מכירות</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="vs__bottom">
+        <p class="vs__line"><span class="vs__line-ic" aria-hidden="true"><Icon name="trending-up" size={22} stroke={2.5} /></span><span>ההפרש: <b>{ils(diff)}</b> במכירות, מאותו תקציב פרסום.</span></p>
+        <p class="vs__foot">{ex.footnote}</p>
       </div>
     </div>
 
@@ -147,42 +164,58 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
   .fn__stop span { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; background: var(--black); color: var(--white); border-radius: var(--r-pill); padding: 0.45rem 1rem; font-weight: 700; font-size: var(--t-sm); }
   .fn__stop :global(svg) { color: var(--orange); }
 
-  /* ---------- A/B example: mirrored bar charts (report counts leads, the register counts customers) ---------- */
-  .ab { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
-  .ab__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; }
-  .ab__title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; max-width: 26ch; }
-  .ab__note { font-size: var(--t-sm); font-weight: 600; color: var(--color-foreground); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); padding: 0.2rem 0.7rem; border-radius: var(--r-pill); }
-  .ab__budget { display: flex; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.25rem; font-weight: 600; }
-  .ab__budget :global(svg) { flex: none; color: var(--color-brand); }
-  .ab__panels { display: grid; gap: 1rem; }
+  /* ---------- Same budget, two ways to measure: "regular measurement" vs BoostRize ---------- */
+  .vs { --pd: 0; margin-top: clamp(3rem, 2rem + 3vw, 5rem); display: grid; gap: 1.25rem; grid-template-areas: 'head' 'cards' 'bottom'; }
+  .vs__head { grid-area: head; display: grid; gap: 0.65rem; justify-items: start; }
+  .vs__title { font-family: var(--display); font-weight: 900; font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); line-height: 1.08; letter-spacing: -0.01em; }
+  .vs__title span { display: block; }
+  .vs__intro { font-size: var(--t-base); line-height: 1.5; max-width: 46ch; }
+  .vs__note { font-size: var(--t-sm); font-weight: 600; box-shadow: inset 0 0 0 1px var(--color-border); padding: 0.2rem 0.7rem; border-radius: var(--r-pill); }
 
-  .abp { --pd: 0; margin: 0; display: grid; align-content: start; border-radius: var(--r-panel); padding: 1.25rem 1.1rem 1.1rem; }
-  .abp--report { background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-border); color: var(--color-foreground); }
-  .abp--real { background: var(--color-foreground); color: var(--color-on-dark); }
-  .abp__cap { display: grid; gap: 0.15rem; margin-bottom: 0.4rem; }
-  .abp__label { font-family: var(--display); font-weight: 800; font-size: var(--t-lg); line-height: 1.2; }
-  .abp__metric { font-size: var(--t-sm); font-weight: 600; }
-  .abp__rows { display: grid; }
-  .abp__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name name' 'bar val' 'cost cost'; align-items: center; column-gap: 0.75rem; row-gap: 0.3rem; padding-block: 0.8rem; }
-  .abp__name { grid-area: name; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 700; }
-  .abp__tag { font-size: 0.75rem; font-weight: 700; line-height: 1.4; padding: 0.1rem 0.55rem; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1.5px currentColor; }
-  .abp--real .abp__tag { background: var(--color-brand); color: var(--color-foreground); box-shadow: none; }
-  .abp__track { grid-area: bar; display: block; height: 20px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 2px currentColor; overflow: hidden; }
-  .abp__bar { display: block; height: 100%; width: var(--w); background: currentColor; border-radius: inherit; transform-origin: right center; }
-  .abp--real .is-win .abp__bar { background: var(--color-brand); }
-  .abp__val { grid-area: val; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .abp__val b { font-family: var(--display); font-weight: 800; font-size: var(--t-lg); line-height: 1; }
-  .abp__cost { grid-area: cost; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
-  .abp__verdict { display: flex; gap: 0.55rem; align-items: flex-start; margin-top: 0.4rem; padding-top: 0.9rem; font-weight: 600; line-height: 1.45; }
-  .abp__verdict :global(svg) { flex: none; margin-top: 0.15rem; }
-  /* doubt vs. certainty: dashed rule under the report, solid rule under the real numbers */
-  .abp--report .abp__verdict { border-top: 2px dashed currentColor; }
-  .abp--real .abp__verdict { border-top: 2px solid currentColor; }
-  .abp--real .abp__verdict :global(svg) { color: var(--color-brand); }
+  /* both cards side by side on every screen, rows aligned with subgrid so the eye compares line by line */
+  .vs__cards { grid-area: cards; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 0.625rem; }
+  .vs__card { grid-row: span 4; display: grid; grid-template-rows: subgrid; row-gap: 0; border-radius: var(--r-panel); padding: 1rem 0.85rem 1.1rem; }
+  .vs__card--report { background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-border); }
+  .vs__card--real { background: var(--color-foreground); color: var(--color-on-dark); }
+  .vs__who { padding-bottom: 0.75rem; }
+  .vs__name { font-family: var(--display); font-weight: 800; font-size: var(--t-lg); line-height: 1.15; }
+  .vs__method { font-size: var(--t-sm); font-weight: 600; line-height: 1.35; margin-top: 0.2rem; }
+  .vs__row { display: grid; gap: 0.3rem; align-content: start; padding-block: 0.7rem; border-top: 1px solid currentColor; }
+  .vs__lbl { font-size: 0.8125rem; font-weight: 700; }
+  .vs__sees { display: grid; gap: 0.2rem; font-size: var(--t-sm); line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .vs__sees li { display: flex; align-items: center; gap: 0.3rem; }
+  .vs__sees li.is-pick { font-weight: 800; }
+  .vs__sees :global(svg) { flex: none; }
+  .vs__card--real .vs__sees :global(svg) { color: var(--color-brand); }
+  .vs__decide { font-weight: 700; line-height: 1.35; }
+  .vs__row--gets { padding-bottom: 0; }
+  .vs__count { display: flex; align-items: baseline; gap: 0.35rem; font-weight: 700; }
+  .vs__count b { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 2rem + 2.5vw, 3.75rem); line-height: 1; }
+  .vs__card--real .vs__count b { color: var(--color-brand); }
+  .vs__ppl { display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(4 * 22px + 3 * 4px); min-height: 22px; }
+  .vs__ppl svg { width: 22px; height: 22px; fill: currentColor; }
+  .vs__card--real .vs__ppl svg { fill: var(--color-brand); }
+  .vs__sales { font-size: var(--t-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  /* one reveal: bars grow when the chart scrolls into view (JS adds .is-anim only if motion is allowed) */
-  .ab:global(.is-anim) .abp__bar { transform: scaleX(0); }
-  .ab:global(.is-anim) .abp:global(.is-in) .abp__bar { transform: none; transition: transform 900ms var(--ease); transition-delay: calc(var(--pd) * 650ms + var(--d) * 160ms + 120ms); }
+  .vs__bottom { grid-area: bottom; display: grid; gap: 0.45rem; }
+  .vs__line { display: flex; align-items: flex-start; gap: 0.65rem; font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 1rem + 0.9vw, 1.5rem); line-height: 1.3; }
+  .vs__line b { font-weight: 900; white-space: nowrap; }
+  .vs__line-ic { flex: none; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); }
+  .vs__foot { font-size: var(--t-sm); padding-inline-start: calc(2.3rem + 0.65rem); }
+
+  /* small phones (≤360px): keep both cards side by side without overflowing */
+  @media (max-width: 360px) {
+    .vs__cards { column-gap: 0.5rem; }
+    .vs__card { padding: 0.9rem 0.65rem 1rem; }
+    .vs__name { font-size: 1.2rem; }
+    .vs__sees { font-size: 0.8125rem; }
+    .vs__ppl svg { width: 20px; height: 20px; }
+    .vs__ppl { max-width: calc(4 * 20px + 3 * 4px); }
+  }
+
+  /* one reveal: the customers "arrive" one by one when each card scrolls into view (JS adds .is-anim only if motion is allowed) */
+  .vs:global(.is-anim) .vs__ppl svg { opacity: 0; transform: scale(0.4); }
+  .vs:global(.is-anim) .vs__card:global(.is-in) .vs__ppl svg { opacity: 1; transform: none; transition: opacity 260ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--pd) * 450ms + var(--i) * 90ms + 150ms); }
 
   :global(.measure__shot), :global(.measure__case) { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); max-width: 980px; }
 
@@ -212,24 +245,26 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
     .fn__stop { padding: 0 1rem; }
     .fn__stop::before { inset-inline: auto; inset-block: 0; top: 0; left: 50%; border-top: 0; border-left: 2px dashed var(--black); }
     .fn__stop span { writing-mode: horizontal-tb; max-width: 9rem; text-align: center; line-height: 1.3; }
-    .ab__panels { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-    .abp { padding: 1.75rem 1.75rem 1.5rem; }
-    .abp--real { --pd: 1; }
-    .abp__track { height: 24px; }
-    .abp__val b { font-size: var(--d-sm); }
-    .abp__verdict { font-size: var(--t-md); }
+    .vs { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); grid-template-areas: 'head cards' 'bottom cards'; column-gap: 3.5rem; row-gap: 2rem; align-items: start; }
+    .vs__bottom { align-self: end; }
+    .vs__cards { column-gap: 1.25rem; }
+    .vs__card { padding: 1.5rem 1.5rem 1.6rem; }
+    .vs__card--real { --pd: 1; }
+    .vs__sees { font-size: var(--t-base); }
+    .vs__ppl { max-width: calc(4 * 28px + 3 * 6px); gap: 6px; min-height: 28px; }
+    .vs__ppl svg { width: 28px; height: 28px; }
     .cases__grid { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 
 <script>
-  // הגרפים "גדלים" פעם אחת כשהם נכנסים למסך. בלי JS, או עם הפחתת תנועה, הם מוצגים מלאים מההתחלה.
-  const ab = document.querySelector<HTMLElement>('[data-ab]');
-  if (ab && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && ab.getBoundingClientRect().top > innerHeight) {
-    ab.classList.add('is-anim');
+  // הלקוחות "מגיעים" אחד אחד כשהכרטיס נכנס למסך. בלי JS, או עם הפחתת תנועה, הם מוצגים מההתחלה.
+  const vs = document.querySelector<HTMLElement>('[data-vs]');
+  if (vs && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && vs.getBoundingClientRect().top > innerHeight) {
+    vs.classList.add('is-anim');
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }, { threshold: 0.55 });
-    ab.querySelectorAll('.abp').forEach((p) => io.observe(p));
+    }, { threshold: 0.5 });
+    vs.querySelectorAll('.vs__card').forEach((c) => io.observe(c));
   }
 </script>
