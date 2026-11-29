@@ -19,22 +19,31 @@ const poster = v.file ? v.poster : preview ? previewMedia.poster : '';
 const secs = v.file ? v.duration ?? 0 : 0;
 const dur = secs ? (secs < 60 ? `${secs} שניות` : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} דקות`) : '';
 const videoTitle = 'סרטון היכרות עם BoostRize';
+/** 'תתחילו לספור *עסקאות*.' → text parts, *…* = emphasis word */
+const parseLine = (l: string) =>
+  l.split(/(\*[^*]+\*)/).filter(Boolean).map((t) => (t.startsWith('*') && t.endsWith('*') ? { em: true, t: t.slice(1, -1) } : { em: false, t }));
+/** teaser text with the real video duration ({dur}); without a duration the "ב-{dur}" part is dropped */
+const teaser = (k: string) => {
+  const t = plain(hero.teasers[k] || '');
+  return dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').replace('{dur}', '');
+};
 ---
 <section class="hero" id="top" data-hero data-section="hero" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
     <div class="hero__head">
       <h1 id="hero-title" class="hero__title display" data-experiment="hero_headline">
-        {variants.map(([key, text], i) => {
-          const lines = plain(text).split(/(?<=\.)\s+/);
-          return (
-            <span data-variant={key} hidden={i !== 0}>
-              {lines.map((l, j) => <span class="hero__line" style={`--d:${j * 110}ms`}>{l}</span>)}
-            </span>
-          );
-        })}
+        {variants.map(([key, text], i) => (
+          <span data-variant={key} hidden={i !== 0}>
+            {text.split('|').map((line, j) => (
+              <span class="hero__line" style={`--d:${j * 110}ms;--fit:${hero.headlineFit[key]?.[j] ?? 10}`}>
+                {parseLine(line).map((p) => (p.em ? <em class="hero__em">{p.t}</em> : p.t))}
+              </span>
+            ))}
+          </span>
+        ))}
       </h1>
       <p class="hero__sub" data-experiment="hero_headline">
-        {variants.map(([key], i) => <span data-variant={key} hidden={i !== 0}>{hero.teasers[key]}</span>)}
+        {variants.map(([key], i) => <span data-variant={key} hidden={i !== 0}>{teaser(key)}</span>)}
       </p>
     </div>
 
@@ -113,18 +122,24 @@ const videoTitle = 'סרטון היכרות עם BoostRize';
   @media (min-width: 960px) { .hero { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
 
   .hero__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'video' 'cta' 'fit' 'tools'; }
-  .hero__head { grid-area: head; }
+  .hero__head { grid-area: head; container-type: inline-size; }
   .hero__grid > .vsl { grid-area: video; }
   .hero__cta { grid-area: cta; }
   .hero__fit { grid-area: fit; }
   .hero__tools { grid-area: tools; }
 
-  .hero__title { font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.08; max-width: 17ch; }
+  /* Headline: every line is sized to fill the full width of its column (100cqi = column width; --fit per line from home.ts).
+     Phones: the full screen width. Desktop: capped by --line-max so short lines don't get huge. */
+  .hero__title { --line-max: 5.2rem; font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.02; }
   .hero__title > span[hidden], .hero__sub > span[hidden] { display: none; }
   .hero__title > span { display: block; }
-  .hero__line { display: block; text-wrap: balance; animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
+  .hero__line { display: block; white-space: nowrap; font-size: min(calc(var(--fit) * 1cqi), var(--line-max)); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
+  .hero__line + .hero__line { margin-top: 0.12em; }
+  @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } }
+  /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
+  .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
-  .hero__sub { margin-top: 0.9rem; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem); font-weight: 600; line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
+  .hero__sub { margin-top: 1.4rem; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem); font-weight: 600; line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
 
   /* The VSL: the biggest thing on the first screen */
   .vsl { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: var(--color-foreground); border: 3px solid var(--color-foreground); }
@@ -172,7 +187,7 @@ const videoTitle = 'סרטון היכרות עם BoostRize';
       align-items: start;
     }
     .hero__grid > .vsl { align-self: center; }
-    .hero__title { font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); max-width: none; }
+    .hero__title { --line-max: 4.6rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
   }
   @media (prefers-reduced-motion: reduce) {
     .vsl__btn::after { animation: none; opacity: 0; }
