@@ -6,6 +6,12 @@ import Footer from '../components/Footer.astro';
 import MobileCta from '../components/MobileCta.astro';
 import { site } from '../config/site';
 import { faqSection, services } from '../content/home';
+import { slot } from '../content/media';
+import { withBase } from '../lib/text';
+
+// The VSL poster is the first big image on the page: load it early (LCP on phones)
+const vsl = slot('vsl');
+const vslPoster = vsl.file && vsl.poster ? withBase(`media/${vsl.poster}`) : '';
 
 const siteUrl = `${(Astro.site?.toString() || '').replace(/\/$/, '')}${import.meta.env.BASE_URL.replace(/\/?$/, '/')}`;
 const faqSchema = {
@@ -35,6 +41,7 @@ const servicesSchema = {
   description="סוכנות שיווק דיגיטלי לניהול קמפיינים בגוגל, פייסבוק, אינסטגרם וטיקטוק, עם מדידה מקצה לקצה, דוחות שקופים ואוטומציות. מתאמים שיחת אסטרטגיה."
   schema={[faqSchema, servicesSchema]}
 >
+  {vslPoster && <link slot="head" rel="preload" as="image" href={vslPoster} fetchpriority="high" />}
   <Header slot="header" />
   <HomeSections />
   <Footer slot="footer" />

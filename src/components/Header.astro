@@ -9,8 +9,8 @@ const { home = true } = Astro.props;
 const h = (id: string) => (home ? `#${id}` : `${withBase('/')}#${id}`);
 const links = [
   { label: 'שירותים', href: h('services') },
-  { label: 'איך עובדים', href: h('process') },
   { label: 'למי זה מתאים', href: h('fit') },
+  { label: 'איך עובדים', href: h('process') },
   { label: 'אודות', href: h('about') },
   { label: 'שאלות', href: h('faq') },
 ];

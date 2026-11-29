@@ -1,0 +1,24 @@
+---
+/** Closing CTA: sends visitors who read to the end back up to the quiz (the quiz sits right under the VSL). */
+import Icon from './Icon.astro';
+import { whatsappUrl } from '../config/site';
+---
+<section class="band band--black final" aria-labelledby="final-title" data-section="final-cta">
+  <div class="wrap final__inner">
+    <h2 id="final-title" class="h-section">מוכנים לבדוק איפה השיווק נתקע?</h2>
+    <p class="lede">שאלון של פחות מדקה, ובסוף מקבלים מאיתנו כיוון ראשון לשיפור.</p>
+    <div class="final__ctas">
+      <a class="btn btn--action btn--lg" href="#contact" data-cta="final-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+      {whatsappUrl && <a class="btn btn--whatsapp btn--lg" href={whatsappUrl} target="_blank" rel="noopener" data-cta="final-whatsapp"><Icon name="whatsapp" size={22} />שליחת הודעה בוואטסאפ</a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .final__inner { display: grid; gap: 1.25rem; justify-items: start; }
+  .final__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  @media (max-width: 600px) {
+    .final__ctas { display: grid; justify-self: stretch; }
+    .final__ctas .btn { width: 100%; }
+  }
+</style>

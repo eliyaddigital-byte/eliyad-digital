@@ -15,9 +15,9 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 
 ## Non-negotiable brand rules
 - Exactly four interface colors: `#FAF8F5` background (~70%), `#161616` foreground (~15%), `#EE751B` brand (~5%), `#2563EB` action (≤10%).
-- **One client-approved exception (2026-11-29): WhatsApp green `#25D366`** (`--color-whatsapp`, class `.btn--whatsapp`, label + icon `#161616` = 9.1:1; white text would fail AA). Only on buttons that open WhatsApp (header, mobile menu, sticky-bar icon, hero calculator, video, process, FAQ, quiz submit/"open WhatsApp", thank-you) and on the WhatsApp icon of a WhatsApp text link (footer `.ftr__whatsapp`, client request 2026-11-29). Never for text, other icons, charts, graphics or backgrounds.
+- **One client-approved exception (2026-11-29): WhatsApp green `#25D366`** (`--color-whatsapp`, class `.btn--whatsapp`, label + icon `#161616` = 9.1:1; white text would fail AA). Only on buttons that open WhatsApp (header, mobile menu, sticky-bar icon, calculator, process, FAQ, closing CTA, quiz submit/"open WhatsApp", thank-you) and on the WhatsApp icon of a WhatsApp text link (footer `.ftr__whatsapp`, client request 2026-11-29). Never for text, other icons, charts, graphics or backgrounds.
 - Defined once in `src/styles/global.css :root`; components use `var(--color-*)` only. No other HEX/RGB/HSL, no gray/red/purple, no other green, no gradients, no new hover/active colors.
-- **Blue (`.btn--action`, text #FAF8F5) only for the main non-WhatsApp conversion buttons**: the quiz/lead-form entry CTAs (hero, sticky bar), booking, callback, the FAQ phone-call button ("התקשרו", client request 2026-11-29), and links leading straight to them. Graphics/infographics use carbon + orange only (no blue, no green).
+- **Blue (`.btn--action`, text #FAF8F5) only for the main non-WhatsApp conversion buttons**: the quiz/lead-form entry CTAs (hero under the VSL, VSL end card, sticky bar, closing CTA), booking, callback, the FAQ phone-call button ("התקשרו", client request 2026-11-29), and links leading straight to them. Graphics/infographics use carbon + orange only (no blue, no green).
 - Orange is never a large background and never normal text on light grounds.
 - Original logo `public/brand/boostrize-logo.png`: never recolor; show it on light grounds only.
 - States/errors use borders, icons, text, motion – never extra colors.
@@ -25,6 +25,7 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 
 ## Product rules (from the client)
 - **Mobile first**: most leads come from phones. Check every change at 390px first, then 768 and 1440.
+- **VSL-first homepage (2026-11-29)**: short headline → the VSL as the biggest thing on the first screen (`Hero.astro`, video file and duration in `src/content/media.ts` slot `vsl`) → quiz CTA → the quiz section → what we do → why we're different → advantages → the rest → closing CTA back to the quiz. Keep the VSL first; don't push it down. Section order lives in `src/components/HomeSections.astro`.
 - Target customer: average deal ≥ ₪5,000, ad budget ≥ ₪3,000/month, has advertised before.
 - No LinkedIn campaigns (don't mention LinkedIn as a service).
 - Never invent clients, testimonials, numbers or certifications. Illustrative numbers must be labeled "דוגמה להמחשה".

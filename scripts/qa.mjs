@@ -111,7 +111,8 @@ for (const [vpName, vp] of Object.entries(viewports)) {
   checks.calculator = await page.evaluate(() => ({ cpa: document.querySelector('[data-res="cpa"]')?.textContent, waHasNumbers: document.querySelector('[data-calc-wa]')?.getAttribute('href')?.includes('20%25') }));
   await page.click('.qa summary');
   checks.faqOpens = await page.evaluate(() => document.querySelector('.qa')?.hasAttribute('open'));
-  await page.evaluate(() => scrollTo({ top: 1600, behavior: 'instant' }));
+  // below the quiz (VSL-first: the quiz is right under the hero, and the sticky bar hides while it is on screen)
+  await page.evaluate(() => scrollTo({ top: (document.getElementById('results')?.offsetTop ?? 1600), behavior: 'instant' }));
   await page.waitForTimeout(500);
   checks.stickyCtaVisible = await page.evaluate(() => document.querySelector('[data-mobile-cta]')?.classList.contains('is-visible'));
   const dl = await page.evaluate(() => window.dataLayer.filter((e) => e && e.event).map((e) => e.event));

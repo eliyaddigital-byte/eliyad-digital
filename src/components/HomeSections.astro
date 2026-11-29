@@ -1,27 +1,32 @@
 ---
-/** כל סקשני עמוד הבית. preview=true מציג את כל מקומות המדיה עם סרטון הדוגמה ותוויות (עמוד /media-preview/) */
+/**
+ * כל סקשני עמוד הבית. preview=true מציג את כל מקומות המדיה עם סרטון הדוגמה ותוויות (עמוד /media-preview/)
+ * סדר VSL-first (החלטת הלקוח, 29.11.2026): סרטון → שאלון → מה אנחנו עושים → למה אנחנו שונים → יתרונות → שאר הרבדים
+ */
 import Hero from './Hero.astro';
-import Pains from './Pains.astro';
-import Vsl from './Vsl.astro';
+import LeadForm from './LeadForm.astro';
 import Services from './Services.astro';
+import Pains from './Pains.astro';
 import Results from './Results.astro';
-import Process from './Process.astro';
+import Calculator from './Calculator.astro';
 import Benefits from './Benefits.astro';
+import Process from './Process.astro';
 import About from './About.astro';
 import Testimonials from './Testimonials.astro';
 import Faq from './Faq.astro';
-import LeadForm from './LeadForm.astro';
+import FinalCta from './FinalCta.astro';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 ---
 <Hero preview={preview} />
-<Pains />
-<Vsl preview={preview} />
+<LeadForm preview={preview} />
 <Services />
+<Pains />
 <Results preview={preview} />
-<Process preview={preview} />
+<Calculator />
 <Benefits />
+<Process preview={preview} />
 <About preview={preview} />
 <Testimonials preview={preview} />
 <Faq />
-<LeadForm preview={preview} />
+<FinalCta />

@@ -47,9 +47,8 @@ matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matc
 
 /* Active nav link */
 const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav] a[href*="#"]')];
-const sections = navLinks
-  .map((a) => document.getElementById(a.hash.slice(1)))
-  .filter((s): s is HTMLElement => Boolean(s));
+// Observe every section with an id, so a section that has no menu item (calculator, comparison…) clears the highlight
+const sections = navLinks.length ? [...document.querySelectorAll<HTMLElement>('section[id]')] : [];
 if (sections.length && 'IntersectionObserver' in window) {
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((e) => {

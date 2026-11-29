@@ -19,6 +19,7 @@ export type MediaSlot = {
   aspect: string; // יחס תצוגה, לדוגמה '16 / 9'
   file: string; // קובץ ב-public/media (ריק = לא מוצג באתר)
   poster?: string; // לסרטון: תמונת פתיחה ב-public/media
+  duration?: number; // לסרטון: אורך בשניות (מוצג על כפתור ההפעלה). מחליפים סרטון? מעדכנים גם את זה
   w?: number; // לתמונה: רוחב וגובה אמיתיים בפיקסלים (מונע קפיצת עמוד בטעינה)
   h?: number;
 };
@@ -27,8 +28,10 @@ export type MediaSlot = {
 export const previewMedia = { file: 'intro-720.mp4', poster: 'intro-poster.jpg' };
 
 export const mediaSlots: MediaSlot[] = [
-  { n: 1, id: 'hero', label: 'ויז׳ואל ראשי ליד הכותרת: סרטון קצר שלך או של העבודה', kind: 'either', aspect: '4 / 5', file: '' },
-  { n: 2, id: 'vsl', label: 'סרטון היכרות / מכירה (VSL): 1–3 דקות, אתה מדבר אל המצלמה', kind: 'video', aspect: '16 / 9', file: 'intro-720.mp4', poster: 'intro-poster.jpg' },
+  // #1 לא בשימוש מאז שה-VSL הוא החלק הראשון בעמוד (29.11.2026)
+  { n: 1, id: 'hero', label: 'לא בשימוש: ה-VSL (#2) הוא הוויז׳ואל הראשי', kind: 'either', aspect: '4 / 5', file: '' },
+  // #2 ה-VSL: החלק הראשון בעמוד הבית, מיד מתחת לכותרת
+  { n: 2, id: 'vsl', label: 'סרטון מכירה (VSL) בראש העמוד: 1–3 דקות, אתה מדבר אל המצלמה', kind: 'video', aspect: '16 / 9', file: 'intro-720.mp4', poster: 'intro-poster.jpg', duration: 36 },
   { n: 3, id: 'dashboard', label: 'צילום מסך אמיתי של דשבורד או דוח ביצועים (בלי שמות לקוחות)', kind: 'image', aspect: '16 / 10', file: '' },
   // 4 + 5: תמונות סטילס מתוך סרטון ההיכרות (20261121_184322.mp4), חיתוך והקטנה בלבד, בלי שינוי צבעים
   { n: 4, id: 'process', label: 'תמונה מעבודה: פגישת אסטרטגיה, עבודה מול המחשב, הצוות', kind: 'either', aspect: '5 / 4', file: 'process.webp', w: 1000, h: 800 },
