@@ -30,7 +30,7 @@ const show = Boolean(file);
         </video>
       )
     ) : (
-      <img src={withBase(`media/${file}`)} alt={alt} loading="lazy" decoding="async" width="1200" height="900" />
+      <img src={withBase(`media/${file}`)} alt={alt} loading="lazy" decoding="async" width={s.file ? s.w ?? 1200 : 1200} height={s.file ? s.h ?? 900 : 900} />
     )}
     {preview && !s.file && (
       <figcaption class="mslot__tag"><b>#{s.n}</b> {s.label}</figcaption>

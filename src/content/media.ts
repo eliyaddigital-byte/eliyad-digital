@@ -19,6 +19,8 @@ export type MediaSlot = {
   aspect: string; // יחס תצוגה, לדוגמה '16 / 9'
   file: string; // קובץ ב-public/media (ריק = לא מוצג באתר)
   poster?: string; // לסרטון: תמונת פתיחה ב-public/media
+  w?: number; // לתמונה: רוחב וגובה אמיתיים בפיקסלים (מונע קפיצת עמוד בטעינה)
+  h?: number;
 };
 
 /** סרטון הדוגמה שמוצג בכל המקומות בעמוד התצוגה */
@@ -28,8 +30,9 @@ export const mediaSlots: MediaSlot[] = [
   { n: 1, id: 'hero', label: 'ויז׳ואל ראשי ליד הכותרת: סרטון קצר שלך או של העבודה', kind: 'either', aspect: '4 / 5', file: '' },
   { n: 2, id: 'vsl', label: 'סרטון היכרות / מכירה (VSL): 1–3 דקות, אתה מדבר אל המצלמה', kind: 'video', aspect: '16 / 9', file: 'intro-720.mp4', poster: 'intro-poster.jpg' },
   { n: 3, id: 'dashboard', label: 'צילום מסך אמיתי של דשבורד או דוח ביצועים (בלי שמות לקוחות)', kind: 'image', aspect: '16 / 10', file: '' },
-  { n: 4, id: 'process', label: 'תמונה מעבודה: פגישת אסטרטגיה, עבודה מול המחשב, הצוות', kind: 'either', aspect: '4 / 3', file: '' },
-  { n: 5, id: 'founder', label: 'תמונה שלך (או סרטון קצר) לאזור האודות', kind: 'either', aspect: '4 / 5', file: '' },
+  // 4 + 5: תמונות סטילס מתוך סרטון ההיכרות (20261121_184322.mp4), חיתוך והקטנה בלבד, בלי שינוי צבעים
+  { n: 4, id: 'process', label: 'תמונה מעבודה: פגישת אסטרטגיה, עבודה מול המחשב, הצוות', kind: 'either', aspect: '5 / 4', file: 'process.webp', w: 1000, h: 800 },
+  { n: 5, id: 'founder', label: 'תמונה שלך (או סרטון קצר) לאזור האודות', kind: 'either', aspect: '4 / 5', file: 'founder.webp', w: 720, h: 900 },
   { n: 6, id: 'testimonial-1', label: 'סרטון המלצה של לקוח #1', kind: 'video', aspect: '9 / 16', file: '' },
   { n: 7, id: 'testimonial-2', label: 'סרטון המלצה של לקוח #2', kind: 'video', aspect: '9 / 16', file: '' },
   { n: 8, id: 'testimonial-3', label: 'סרטון המלצה של לקוח #3', kind: 'video', aspect: '9 / 16', file: '' },
