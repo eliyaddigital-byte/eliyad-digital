@@ -6,7 +6,7 @@
  *
  *   Approved:  #FAF8F5  #161616  #EE751B  #2563EB   (case-insensitive, also as %23… in data URIs)
  *   + client-approved exception (2026-11-29): #25D366 WhatsApp green, defined once as
- *     --color-whatsapp and used ONLY by .btn--whatsapp / buttons that open WhatsApp.
+ *     --color-whatsapp and used ONLY by .btn--whatsapp / buttons that open WhatsApp and the WhatsApp icon of a WhatsApp link (.ftr__whatsapp).
  *   Allowed keywords: transparent, currentColor, inherit, var(--…)
  *
  * Not scanned (real/official assets that must not be recolored):
@@ -62,7 +62,7 @@ for (const f of files) {
     }
     // WhatsApp green: only the token itself and the .btn--whatsapp / WhatsApp-button rules may reference it
     if (/--color-(?:on-)?whatsapp/.test(clean) && !/^\s*--color-(?:on-)?whatsapp\s*:/.test(clean) && !/whatsapp|mcta__icon/i.test(clean.split('var(--color-')[0])) {
-      problems.push(`${relative('.', f)}:${i + 1}  --color-whatsapp is reserved for buttons that open WhatsApp`);
+      problems.push(`${relative('.', f)}:${i + 1}  --color-whatsapp is reserved for WhatsApp buttons and WhatsApp-link icons`);
     }
     for (const m of clean.matchAll(fnRe)) problems.push(`${relative('.', f)}:${i + 1}  color function ${m[0].slice(0, 40)}`);
     const noVars = clean.replace(/var\(--[\w-]+(?:,[^)]*)?\)/g, '').replace(/--[\w-]+\s*:/g, '');

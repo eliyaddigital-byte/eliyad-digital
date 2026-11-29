@@ -16,14 +16,14 @@ This skill is how those rules are implemented and enforced in **this** codebase.
 | `--color-brand` | #EE751B | ~5%: logo, icons, selected graphics. Never normal text on light (2.7:1). OK as text on #161616 |
 | `--color-action` | #2563EB | ≤10%: main conversion buttons ONLY, text #FAF8F5 (4.95:1) |
 
-**Client-approved exception (2026-11-29):** `--color-whatsapp` #25D366 with `--color-on-whatsapp` (= #161616, 9.1:1; white text would be 1.9:1 and fail AA). Used only through `.btn--whatsapp` (and the sticky-bar WhatsApp circle `.mcta__icon`) on buttons that open WhatsApp. Never text, icons, charts, graphics or backgrounds. `check:colors` flags any other use of the token.
+**Client-approved exception (2026-11-29):** `--color-whatsapp` #25D366 with `--color-on-whatsapp` (= #161616, 9.1:1; white text would be 1.9:1 and fail AA). Used only through `.btn--whatsapp` (and the sticky-bar WhatsApp circle `.mcta__icon`) on buttons that open WhatsApp, plus the WhatsApp icon of the footer WhatsApp link (`.ftr__whatsapp`, client request 2026-11-29). Never text, other icons, charts, graphics or backgrounds. `check:colors` flags any other use of the token.
 
 Aliases: `--color-on-action`, `--color-on-dark`, `--color-surface`, `--color-border`. Legacy aliases (`--white`, `--black`, `--orange`, `--fog`, `--slate`, `--line`…) all resolve to the four tokens; prefer the `--color-*` names in new code.
 The HEX values are defined **once**, in `src/styles/global.css :root`. Components use `var(--color-*)` only.
 
 ## Blue = conversion, green = WhatsApp, nothing else
 - `btn btn--whatsapp` (green, carbon label + WhatsApp icon): every button that opens WhatsApp – header, mobile menu, sticky-bar icon, hero calculator "send", VSL, process CTA, FAQ, quiz submit ("שליחה בוואטסאפ") and the quiz "open WhatsApp" link, thank-you page.
-- `btn btn--action` (blue): the other main conversion actions – hero quiz CTA, mobile sticky quiz CTA, booking/callback, and links that lead straight to the lead form.
+- `btn btn--action` (blue): the other main conversion actions – hero quiz CTA, mobile sticky quiz CTA, booking/callback, the FAQ phone-call button ("התקשרו"), and links that lead straight to the lead form.
 Never blue or green for headings, icons, cards, backgrounds, charts/infographics, ordinary links, quiz "המשך" steps or secondary actions (those are `btn--black` / `btn--outline`). Infographics are carbon + orange only.
 One priority per decision area; don't add blue elements to "reach" 10%.
 

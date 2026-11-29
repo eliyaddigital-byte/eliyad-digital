@@ -47,7 +47,7 @@ axe-core (WCAG 2.0–2.2 A/AA + best practices): **0 violations** at 1440 and 39
 
 ## Update – WhatsApp green exception + infographics (2026-11-29, later the same day)
 The client asked for every WhatsApp button to be WhatsApp green. This is the only approved fifth color.
-- Token `--color-whatsapp: #25D366` + `--color-on-whatsapp` (= #161616), class `.btn--whatsapp`, sticky-bar circle `.mcta__icon`.
+- Token `--color-whatsapp: #25D366` + `--color-on-whatsapp` (= #161616), class `.btn--whatsapp`, sticky-bar circle `.mcta__icon`, and the WhatsApp icon of the footer WhatsApp link `.ftr__whatsapp` (client request 2026-11-29; decorative next to the "וואטסאפ" label).
 - Applied to the 9 buttons that open WhatsApp: header, mobile menu, sticky bar icon, hero calculator, video, process CTA, FAQ, quiz submit ("שליחה בוואטסאפ") + quiz "open WhatsApp", thank-you page. Blue now stays only on the quiz entry CTAs (hero, sticky bar).
 - Contrast: #161616 on #25D366 = **9.1:1** ✓ (label + icon). #FAF8F5 on #25D366 = 1.9:1 → not used. Green vs. warm white ground = 1.9:1; the buttons are identified by their text label (WCAG 1.4.11 does not require the boundary contrast); on carbon grounds 9.1:1.
 - `check:colors` approves #25D366 and flags `--color-whatsapp` used outside WhatsApp-button rules.

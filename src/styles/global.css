@@ -13,7 +13,7 @@
   --color-action: #2563EB;      /* Action Blue ≤10% – main conversion buttons ONLY */
 
   /* ---- Client-approved exception (2026-11-29) ----
-     WhatsApp green ONLY for buttons that open WhatsApp. Never for text, graphics, icons or backgrounds.
+     WhatsApp green ONLY for buttons that open WhatsApp + the WhatsApp icon of a WhatsApp link (footer). Never for text, graphics, other icons or backgrounds.
      Label + icon are carbon: #161616 on #25D366 = 9.1:1 (white text would be 1.9:1 and fail WCAG AA). */
   --color-whatsapp: #25D366;
   --color-on-whatsapp: var(--color-foreground);
