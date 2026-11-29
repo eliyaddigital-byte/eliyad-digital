@@ -32,15 +32,21 @@ const teaser = (k: string) => {
   <div class="wrap hero__grid">
     <div class="hero__head">
       <h1 id="hero-title" class="hero__title display" data-experiment="hero_headline">
-        {variants.map(([key, text], i) => (
-          <span data-variant={key} hidden={i !== 0}>
-            {text.split('|').map((line, j) => (
-              <span class="hero__line" style={`--d:${j * 110}ms;--fit:${hero.headlineFit[key]?.[j] ?? 10}`}>
-                {parseLine(line).map((p) => (p.em ? <em class="hero__em">{p.t}</em> : p.t))}
-              </span>
-            ))}
-          </span>
-        ))}
+        {variants.map(([key, text], i) => {
+          const lines = text.split('|');
+          const fits = hero.headlineFit[key] ?? [];
+          const setupFit = Math.min(...lines.slice(0, -1).map((_, j) => fits[j] ?? 10));
+          const punchFit = fits[lines.length - 1] ?? setupFit * 1.5;
+          return (
+            <span data-variant={key} hidden={i !== 0} style={`--s-fit:${setupFit};--p-fit:${punchFit}`}>
+              {lines.map((line, j) => (
+                <span class:list={['hero__line', { 'hero__line--punch': j === lines.length - 1 }]} style={`--d:${j * 110}ms`}>
+                  {parseLine(line).map((p) => (p.em ? <em class="hero__em">{p.t}</em> : p.t))}
+                </span>
+              ))}
+            </span>
+          );
+        })}
       </h1>
       <p class="hero__sub" data-experiment="hero_headline">
         {variants.map(([key], i) => <span data-variant={key} hidden={i !== 0}>{teaser(key)}</span>)}
@@ -128,14 +134,15 @@ const teaser = (k: string) => {
   .hero__fit { grid-area: fit; }
   .hero__tools { grid-area: tools; }
 
-  /* Headline: every line is sized to fill the full width of its column (100cqi = column width; --fit per line from home.ts).
-     Phones: the full screen width. Desktop: capped by --line-max so short lines don't get huge. */
-  .hero__title { --line-max: 5.2rem; font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.02; }
+  /* Headline type scale – two sizes only, ratio 1 : 1.5 (same structure in A and B):
+     setup lines = --s, sized so the longest setup line fills the column (100cqi; phones: the screen width);
+     punchline = 1.5 × --s in the carbon label, never wider than the column. Desktop caps --s with --s-max. */
+  .hero__title { --s-max: 4rem; --ratio: 1.5; font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.04; }
   .hero__title > span[hidden], .hero__sub > span[hidden] { display: none; }
-  .hero__title > span { display: block; }
-  .hero__line { display: block; white-space: nowrap; font-size: min(calc(var(--fit) * 1cqi), var(--line-max)); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
-  .hero__line + .hero__line { margin-top: 0.12em; }
-  @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } }
+  .hero__title > span { display: block; --s: min(calc(var(--s-fit) * 1cqi), var(--s-max)); }
+  .hero__line { display: block; white-space: nowrap; font-size: var(--s); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
+  .hero__line--punch { font-size: min(calc(var(--s) * var(--ratio)), calc(var(--p-fit) * 1cqi)); margin-top: 0.35rem; }
+  @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } .hero__line--punch { font-size: 1.5em; } }
   /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
   .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
@@ -187,7 +194,7 @@ const teaser = (k: string) => {
       align-items: start;
     }
     .hero__grid > .vsl { align-self: center; }
-    .hero__title { --line-max: 4.6rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
+    .hero__title { --s-max: 3.1rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
   }
   @media (prefers-reduced-motion: reduce) {
     .vsl__btn::after { animation: none; opacity: 0; }
