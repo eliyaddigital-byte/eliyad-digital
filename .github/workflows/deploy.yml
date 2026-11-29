@@ -29,6 +29,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Brand palette check (4 colors only)
+        run: npm run check:colors
       - name: Build
         run: npm run build
         env:

@@ -36,7 +36,7 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
           <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
         </div>
         <div class="hero__ctas">
-          <a class="btn btn--black btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+          <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
         </div>
         <MediaSlot id="hero" preview={preview} class="hero__media" />
         <div class="hero__tools">
@@ -73,7 +73,7 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
         </dl>
         <p class="calc__insight" data-res="insight">אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-1,042 ₪ באותו תקציב.</p>
         {waBase && (
-          <a class="btn btn--orange btn--block" href={whatsappUrl} target="_blank" rel="noopener" data-calc-wa data-cta="calc-whatsapp">
+          <a class="btn btn--action btn--block" href={whatsappUrl} target="_blank" rel="noopener" data-calc-wa data-cta="calc-whatsapp">
             <Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ
           </a>
         )}
@@ -151,7 +151,7 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
 </script>
 
 <style>
-  .hero { background: var(--orange); padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(3rem, 2rem + 3vw, 4.5rem); }
+  .hero { background: var(--color-background); padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(3rem, 2rem + 3vw, 4.5rem); }
   @media (min-width: 960px) { .hero { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
   .hero__title { font-size: var(--d-xl); max-width: 12ch; }
   .hero__title > span[hidden] { display: none; }
@@ -171,16 +171,16 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
   .hero__copy :global(.hero__media) { margin-top: 1.75rem; width: min(100%, 300px); }
   .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2.25rem; font-weight: 500; }
   .hero__tools ul { display: flex; gap: 0.5rem; }
-  .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--white); border-radius: 12px; }
+  .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; }
   .hero__tools img { width: 26px; height: 26px; object-fit: contain; }
 
   /* Calculator panel */
   .calc { background: var(--black); color: var(--white); border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); display: grid; gap: 0.9rem; animation: panelIn 900ms var(--ease) 280ms both; }
   @keyframes panelIn { from { opacity: 0; transform: translateY(24px); } }
   .calc__title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; }
-  .calc__note { color: #a9afb7; font-size: var(--t-sm); margin-top: -0.4rem; text-align: center; }
+  .calc__note { color: var(--color-on-dark); font-size: var(--t-sm); margin-top: -0.4rem; text-align: center; }
   .calc__row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; align-items: baseline; }
-  .calc__row label { font-size: var(--t-sm); color: #d4d8dd; }
+  .calc__row label { font-size: var(--t-sm); color: var(--color-on-dark); }
   .calc__row output { font-weight: 600; font-variant-numeric: tabular-nums; }
   .calc__row input { grid-column: 1 / -1; }
 
@@ -188,21 +188,21 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
     --p: 50%;
     -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0;
   }
-  .calc input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to left, var(--orange) var(--p), #3a3a3a var(--p)); }
-  .calc input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: #3a3a3a; }
+  .calc input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to left, var(--orange) var(--p), var(--color-background) var(--p)); }
+  .calc input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: var(--color-background); }
   .calc input[type='range']::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--orange); }
   .calc input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--white); border: 4px solid var(--orange); margin-top: -9px; }
   .calc input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--white); border: 4px solid var(--orange); }
   .calc input[type='range']:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; box-shadow: none; }
 
-  .calc__results { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; margin-top: 0.25rem; border-top: 1px solid #333; }
+  .calc__results { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; margin-top: 0.25rem; border-top: 1px solid var(--color-on-dark); }
   .calc__results > div { padding: 0.8rem 0; }
-  .calc__results dt { font-size: var(--t-sm); color: #a9afb7; }
+  .calc__results dt { font-size: var(--t-sm); color: var(--color-on-dark); }
   .calc__results dd { font-weight: 600; font-size: var(--t-md); font-variant-numeric: tabular-nums; }
-  .calc__main { grid-column: 1 / -1; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .calc__main { grid-column: 1 / -1; border-top: 1px solid var(--color-on-dark); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .calc__main dt { font-size: var(--t-base); color: var(--white); font-weight: 600; }
   .calc__main dd { font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); line-height: 1.1; color: var(--orange); }
-  .calc__insight { font-size: var(--t-sm); color: #d4d8dd; }
+  .calc__insight { font-size: var(--t-sm); color: var(--color-on-dark); }
 
   @media (min-width: 960px) {
     .hero__grid { grid-template-columns: 1fr minmax(380px, 470px); }

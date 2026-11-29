@@ -47,10 +47,10 @@ import { benefitsSection, fitSection } from '../content/home';
   .fit__col ul { display: grid; gap: 0.9rem; }
   .fit__col li { position: relative; padding-inline-start: 2rem; font-size: var(--t-md); line-height: 1.45; }
   .fit__col li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.35em; width: 1.1rem; height: 1.1rem; border-radius: 50%; }
-  .fit__col--yes { background: var(--orange); }
-  .fit__col--yes li::before { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f37a1f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; }
-  .fit__col--no { background: var(--white); }
+  .fit__col--yes { background: var(--color-foreground); color: var(--color-on-dark); }
+  .fit__col--yes li::before { background: var(--color-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; }
+  .fit__col--no { background: var(--color-background); box-shadow: inset 0 0 0 2px var(--color-border); }
   .fit__col--no li { color: var(--slate); }
-  .fit__col--no li::before { border: 2px solid #9aa1a9; }
+  .fit__col--no li::before { border: 2px solid var(--color-foreground); }
   @media (min-width: 900px) { .fit__cols { grid-template-columns: 1.15fr 0.85fr; } }
 </style>

@@ -11,7 +11,7 @@ import { whatsappUrl } from '../config/site';
     <div class="process__intro">
       <h2 id="process-title" class="h-section">{processSection.title}</h2>
       <p class="lede">{processSection.subtitle}</p>
-      <a class="btn btn--orange btn--lg" href={whatsappUrl || '#contact'} target={whatsappUrl ? '_blank' : undefined} rel={whatsappUrl ? 'noopener' : undefined} data-cta="process">מתחילים בשיחת היכרות</a>
+      <a class="btn btn--action btn--lg" href={whatsappUrl || '#contact'} target={whatsappUrl ? '_blank' : undefined} rel={whatsappUrl ? 'noopener' : undefined} data-cta="process">מתחילים בשיחת היכרות</a>
       <MediaSlot id="process" preview={preview} class="process__media" alt="עבודה על אסטרטגיה" />
     </div>
     <ol class="steps" role="list">
@@ -36,7 +36,7 @@ import { whatsappUrl } from '../config/site';
   .step { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.25rem; padding-block: 1.5rem; border-top: 1px solid var(--line-dark); }
   .step__n { font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--orange); }
   .step__t { font-size: var(--t-lg); font-weight: 600; margin-bottom: 0.35rem; }
-  .step p:not(.step__t) { color: #b9bec5; max-width: 52ch; }
+  .step p:not(.step__t) { color: var(--color-on-dark); max-width: 52ch; }
   @media (min-width: 1024px) {
     .process__layout { grid-template-columns: 0.85fr 1.15fr; gap: 5rem; }
     .process__intro { position: sticky; top: calc(var(--header-h) + 3rem); }

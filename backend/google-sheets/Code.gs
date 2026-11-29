@@ -93,7 +93,7 @@ function getSheet_() {
   if (sh.getLastRow() === 0) {
     sh.appendRow(COLUMNS.map((c) => c[1]));
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold').setBackground('#f37a1f');
+    sh.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold').setBackground('#EE751B');
     sh.setRightToLeft(true);
   }
   return sh;
@@ -114,10 +114,10 @@ function notify_(lead) {
     '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px">' +
     '<h2 style="margin:0 0 12px">ליד חדש מהאתר 🎯</h2>' +
     '<table cellpadding="6" style="border-collapse:collapse">' +
-    rows.map((r) => '<tr><td style="border:1px solid #ddd;background:#f7f4ee"><b>' + esc(r[0]) + '</b></td><td style="border:1px solid #ddd">' + esc(r[1]) + '</td></tr>').join('') +
+    rows.map((r) => '<tr><td style="border:1px solid #161616;background:#FAF8F5"><b>' + esc(r[0]) + '</b></td><td style="border:1px solid #161616">' + esc(r[1]) + '</td></tr>').join('') +
     '</table>' +
     (phoneIntl ? '<p><a href="https://wa.me/' + esc(phoneIntl) + '">לשליחת וואטסאפ לליד</a> · <a href="tel:' + esc(lead.phone) + '">חיוג</a></p>' : '') +
-    '<p style="color:#777;font-size:12px">' + esc(SpreadsheetApp.getActiveSpreadsheet().getUrl()) + '</p></div>';
+    '<p style="color:#161616;font-size:12px">' + esc(SpreadsheetApp.getActiveSpreadsheet().getUrl()) + '</p></div>';
   MailApp.sendEmail({
     to: to,
     subject: 'ליד חדש: ' + (lead.name || '') + (lead.business ? ' (' + lead.business + ')' : ''),

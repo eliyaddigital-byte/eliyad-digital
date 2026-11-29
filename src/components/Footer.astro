@@ -29,7 +29,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="ftr__top">
       <div class="ftr__brand">
-        <a href={home ? '#top' : withBase('/')} class="ftr__logo"><Logo variant="light" size="md" /></a>
+        <a href={home ? '#top' : withBase('/')} class="ftr__logo"><Logo size="md" /></a>
         <p>{site.brand.tagline}</p>
       </div>
       <nav aria-label="ניווט בתחתית העמוד">
@@ -68,19 +68,20 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .ftr { background: var(--black); color: #c7ccd2; padding-top: clamp(3.5rem, 6vw, 5.5rem); }
+  .ftr { background: var(--color-background); color: var(--color-foreground); padding-top: clamp(3.5rem, 6vw, 5.5rem); border-top: 3px solid var(--color-border); }
   .ftr__top { display: grid; gap: 2.5rem; padding-bottom: 3rem; }
-  .ftr__brand { display: grid; gap: 1rem; justify-items: start; max-width: 24rem; }
+  .ftr__brand { display: grid; gap: 1rem; justify-items: start; align-content: start; max-width: 24rem; }
   .ftr__logo { text-decoration: none; }
-  .ftr__h { font-size: var(--t-sm); font-weight: 600; color: var(--white); margin-bottom: 0.75rem; }
+  .ftr__h { font-size: var(--t-sm); font-weight: 700; margin-bottom: 0.75rem; }
   .ftr ul a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; text-decoration: none; }
-  .ftr ul a:hover { color: var(--orange); }
+  .ftr ul a:hover { text-decoration: underline; text-decoration-color: var(--color-brand); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .ftr ul a :global(svg) { color: var(--color-brand); }
   .ftr__social { display: flex; gap: 0.5rem; }
-  .ftr__social a { width: 44px; height: 44px; justify-content: center; border: 1px solid #3a3a3a; border-radius: 50%; }
-  .ftr__bottom { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; border-top: 1px solid #2b2b2b; font-size: var(--t-sm); }
+  .ftr__social a { width: 44px; height: 44px; justify-content: center; border: 1px solid var(--color-border); border-radius: 50%; }
+  .ftr__bottom { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; border-top: 1px solid var(--color-border); font-size: var(--t-sm); }
   .ftr__legal { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .ftr__legal a, .ftr__legal button { background: none; border: 0; padding: 0; min-height: 40px; display: inline-flex; align-items: center; font-size: inherit; text-decoration: underline; text-underline-offset: 4px; color: inherit; }
-  .ftr__legal a:hover, .ftr__legal button:hover { color: var(--orange); }
+  .ftr__legal a:hover, .ftr__legal button:hover { text-decoration-thickness: 2px; text-decoration-color: var(--color-brand); }
   @media (min-width: 900px) { .ftr__top { grid-template-columns: 1.4fr 1fr 1.2fr 0.8fr; } }
   @media (max-width: 899px) { .ftr { padding-bottom: 4.75rem; } }
 </style>

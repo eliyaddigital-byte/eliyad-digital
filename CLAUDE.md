@@ -1,0 +1,44 @@
+# BoostRize website – instructions for Claude Code
+
+Astro static site (Hebrew, RTL) for the BoostRize performance-marketing agency.
+Live: https://eliyaddigital-byte.github.io/eliyad-digital/ · deploys from `main` via GitHub Actions.
+
+## Mandatory skills and order (every UI / design / CSS / CTA / landing-page / visual-QA task)
+1. **boostrize-design-system** (`.claude/skills/boostrize-design-system`) – brand rules and the 4-color system. **Wins over any generic design advice.**
+2. **conversion-color-system** (`.claude/skills/conversion-color-system`) – how the palette and blue CTA rule are implemented here.
+3. **frontend-design** (`.claude/skills/frontend-design`) – distinctive, non-templated design and copy.
+4. **web-design-guidelines** (`.claude/skills/web-design-guidelines`) – UX/UI + accessibility review of the changed files.
+5. **webapp-testing** (`.claude/skills/webapp-testing`) – test in a real browser. Python is not installed on this machine, so use the Node Playwright scripts in `scripts/` (same approach).
+6. Fix what the review/tests found and re-test.
+
+For "make it convert / copy / form" work, the user-level skills `cro`, `copywriting` and `mobile-native` are also installed.
+
+## Non-negotiable brand rules
+- Exactly four interface colors: `#FAF8F5` background (~70%), `#161616` foreground (~15%), `#EE751B` brand (~5%), `#2563EB` action (≤10%).
+- Defined once in `src/styles/global.css :root`; components use `var(--color-*)` only. No other HEX/RGB/HSL, no gray/green/red/purple, no gradients, no new hover/active colors.
+- **Blue (`.btn--action`, text #FAF8F5) only for main conversion buttons**: quiz/lead submit, WhatsApp/strategy call, booking, callback, and links leading straight to them.
+- Orange is never a large background and never normal text on light grounds.
+- Original logo `public/brand/boostrize-logo.png`: never recolor; show it on light grounds only.
+- States/errors use borders, icons, text, motion – never extra colors.
+- Run `npm run check:colors` before committing (CI runs it too).
+
+## Product rules (from the client)
+- **Mobile first**: most leads come from phones. Check every change at 390px first, then 768 and 1440.
+- Target customer: average deal ≥ ₪5,000, ad budget ≥ ₪3,000/month, has advertised before.
+- No LinkedIn campaigns (don't mention LinkedIn as a service).
+- Never invent clients, testimonials, numbers or certifications. Illustrative numbers must be labeled "דוגמה להמחשה".
+- Inspiration reference: https://www.smartleads.co.il/ (flow and direction only; never copy assets, copy or code). Typeface: Rubik (closest free match to their licensed Ploni).
+
+## Where things live
+- Copy: `src/content/home.ts`, `src/content/quiz.ts`, `src/content/proof.ts`; media slots: `src/content/media.ts` (preview: `/media-preview/`).
+- Site config / contacts / tracking IDs: `src/config/site.ts`.
+- Lead flow: `src/components/LeadForm.astro` (quiz → Google Sheets via Apps Script `backend/google-sheets/BoostRizeQuiz.gs` → formatted WhatsApp message). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
+
+## Checks before publishing
+```bash
+npm run check:colors
+npm run build
+npm run preview          # then:
+npm run qa               # screenshots + axe + links + interactions (390/768/1440)
+```
+On Windows Git Bash set `MSYS_NO_PATHCONV=1` when passing `BASE_PATH=/`.

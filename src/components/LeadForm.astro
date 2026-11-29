@@ -17,7 +17,7 @@ const s = quiz.steps;
 const cfg = { endpoint: site.leads.sheetEndpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant };
 const total = 6;
 ---
-<section class="band band--orange lead" id="contact" aria-labelledby="lead-title" data-section="contact">
+<section class="band band--black lead" id="contact" aria-labelledby="lead-title" data-section="contact">
   <div class="wrap lead__layout">
     <div class="lead__copy">
       <h2 id="lead-title" class="h-section">{quiz.title}</h2>
@@ -103,7 +103,7 @@ const total = 6;
             <p class="field-error" id="qz-phone-err" aria-live="polite"></p>
           </div>
           <div class="qz__hp" aria-hidden="true"><label for="qz-company-url">השאירו ריק</label><input id="qz-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
-          <button type="submit" class="btn btn--black btn--lg btn--block" data-submit><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
+          <button type="submit" class="btn btn--action btn--lg btn--block" data-submit><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
           <p class="qz__privacy"><Icon name="shield" size={16} /><span>הפרטים ישמשו רק כדי לחזור אליכם, לפי <a href={withBase('/privacy/')}>מדיניות הפרטיות</a>.</span></p>
         </fieldset>
 
@@ -111,7 +111,7 @@ const total = 6;
           <span class="qz__done-badge"><Icon name="check" size={30} stroke={3} /></span>
           <p class="qz__q" data-done-title>כמעט סיימנו</p>
           <p class="qz__hint">נשאר רק לשלוח את ההודעה בוואטסאפ, ונחזור אליכם בהקדם.</p>
-          <a class="btn btn--black btn--lg btn--block" href="#" target="_blank" rel="noopener" data-wa-link data-cta="quiz-whatsapp-done"><Icon name="whatsapp" size={22} />פתיחת וואטסאפ ושליחה</a>
+          <a class="btn btn--action btn--lg btn--block" href="#" target="_blank" rel="noopener" data-wa-link data-cta="quiz-whatsapp-done"><Icon name="whatsapp" size={22} />פתיחת וואטסאפ ושליחה</a>
         </div>
       </form>
     </div>
@@ -294,12 +294,12 @@ const total = 6;
   .lead__copy :global(.lead__face) { width: 120px; border-radius: 50%; }
   .lead__copy :global(.lead__face.mslot--preview) { width: min(100%, 320px); border-radius: var(--r-panel); }
 
-  .lead__card { background: var(--white); border-radius: var(--r-panel); padding: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
+  .lead__card { background: var(--color-surface); color: var(--color-foreground); border-radius: var(--r-panel); padding: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
   .qz { display: grid; gap: 1.25rem; }
   .qz__top { display: flex; align-items: center; gap: 0.75rem; }
-  .qz__back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid #b9c0c8; border-radius: 50%; background: var(--white); }
+  .qz__back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--color-border); border-radius: 50%; background: var(--color-background); }
   .qz__back :global(.qz__back-ic) { transform: scaleX(-1); }
-  .qz__progress { flex: 1; height: 6px; background: var(--fog); border-radius: 6px; overflow: hidden; }
+  .qz__progress { flex: 1; height: 8px; background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); border-radius: 6px; overflow: hidden; }
   .qz__progress span { display: block; height: 100%; width: 16%; background: var(--orange); transition: width 300ms var(--ease); }
   .qz__count { font-size: var(--t-sm); color: var(--slate); font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: end; }
   .qz__step { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
@@ -312,12 +312,12 @@ const total = 6;
   .qz__opts { display: grid; gap: 0.6rem; }
   .opt { position: relative; display: block; cursor: pointer; }
   .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .opt__box { display: flex; align-items: center; gap: 0.8rem; min-height: 60px; padding: 0.85rem 1rem; border: 2px solid #d5d9de; border-radius: 14px; font-weight: 600; font-size: var(--t-md); line-height: 1.3; transition: border-color 160ms, background-color 160ms; }
-  .opt__tick { flex: none; width: 24px; height: 24px; border: 2px solid #9aa1a9; border-radius: 6px; transition: background-color 160ms, border-color 160ms; }
+  .opt__box { display: flex; align-items: center; gap: 0.8rem; min-height: 60px; padding: 0.85rem 1rem; border: 2px solid var(--color-border); border-radius: 14px; font-weight: 600; font-size: var(--t-md); line-height: 1.3; transition: border-color 160ms, background-color 160ms; }
+  .opt__tick { flex: none; width: 24px; height: 24px; border: 2px solid var(--color-foreground); border-radius: 6px; transition: background-color 160ms, border-color 160ms; }
   .opt--radio .opt__tick { border-radius: 50%; }
   .opt:hover .opt__box { border-color: var(--black); }
-  .opt input:checked + .opt__box { border-color: var(--black); background: #fff4ea; }
-  .opt input:checked + .opt__box .opt__tick { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f37a1f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; border-color: var(--black); }
+  .opt input:checked + .opt__box { border-color: var(--black); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }
+  .opt input:checked + .opt__box .opt__tick { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EE751B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; border-color: var(--black); }
   .opt input:focus-visible + .opt__box { outline: 3px solid var(--orange); outline-offset: 2px; }
   .opt--rich .opt__box { align-items: flex-start; }
   .opt--rich .opt__tick { margin-top: 0.15rem; }
@@ -327,6 +327,7 @@ const total = 6;
   .qz__err:empty { display: none; }
   .opt-l { font-weight: 400; color: var(--slate); }
   .qz__hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .qz__hp input { background: var(--color-background); border: 1px solid var(--color-border); }
   .qz__privacy { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8125rem; color: var(--slate); }
   .qz__privacy :global(svg) { flex: none; margin-top: 2px; }
   .qz__privacy a { color: var(--black); font-weight: 600; }

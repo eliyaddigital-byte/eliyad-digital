@@ -11,7 +11,8 @@
     "qa": "node scripts/qa.mjs",
     "qa:form": "node scripts/qa-form.mjs",
     "leads:dev": "node scripts/dev-lead-server.mjs",
-    "brand": "node scripts/make-brand-assets.mjs"
+    "brand": "node scripts/make-brand-assets.mjs",
+    "check:colors": "node scripts/check-colors.mjs"
   },
   "engines": {
     "node": ">=22"

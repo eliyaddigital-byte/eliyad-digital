@@ -16,7 +16,7 @@ const show = Boolean(slot('vsl').file) || preview;
         <p class="lede">חצי דקה לפני שמדברים. אחרי הצפייה אפשר לשלוח הודעה ולקבוע שיחת אבחון.</p>
       </div>
       <MediaSlot id="vsl" preview={preview} class="vsl__media" alt="סרטון היכרות עם BoostRize" />
-      {whatsappUrl && <a class="btn btn--black btn--lg vsl__cta" href={whatsappUrl} target="_blank" rel="noopener" data-cta="vsl-whatsapp"><Icon name="whatsapp" size={22} />שליחת הודעה בוואטסאפ</a>}
+      {whatsappUrl && <a class="btn btn--action btn--lg vsl__cta" href={whatsappUrl} target="_blank" rel="noopener" data-cta="vsl-whatsapp"><Icon name="whatsapp" size={22} />שליחת הודעה בוואטסאפ</a>}
     </div>
   </section>
 )}
