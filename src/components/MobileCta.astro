@@ -18,6 +18,7 @@ import { whatsappUrl } from '../config/site';
   }
   .mcta:global(.is-visible) { transform: none; }
   .mcta__main { flex: 1; min-height: 52px; font-size: var(--t-base); }
-  .mcta__icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-on-dark); }
+  .mcta__icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-whatsapp); color: var(--color-on-whatsapp); transition: transform 160ms var(--ease); }
+  .mcta__icon:active { transform: scale(0.94); }
   @media (min-width: 900px) { .mcta { display: none; } }
 </style>

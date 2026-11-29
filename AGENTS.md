@@ -4,8 +4,8 @@ For every website UI, CSS, design, color, CTA, landing page or visual QA task, r
 `.agents/skills/boostrize-design-system/SKILL.md`. Project-specific four-color rules take precedence over generic design recommendations.
 
 The full project instructions (skills order, brand rules, product rules, checks) are in **CLAUDE.md** and apply to every agent:
-- Exactly four interface colors: #FAF8F5, #161616, #EE751B, #2563EB, defined once in `src/styles/global.css`; components use `var(--color-*)`.
-- Blue `#2563EB` (`.btn--action`, text #FAF8F5) only for main conversion buttons.
+- Exactly four interface colors: #FAF8F5, #161616, #EE751B, #2563EB, defined once in `src/styles/global.css`; components use `var(--color-*)`. One client-approved exception: WhatsApp green #25D366 (label #161616) only on buttons that open WhatsApp (`.btn--whatsapp`).
+- Blue `#2563EB` (`.btn--action`, text #FAF8F5) only for the main non-WhatsApp conversion buttons (quiz/lead form, booking, callback). Infographics use carbon + orange only.
 - Never recolor the original logo. No extra colors for states, errors or hover.
 - Mobile first. Never invent clients, testimonials or numbers.
 - Run `npm run check:colors`, `npm run build` and `npm run qa` before publishing.

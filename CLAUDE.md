@@ -15,8 +15,9 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 
 ## Non-negotiable brand rules
 - Exactly four interface colors: `#FAF8F5` background (~70%), `#161616` foreground (~15%), `#EE751B` brand (~5%), `#2563EB` action (≤10%).
-- Defined once in `src/styles/global.css :root`; components use `var(--color-*)` only. No other HEX/RGB/HSL, no gray/green/red/purple, no gradients, no new hover/active colors.
-- **Blue (`.btn--action`, text #FAF8F5) only for main conversion buttons**: quiz/lead submit, WhatsApp/strategy call, booking, callback, and links leading straight to them.
+- **One client-approved exception (2026-11-29): WhatsApp green `#25D366`** (`--color-whatsapp`, class `.btn--whatsapp`, label + icon `#161616` = 9.1:1; white text would fail AA). Only on buttons that open WhatsApp: header, mobile menu, sticky-bar icon, hero calculator, video, process, FAQ, quiz submit/"open WhatsApp", thank-you. Never for text, icons, charts, graphics or backgrounds.
+- Defined once in `src/styles/global.css :root`; components use `var(--color-*)` only. No other HEX/RGB/HSL, no gray/red/purple, no other green, no gradients, no new hover/active colors.
+- **Blue (`.btn--action`, text #FAF8F5) only for the main non-WhatsApp conversion buttons**: the quiz/lead-form entry CTAs (hero, sticky bar), booking, callback, and links leading straight to them. Graphics/infographics use carbon + orange only (no blue, no green).
 - Orange is never a large background and never normal text on light grounds.
 - Original logo `public/brand/boostrize-logo.png`: never recolor; show it on light grounds only.
 - States/errors use borders, icons, text, motion – never extra colors.

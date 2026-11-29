@@ -1,5 +1,6 @@
 ---
 import MediaSlot from './MediaSlot.astro';
+import Icon from './Icon.astro';
 import { aboutSection, platforms, platformsSection } from '../content/home';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
@@ -15,7 +16,7 @@ const f = aboutSection.founder;
         {aboutSection.paragraphs.map((p) => <p>{p}</p>)}
       </div>
       <dl class="about__values">
-        {aboutSection.values.map((v) => <div><dt>{v.title}</dt><dd>{v.text}</dd></div>)}
+        {aboutSection.values.map((v) => <div><dt><span class="about__ic" aria-hidden="true"><Icon name={v.icon} size={20} /></span>{v.title}</dt><dd>{v.text}</dd></div>)}
       </dl>
     </div>
     <aside class="about__side" aria-labelledby="platforms-title">
@@ -41,8 +42,9 @@ const f = aboutSection.founder;
   .about__text { display: grid; gap: 1rem; font-size: var(--t-md); max-width: 58ch; }
   .about__text p:not(:first-child) { color: var(--slate); }
   .about__values { display: grid; gap: 0; border-top: 3px solid var(--black); }
-  .about__values > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-  .about__values dt { font-weight: 600; }
+  .about__values > div { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .about__values dt { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; }
+  .about__ic { width: 2.25rem; height: 2.25rem; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); }
   .about__values dd { color: var(--slate); }
   .about__side { background: var(--color-background); box-shadow: inset 0 0 0 2px var(--color-border); border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); align-self: start; }
   .about__side :global(.about__founder) { margin-bottom: 1.75rem; }
@@ -56,5 +58,5 @@ const f = aboutSection.founder;
   .founder figcaption { display: grid; margin-top: 0.75rem; }
   .founder figcaption span { color: var(--slate); }
   @media (min-width: 1024px) { .about__layout { grid-template-columns: 1.4fr 0.9fr; gap: 5rem; } }
-  @media (max-width: 480px) { .about__values > div { grid-template-columns: 1fr; gap: 0.2rem; } }
+  @media (max-width: 480px) { .about__values > div { grid-template-columns: 1fr; gap: 0.4rem; } .about__values dd { padding-inline-start: calc(2.25rem + 0.65rem); } }
 </style>

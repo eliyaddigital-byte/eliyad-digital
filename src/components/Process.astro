@@ -1,44 +1,105 @@
 ---
+/**
+ * "איך זה עובד" – ציר זמן: שלבי ההקמה בקו ישר (פעם אחת), ואז מעגל שחוזר כל הזמן
+ * (השקה ← ניתוח ← סקייל). השלבים מוגדרים ב-processSection (loop: true = חלק מהמעגל).
+ */
 import MediaSlot from './MediaSlot.astro';
+import Icon from './Icon.astro';
 import { processSection } from '../content/home';
+import { whatsappUrl } from '../config/site';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
-
-import { whatsappUrl } from '../config/site';
+const steps = processSection.steps.map((s, i) => ({ ...s, n: i + 1 }));
+const setup = steps.filter((s) => !s.loop);
+const loop = steps.filter((s) => s.loop);
 ---
 <section class="band band--black process" id="process" aria-labelledby="process-title" data-section="process">
   <div class="wrap process__layout">
     <div class="process__intro">
       <h2 id="process-title" class="h-section">{processSection.title}</h2>
       <p class="lede">{processSection.subtitle}</p>
-      <a class="btn btn--action btn--lg" href={whatsappUrl || '#contact'} target={whatsappUrl ? '_blank' : undefined} rel={whatsappUrl ? 'noopener' : undefined} data-cta="process">מתחילים בשיחת היכרות</a>
+      <a class:list={['btn btn--lg', whatsappUrl ? 'btn--whatsapp' : 'btn--action']} href={whatsappUrl || '#contact'} target={whatsappUrl ? '_blank' : undefined} rel={whatsappUrl ? 'noopener' : undefined} data-cta="process">{whatsappUrl && <Icon name="whatsapp" size={22} />}מתחילים בשיחת היכרות</a>
       <MediaSlot id="process" preview={preview} class="process__media" alt="עבודה על אסטרטגיה" />
     </div>
-    <ol class="steps" role="list">
-      {processSection.steps.map((s, i) => (
-        <li class="step">
-          <span class="step__n" aria-hidden="true">{i + 1}</span>
-          <div>
-            <p class="step__t">{s.title}</p>
-            <p>{s.text}</p>
+
+    <div class="tl">
+      <ol class="tl__list tl__list--setup" role="list">
+        {setup.map((s) => (
+          <li class="tl__st">
+            <span class="tl__n" aria-hidden="true">{s.n}</span>
+            <div class="tl__body"><p class="tl__t">{s.title}</p><p class="tl__x">{s.text}</p></div>
+          </li>
+        ))}
+      </ol>
+
+      {loop.length > 0 && (
+        <div class="tl__loop">
+          <div class="tl__loop-head">
+            <svg class="tl__ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path class="ring__arc" d="M78.4 22.3A42 42 0 0 1 101.9 62.9M106.3 57.5L101.9 62.9L98.3 56.9" />
+              <path class="ring__arc" d="M83.5 94.8A42 42 0 0 1 36.5 94.8M39 101.3L36.5 94.8L43.5 94.7" />
+              <path class="ring__arc" d="M18.1 62.9A42 42 0 0 1 41.6 22.3M34.7 21.2L41.6 22.3L38.2 28.4" />
+              {loop.slice(0, 3).map((s, i) => {
+                const [x, y] = [[60, 18], [96.4, 81], [23.6, 81]][i];
+                return (<g><circle class="ring__node" cx={x} cy={y} r="13" /><text class="ring__n" x={x} y={y} text-anchor="middle" dominant-baseline="central">{s.n}</text></g>);
+              })}
+            </svg>
+            <p class="tl__loop-txt"><strong>{processSection.loopTitle}</strong><span>{processSection.loopText}</span></p>
           </div>
-        </li>
-      ))}
-    </ol>
+          <ol class="tl__list tl__list--loop" role="list" start={loop[0].n}>
+            {loop.map((s) => (
+              <li class="tl__st">
+                <span class="tl__n" aria-hidden="true">{s.n}</span>
+                <div class="tl__body"><p class="tl__t">{s.title}</p><p class="tl__x">{s.text}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
   </div>
 </section>
 
 <style>
   .process__layout { display: grid; gap: 3rem; }
-  .process__intro :global(.process__media) { width: 100%; margin-top: 1rem; }
   .process__intro { display: grid; gap: 1.5rem; justify-items: start; align-content: start; }
-  .steps { counter-reset: s; }
-  .step { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.25rem; padding-block: 1.5rem; border-top: 1px solid var(--line-dark); }
-  .step__n { font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--orange); }
-  .step__t { font-size: var(--t-lg); font-weight: 600; margin-bottom: 0.35rem; }
-  .step p:not(.step__t) { color: var(--color-on-dark); max-width: 52ch; }
+  .process__intro :global(.process__media) { width: 100%; margin-top: 1rem; }
+
+  /* ---------- Timeline ---------- */
+  .tl { --node: 2.75rem; --pad: calc(1rem + 2px); }
+  .tl__list { display: grid; }
+  .tl__list--setup { padding-inline-start: var(--pad); } /* keeps setup nodes in line with the nodes inside the loop frame */
+  .tl__st { position: relative; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); column-gap: 1rem; padding-bottom: 1.75rem; }
+  .tl__st::before { content: ''; position: absolute; inset-inline-start: calc(var(--node) / 2 - 1px); top: var(--node); bottom: 0; width: 2px; background: var(--color-on-dark); }
+  .tl__n {
+    position: relative; z-index: 1; width: var(--node); height: var(--node); display: grid; place-items: center; border-radius: 50%;
+    border: 2px solid var(--color-on-dark); background: var(--color-foreground); color: var(--color-brand);
+    font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1;
+  }
+  .tl__body { padding-top: 0.45rem; }
+  .tl__t { font-size: var(--t-md); font-weight: 700; line-height: 1.3; margin-bottom: 0.3rem; }
+  .tl__x { color: var(--color-on-dark); max-width: 52ch; }
+
+  /* ---------- The loop: launch → analyse → scale, again ---------- */
+  .tl__loop { border: 2px solid var(--color-brand); border-radius: var(--r-panel); padding: 1.25rem 1rem 1.5rem; }
+  .tl__loop-head { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .tl__ring { width: 100%; height: auto; }
+  .ring__arc { stroke: var(--color-brand); stroke-width: 2.75; }
+  .ring__node { fill: var(--color-brand); }
+  .ring__n { fill: var(--color-foreground); font-family: var(--display); font-weight: 800; font-size: 15px; }
+  .tl__loop-txt { display: grid; gap: 0.25rem; line-height: 1.45; }
+  .tl__loop-txt strong { font-size: var(--t-md); line-height: 1.3; }
+  .tl__list--loop .tl__n { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-foreground); }
+  .tl__list--loop .tl__st::before { background: var(--color-brand); }
+  .tl__list--loop .tl__st:last-child { padding-bottom: 0; }
+  .tl__list--loop .tl__st:last-child::before { display: none; }
+
   @media (min-width: 1024px) {
     .process__layout { grid-template-columns: 0.85fr 1.15fr; gap: 5rem; }
     .process__intro { position: sticky; top: calc(var(--header-h) + 3rem); }
+    .tl { --node: 3rem; --pad: calc(1.5rem + 2px); }
+    .tl__loop { padding: 1.5rem 1.5rem 1.75rem; }
+    .tl__loop-head { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.5rem; }
+    .tl__body { padding-top: 0.55rem; }
   }
 </style>

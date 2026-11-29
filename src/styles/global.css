@@ -1,6 +1,7 @@
 /* ============================================================
-   BoostRize – Strict 4-Color Design System
-   חוק מחייב: ארבעה צבעי ממשק בלבד. אין להוסיף HEX/RGB/HSL ברכיבים.
+   BoostRize – Strict 4-Color Design System (+ WhatsApp exception)
+   חוק מחייב: ארבעה צבעי ממשק בלבד, ועוד חריג אחד שאישר הלקוח: ירוק וואטסאפ לכפתורי וואטסאפ בלבד.
+   אין להוסיף HEX/RGB/HSL ברכיבים.
    בדיקה אוטומטית: npm run check:colors   ·   מסמך: DESIGN_SYSTEM.md, CLAUDE.md
    ============================================================ */
 
@@ -10,6 +11,12 @@
   --color-foreground: #161616;  /* Carbon Black ~15% */
   --color-brand: #EE751B;       /* Brand Orange ~5%  – logo, icons, selected graphics (no text on light) */
   --color-action: #2563EB;      /* Action Blue ≤10% – main conversion buttons ONLY */
+
+  /* ---- Client-approved exception (2026-11-29) ----
+     WhatsApp green ONLY for buttons that open WhatsApp. Never for text, graphics, icons or backgrounds.
+     Label + icon are carbon: #161616 on #25D366 = 9.1:1 (white text would be 1.9:1 and fail WCAG AA). */
+  --color-whatsapp: #25D366;
+  --color-on-whatsapp: var(--color-foreground);
 
   --color-on-action: var(--color-background);
   --color-on-dark: var(--color-background);
@@ -109,6 +116,10 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 .btn--action { background: var(--color-action); color: var(--color-on-action); font-weight: 700; }
 .btn--action:hover { box-shadow: 0 4px 0 var(--color-foreground); }
 .band--black .btn--action:hover { box-shadow: 0 4px 0 var(--color-background); }
+/* WhatsApp green – only buttons that open WhatsApp (client decision, 2026-11-29) */
+.btn--whatsapp { background: var(--color-whatsapp); color: var(--color-on-whatsapp); font-weight: 700; }
+.btn--whatsapp:hover { box-shadow: 0 4px 0 var(--color-foreground); }
+.band--black .btn--whatsapp:hover { box-shadow: 0 4px 0 var(--color-background); }
 /* Secondary */
 .btn--black { background: var(--color-foreground); color: var(--color-on-dark); }
 .btn--black:hover { box-shadow: 0 4px 0 var(--color-brand); }

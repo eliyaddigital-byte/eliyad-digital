@@ -8,6 +8,8 @@ description: Apply the mandatory BoostRize four-color brand system, Hebrew RTL c
 Apply these project-specific constraints before generic visual-design recommendations. Preserve existing higher-priority instructions, business content, working integrations, tracking, and repository changes. Do not add unapproved colors even if a generic skill suggests a different palette. Do not redesign the official logo. Reference https://www.smartleads.co.il/ for general sales flow and creative direction, not for copying assets, copy, or source. If inaccessible, disclose that limitation.
 
 ## Exactly four authored UI colors (maximum)
+> **Project exception approved by the client (2026-11-29):** buttons that open WhatsApp use WhatsApp green `#25D366` (`--color-whatsapp`, `.btn--whatsapp`) with a `#161616` label and icon. This is the only permitted fifth color; it is never used for text, icons, charts, graphics or backgrounds. See CLAUDE.md.
+
 | Token | HEX | Role |
 |---|---|---|
 | background | #FAF8F5 | Warm neutral canvas, surfaces, inverse text |

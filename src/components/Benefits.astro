@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { benefitsSection, fitSection } from '../content/home';
 ---
 <section class="band benefits" id="why" aria-labelledby="why-title" data-section="why">
@@ -8,7 +9,10 @@ import { benefitsSection, fitSection } from '../content/home';
     </div>
     <dl class="benefits__list">
       {benefitsSection.items.map((b) => (
-        <div><dt>{b.title}</dt><dd>{b.text}</dd></div>
+        <div>
+          <dt><span class="benefits__ic" aria-hidden="true"><Icon name={b.icon} size={26} /></span>{b.title}</dt>
+          <dd>{b.text}</dd>
+        </div>
       ))}
     </dl>
   </div>
@@ -34,12 +38,18 @@ import { benefitsSection, fitSection } from '../content/home';
 </section>
 
 <style>
-  .benefits__list { display: grid; gap: 0; border-top: 3px solid var(--black); }
-  .benefits__list > div { padding: 1.4rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.25rem; }
-  .benefits__list dt { font-weight: 600; font-size: var(--t-md); }
-  .benefits__list dd { color: var(--slate); }
-  @media (min-width: 720px) { .benefits__list { grid-template-columns: 1fr 1fr; column-gap: 3rem; } }
-  @media (min-width: 1100px) { .benefits__list { grid-template-columns: repeat(4, 1fr); } }
+  .benefits__list { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
+  .benefits__list > div { display: grid; gap: 0.3rem; align-content: start; }
+  .benefits__list dt { display: grid; gap: 0.75rem; justify-items: start; font-weight: 700; font-size: var(--t-base); line-height: 1.3; }
+  .benefits__ic { width: 3.25rem; height: 3.25rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); }
+  .benefits__list dd { font-size: var(--t-sm); line-height: 1.5; }
+  @media (min-width: 720px) { .benefits__list { gap: 2.5rem 2rem; } }
+  @media (min-width: 1024px) {
+    .benefits__list { grid-template-columns: repeat(4, 1fr); gap: 2.75rem 2rem; }
+    .benefits__list dt { font-size: var(--t-md); }
+    .benefits__list dd { font-size: var(--t-base); }
+    .benefits__ic { width: 3.75rem; height: 3.75rem; }
+  }
 
   .fit__cols { display: grid; gap: 1.25rem; }
   .fit__col { border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }

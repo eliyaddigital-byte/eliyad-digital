@@ -1,0 +1,127 @@
+---
+/**
+ * Pictogram – איורי קו קטנים לסקשן "נשמע מוכר?". כל איור מראה את הבעיה עצמה, כמו קטע מדוח פרסום.
+ * צבעים: פחם (currentColor) + כתום מותג להדגשה אחת בכל איור. בלי כחול ובלי ירוק (אלה לכפתורים בלבד).
+ * דקורטיבי: הכותרת והטקסט שליד האיור נושאים את המשמעות, לכן aria-hidden.
+ * שמות: spend · missed · cost · blackbox · silos · ceiling · gap
+ */
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<svg class="pg" viewBox="0 0 120 80" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  {name === 'spend' && (
+    <g>
+      <path d="M8 70h104" />
+      <rect class="k" x="16" y="56" width="12" height="14" rx="2" />
+      <rect class="k" x="36" y="46" width="12" height="24" rx="2" />
+      <rect class="k" x="56" y="36" width="12" height="34" rx="2" />
+      <rect class="k" x="76" y="26" width="12" height="44" rx="2" />
+      <rect class="k" x="96" y="16" width="12" height="54" rx="2" />
+      <text class="t" x="102" y="11" text-anchor="middle">₪</text>
+      <path class="a" d="M12 50h96" />
+      <circle class="a w" cx="22" cy="50" r="4" />
+      <circle class="a w" cx="42" cy="50" r="4" />
+      <circle class="a w" cx="62" cy="50" r="4" />
+      <circle class="a w" cx="82" cy="50" r="4" />
+      <circle class="a w" cx="102" cy="50" r="4" />
+    </g>
+  )}
+  {name === 'missed' && (
+    <g>
+      <rect class="w" x="8" y="8" width="104" height="18" rx="9" />
+      <circle class="k" cx="101" cy="17" r="4.5" />
+      <path d="M89 17H58" />
+      <path class="a" d="M18 13l8 8M26 13l-8 8" />
+      <rect class="w" x="8" y="31" width="104" height="18" rx="9" />
+      <circle class="k" cx="101" cy="40" r="4.5" />
+      <path d="M89 40H64" />
+      <path class="a" d="M18 36l8 8M26 36l-8 8" />
+      <rect class="w" x="8" y="54" width="104" height="18" rx="9" />
+      <circle class="k" cx="101" cy="63" r="4.5" />
+      <path d="M89 63H52" />
+      <path class="a" d="M18 59l8 8M26 59l-8 8" />
+    </g>
+  )}
+  {name === 'cost' && (
+    <g>
+      <path d="M6 72h108" />
+      <rect class="w" x="12" y="63" width="20" height="7" rx="3.5" />
+      <rect class="w" x="38" y="63" width="20" height="7" rx="3.5" />
+      <rect class="w" x="38" y="55" width="20" height="7" rx="3.5" />
+      <rect class="w" x="64" y="63" width="20" height="7" rx="3.5" />
+      <rect class="w" x="64" y="55" width="20" height="7" rx="3.5" />
+      <rect class="w" x="64" y="47" width="20" height="7" rx="3.5" />
+      <rect class="w" x="90" y="63" width="20" height="7" rx="3.5" />
+      <rect class="w" x="90" y="55" width="20" height="7" rx="3.5" />
+      <rect class="w" x="90" y="47" width="20" height="7" rx="3.5" />
+      <rect class="w" x="90" y="39" width="20" height="7" rx="3.5" />
+      <rect class="w" x="90" y="31" width="20" height="7" rx="3.5" />
+      <path class="a" d="M14 57L48 47L74 39L106 17" />
+      <path class="a" d="M98 17L106 17L103.2 24.5" />
+    </g>
+  )}
+  {name === 'blackbox' && (
+    <g>
+      <path class="kw" d="M60 12L82 23L60 34L38 23Z" />
+      <path class="kw" d="M38 23L60 34L60 62L38 51Z" />
+      <path class="kw" d="M60 34L82 23L82 51L60 62Z" />
+      <text class="at" x="71" y="50" text-anchor="middle">?</text>
+      <path d="M114 30H90M95 25L90 30L95 35" />
+      <path d="M114 44H90M95 39L90 44L95 49" />
+      <path class="d" d="M33 37H18" />
+      <text class="t" x="10" y="41" text-anchor="middle">₪</text>
+    </g>
+  )}
+  {name === 'silos' && (
+    <g>
+      <rect class="w" x="6" y="6" width="26" height="26" rx="6" />
+      <path class="s2" d="M13 26v-5M19 26V13M25 26v-9" />
+      <rect class="w" x="88" y="6" width="26" height="26" rx="6" />
+      <circle class="s2" cx="101" cy="15.5" r="3.5" />
+      <path class="s2" d="M94.5 27a6.5 6 0 0 1 13 0" />
+      <rect class="w" x="47" y="48" width="26" height="26" rx="6" />
+      <rect class="s2" x="53" y="55" width="14" height="12" rx="1.5" />
+      <path class="s2" d="M53 61h14M60 55v12" />
+      <path class="d" d="M36 19H53M67 19H84" />
+      <path class="a" d="M56.5 15.5l7 7M63.5 15.5l-7 7" />
+      <path class="d" d="M29 34L35 39.4M43 46.6L49 52" />
+      <path class="a" d="M36 40l6 6M42 40l-6 6" />
+      <path class="d" d="M91 34L85 39.4M77 46.6L71 52" />
+      <path class="a" d="M78 40l6 6M84 40l-6 6" />
+    </g>
+  )}
+  {name === 'ceiling' && (
+    <g>
+      <path class="s3" d="M6 16H114" />
+      <path class="s2" d="M12 12l4-5M28 12l4-5M44 12l4-5M60 12l4-5M76 12l4-5M92 12l4-5M108 12l4-5" />
+      <path d="M8 70L26 60L42 50L56 32L64 22" />
+      <path class="a" d="M64 22L75 40L85 33L101 64" />
+      <path class="a" d="M102.1 56.1L101 64L93.9 60.3" />
+    </g>
+  )}
+  {name === 'gap' && (
+    <g>
+      <rect class="w" x="66" y="6" width="48" height="68" rx="7" />
+      <text class="t" x="90" y="23" text-anchor="middle">שיווק</text>
+      <path d="M73 62L83 54L93 57L107 38M101.3 39.9L107 38L106.9 44" />
+      <rect class="w" x="6" y="6" width="48" height="68" rx="7" />
+      <text class="t" x="30" y="23" text-anchor="middle">מכירות</text>
+      <path d="M13 38L23 50L33 46L47 62M46.4 56L47 62L41.2 60.6" />
+      <path class="a" d="M56.5 36h7M56.5 44h7M62.5 31l-5 18" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .pg { display: block; width: 100%; height: auto; color: var(--color-foreground); }
+  .k { fill: currentColor; stroke: none; }
+  .kw { fill: currentColor; stroke: var(--color-background); stroke-width: 2; }
+  .w { fill: var(--color-background); }
+  .a { stroke: var(--color-brand); stroke-width: 3; }
+  .a.w { stroke-width: 2.5; }
+  .d { stroke-dasharray: 3 4.5; stroke-width: 2.5; }
+  .s2 { stroke-width: 2; }
+  .s3 { stroke-width: 3.5; }
+  .t { fill: currentColor; stroke: none; font-family: var(--text); font-size: 12.5px; font-weight: 700; }
+  .at { fill: var(--color-brand); stroke: none; font-family: var(--display); font-size: 18px; font-weight: 900; }
+</style>

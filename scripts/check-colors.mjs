@@ -5,6 +5,8 @@
  * source CSS / Astro / TS / SVG / config files.
  *
  *   Approved:  #FAF8F5  #161616  #EE751B  #2563EB   (case-insensitive, also as %23… in data URIs)
+ *   + client-approved exception (2026-11-29): #25D366 WhatsApp green, defined once as
+ *     --color-whatsapp and used ONLY by .btn--whatsapp / buttons that open WhatsApp.
  *   Allowed keywords: transparent, currentColor, inherit, var(--…)
  *
  * Not scanned (real/official assets that must not be recolored):
@@ -17,7 +19,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
 
-const APPROVED = new Set(['faf8f5', '161616', 'ee751b', '2563eb']);
+const APPROVED = new Set(['faf8f5', '161616', 'ee751b', '2563eb', '25d366']);
 const ROOTS = ['src', 'public', 'scripts', 'backend/google-sheets'];
 const EXT = new Set(['.astro', '.css', '.scss', '.ts', '.tsx', '.js', '.mjs', '.jsx', '.svg', '.html', '.json', '.gs']);
 const SKIP_DIRS = [join('public', 'icons'), join('public', 'media'), 'node_modules', 'dist'];
@@ -58,6 +60,10 @@ for (const f of files) {
         if (!/theme-color|%23|svg|canvas|background:#|fill=|stroke=/.test(clean)) problems.push(`${relative('.', f)}:${i + 1}  hardcoded ${m[0]} – use var(--color-*)`);
       }
     }
+    // WhatsApp green: only the token itself and the .btn--whatsapp / WhatsApp-button rules may reference it
+    if (/--color-(?:on-)?whatsapp/.test(clean) && !/^\s*--color-(?:on-)?whatsapp\s*:/.test(clean) && !/whatsapp|mcta__icon/i.test(clean.split('var(--color-')[0])) {
+      problems.push(`${relative('.', f)}:${i + 1}  --color-whatsapp is reserved for buttons that open WhatsApp`);
+    }
     for (const m of clean.matchAll(fnRe)) problems.push(`${relative('.', f)}:${i + 1}  color function ${m[0].slice(0, 40)}`);
     const noVars = clean.replace(/var\(--[\w-]+(?:,[^)]*)?\)/g, '').replace(/--[\w-]+\s*:/g, '');
     if (/\.(css|astro)$/.test(f)) for (const m of noVars.matchAll(namedRe)) problems.push(`${relative('.', f)}:${i + 1}  named color "${m[1]}"`);
@@ -66,8 +72,8 @@ for (const f of files) {
 }
 
 if (problems.length) {
-  console.error(`✗ check:colors – ${problems.length} unapproved color use(s). Only #FAF8F5 #161616 #EE751B #2563EB via var(--color-*) are allowed.\n`);
+  console.error(`✗ check:colors – ${problems.length} unapproved color use(s). Only #FAF8F5 #161616 #EE751B #2563EB (+ #25D366 for WhatsApp buttons) via var(--color-*) are allowed.\n`);
   console.error(problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);
 }
-console.log(`✓ check:colors – ${files.length} files scanned, only the 4 approved colors are used.`);
+console.log(`✓ check:colors – ${files.length} files scanned, only the 4 approved colors (+ WhatsApp green on WhatsApp buttons) are used.`);

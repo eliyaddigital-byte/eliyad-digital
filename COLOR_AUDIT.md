@@ -45,6 +45,15 @@ axe-core (WCAG 2.0–2.2 A/AA + best practices): **0 violations** at 1440 and 39
 - Blue area ≈ 1.6% of the full mobile page (well under the 10% ceiling).
 - Tracking untouched: quiz still fires form_start/step/error and generate_lead only after a confirmed sheet save.
 
+## Update – WhatsApp green exception + infographics (2026-11-29, later the same day)
+The client asked for every WhatsApp button to be WhatsApp green. This is the only approved fifth color.
+- Token `--color-whatsapp: #25D366` + `--color-on-whatsapp` (= #161616), class `.btn--whatsapp`, sticky-bar circle `.mcta__icon`.
+- Applied to the 9 buttons that open WhatsApp: header, mobile menu, sticky bar icon, hero calculator, video, process CTA, FAQ, quiz submit ("שליחה בוואטסאפ") + quiz "open WhatsApp", thank-you page. Blue now stays only on the quiz entry CTAs (hero, sticky bar).
+- Contrast: #161616 on #25D366 = **9.1:1** ✓ (label + icon). #FAF8F5 on #25D366 = 1.9:1 → not used. Green vs. warm white ground = 1.9:1; the buttons are identified by their text label (WCAG 1.4.11 does not require the boundary contrast); on carbon grounds 9.1:1.
+- `check:colors` approves #25D366 and flags `--color-whatsapp` used outside WhatsApp-button rules.
+- New infographics (pictograms, A/B bar charts, process timeline + loop, icons) use carbon + orange only.
+- Tests: rendered computed-color audit at 390/768/1440 – only the 4 colors, green only as the background of the 9 WhatsApp buttons; axe clean (390, 1440); no overflow or console errors; quiz flow still builds the formatted WhatsApp message and fires `generate_lead` only after a confirmed save; A/B bars animate once, static under reduced motion.
+
 ## Not tested / remaining
 - No grayscale or color-vision simulation screenshots (no simulator in this environment); the system relies on shape/text for state, not color.
 - Real-device check (iOS Safari) still recommended.

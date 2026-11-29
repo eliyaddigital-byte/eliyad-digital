@@ -27,7 +27,7 @@ const cta = whatsappUrl
       </ul>
     </nav>
     <div class="hdr__actions">
-      <a class="btn btn--black hdr__cta" href={cta.href} target={cta.ext ? '_blank' : undefined} rel={cta.ext ? 'noopener' : undefined} data-cta="header" data-cta-location="header">
+      <a class:list={['btn hdr__cta', cta.ext ? 'btn--whatsapp' : 'btn--black']} href={cta.href} target={cta.ext ? '_blank' : undefined} rel={cta.ext ? 'noopener' : undefined} data-cta="header" data-cta-location="header">
         {cta.ext && <Icon name="whatsapp" size={18} />}{cta.label}
       </a>
       <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="פתיחת תפריט" data-menu-toggle>
@@ -42,7 +42,7 @@ const cta = whatsappUrl
         <li><a href={h('contact')}>יצירת קשר</a></li>
       </ul>
       {whatsappUrl && (
-        <a class="btn btn--black btn--lg btn--block" href={whatsappUrl} target="_blank" rel="noopener" data-cta="mobile-menu" data-cta-location="mobile-menu"><Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ</a>
+        <a class="btn btn--whatsapp btn--lg btn--block" href={whatsappUrl} target="_blank" rel="noopener" data-cta="mobile-menu" data-cta-location="mobile-menu"><Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ</a>
       )}
     </nav>
   </div>
