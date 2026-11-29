@@ -249,9 +249,12 @@ const total = 6;
       let saved = false;
       if (cfg.endpoint) {
         try {
+          // Make webhook (ברירת המחדל) מפענח JSON רק כ-application/json ועונה ל-CORS preflight.
+          // Apps Script לא עונה ל-preflight, ולכן מקבל text/plain.
+          const contentType = /script\.google(usercontent)?\.com/.test(cfg.endpoint) ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
           const res = await fetch(cfg.endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            headers: { 'Content-Type': contentType },
             body: JSON.stringify({
               ...data,
               stuck: values('stuck'), improve: values('improve'),
