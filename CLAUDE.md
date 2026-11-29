@@ -34,7 +34,7 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 ## Where things live
 - Copy: `src/content/home.ts`, `src/content/quiz.ts`, `src/content/proof.ts`; media slots: `src/content/media.ts` (preview: `/media-preview/`).
 - Site config / contacts / tracking IDs: `src/config/site.ts`.
-- Lead flow: `src/components/LeadForm.astro` (quiz → POST to `PUBLIC_SHEET_ENDPOINT` = Make webhook (repo variable, never in code) → Make scenario "BoostRize || שאלון אבחון מהאתר → גוגל שיטס" adds a row to tab "BoostRize - אבחון שיווקי" and answers `{"ok":true}` → formatted WhatsApp message; `backend/google-sheets/BoostRizeQuiz.gs` is the Apps Script alternative). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
+- Lead flow: `src/components/LeadForm.astro` (quiz, incl. `hero_variant` = the A/B headline the visitor saw → sheet column U "גרסת כותרת"; POST to `PUBLIC_SHEET_ENDPOINT` = Make webhook (repo variable, never in code) → Make scenario "BoostRize || שאלון אבחון מהאתר → גוגל שיטס" adds a row to tab "BoostRize - אבחון שיווקי" and answers `{"ok":true}` → formatted WhatsApp message; `backend/google-sheets/BoostRizeQuiz.gs` is the Apps Script alternative). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
 
 ## Checks before publishing
 ```bash
