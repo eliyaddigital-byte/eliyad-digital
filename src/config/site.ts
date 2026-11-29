@@ -55,7 +55,7 @@ export const site = {
     /** Cloudflare Turnstile site key (ציבורי). ריק = ללא Turnstile, נשארים Honeypot + בדיקת זמן + Rate limit בשרת */
     turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? '',
     /** גרסת הטופס – לשימוש ב-A/B testing (נשלח עם כל ליד ו-dataLayer) */
-    formVariant: (env.PUBLIC_FORM_VARIANT as string | undefined) ?? 'multistep-v1',
+    formVariant: (env.PUBLIC_FORM_VARIANT as string | undefined) || 'multistep-v1', // || כי משתנה ריק ב-CI מגיע כמחרוזת ריקה
     requireMarketingConsent: false, // הסכמה לדיוור היא תיבה נפרדת ואופציונלית
   },
 
