@@ -36,7 +36,7 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 
 ## Where things live
 - Copy: `src/content/home.ts`, `src/content/quiz.ts`, `src/content/proof.ts`; media slots: `src/content/media.ts` (preview: `/media-preview/`).
-- Site config / contacts / tracking IDs: `src/config/site.ts`.
+- Site config / contacts / tracking IDs: `src/config/site.ts`. GA4 is live since 2026-11-30: `G-VX7L5CD2DP`, the agency's own Analytics property "אלייד דיגיטל", loaded directly (no GTM) and only after cookie consent (`ConsentBanner.astro`); `tracking.ts` forwards every event with `home_version`. Compare the A/B versions in GA4 by page path (`/` vs `/vsl/`).
 - Lead flow: `src/components/LeadForm.astro` (quiz, incl. `hero_variant` = the homepage version (A/B) the lead filled the quiz on → sheet column U "גרסת עמוד"; POST to `PUBLIC_SHEET_ENDPOINT` = Make webhook (repo variable, never in code) → Make scenario "BoostRize || שאלון אבחון מהאתר → גוגל שיטס" adds a row to tab "BoostRize - אבחון שיווקי" and answers `{"ok":true}` → formatted WhatsApp message; `backend/google-sheets/BoostRizeQuiz.gs` is the Apps Script alternative). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
 
 ## Checks before publishing

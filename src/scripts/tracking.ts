@@ -39,8 +39,12 @@ const ls = (() => { try { return window.localStorage; } catch { return undefined
 const ss = (() => { try { return window.sessionStorage; } catch { return undefined; } })();
 
 /* ---------------- Events ---------------- */
+// True once GA4 runs directly (no GTM) after consent: the Google tag only reads gtag('event') commands, not dataLayer objects
+let ga4Live = false;
 export function track(event: string, params: Dict = {}) {
   window.dataLayer.push({ event, ...params });
+  // GA4 sends page_view by itself (no double counting)
+  if (ga4Live && event !== 'page_view') window.gtag?.('event', event, params);
 }
 window.__brTrack = track;
 
@@ -87,7 +91,10 @@ function applyConsent(c: ConsentState) {
   } else if (CFG.ga4Id && c.analytics) {
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(CFG.ga4Id)}`);
     window.gtag?.('js', new Date());
-    window.gtag?.('config', CFG.ga4Id, { anonymize_ip: true });
+    // home_version (homepage A/B test: a = /, b = /vsl/) goes with every GA4 event of this page
+    const home = document.documentElement.dataset.homeVersion;
+    window.gtag?.('config', CFG.ga4Id, { anonymize_ip: true, ...(home ? { home_version: home } : {}) });
+    ga4Live = true;
   }
   if (CFG.clarityId && c.analytics) {
     const id = CFG.clarityId;
@@ -223,9 +230,9 @@ function bindScrollDepth() {
 /* ---------------- Init ---------------- */
 // Not when the homepage A/B split is sending this visitor to the other version (HomeSplit.astro): that page is not counted
 if (!document.documentElement.hasAttribute('data-home-leaving')) {
-  applyExperiments();
   const existing = getConsent();
   if (existing) { gtagConsentUpdate(existing); applyConsent(existing); }
+  applyExperiments();
   track('page_view', { page_path: location.pathname, page_title: document.title });
   bindClicks();
   bindScrollDepth();

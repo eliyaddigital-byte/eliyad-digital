@@ -62,8 +62,12 @@ export const site = {
   /** מדידה – הכל נטען רק אחרי הסכמה (Consent Mode v2). אין להכניס מזהים פיקטיביים */
   analytics: {
     gtmId: (env.PUBLIC_GTM_ID as string | undefined) ?? '', // GTM-XXXXXXX
-    /** אם אין GTM – אפשר לטעון GA4 ישירות */
-    ga4Id: (env.PUBLIC_GA4_ID as string | undefined) ?? '', // G-XXXXXXXXXX
+    /**
+     * אם אין GTM – GA4 נטען ישירות. ברירת המחדל: הנכס של הסוכנות ב-Google Analytics ("אלייד דיגיטל", חובר 30.11.2026).
+     * מזהה מדידה הוא ציבורי (מופיע בקוד של כל עמוד), לא סוד. משתנה PUBLIC_GA4_ID ב-GitHub גובר עליו.
+     * || ולא ?? כי משתנה ריק ב-CI מגיע כמחרוזת ריקה
+     */
+    ga4Id: (env.PUBLIC_GA4_ID as string | undefined) || 'G-VX7L5CD2DP',
     clarityId: (env.PUBLIC_CLARITY_ID as string | undefined) ?? '',
     /** אימות Google Search Console (meta tag) */
     googleSiteVerification: (env.PUBLIC_GSC_VERIFICATION as string | undefined) ?? '',

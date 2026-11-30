@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <div class="consent__text">
         <p id="consent-title" class="consent__title">פרטיות ועוגיות</p>
         <p id="consent-desc">
-          אנחנו משתמשים בעוגיות למדידת ביצועי האתר ולשיפור הפרסום. אפשר לאשר הכל, לדחות, או לבחור.
+          אנחנו משתמשים בעוגיות למדידת ביצועי האתר ולשיפור הפרסום.
           <a href={`${base}privacy/`}>מדיניות פרטיות</a>
         </p>
         <div class="consent__prefs" data-consent-prefs hidden>
@@ -66,12 +66,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     background: var(--white); border: 2px solid var(--black); border-radius: var(--r-field);
     box-shadow: none;
   }
-  .consent__inner { display: grid; gap: 1rem; padding: 1.25rem; }
-  .consent__title { font-weight: 800; font-size: var(--t-md); margin-bottom: 0.25rem; }
-  .consent__text p { font-size: var(--t-sm); color: var(--slate); }
+  /* the component sets display on these, which would override the hidden attribute (preferences + save stay closed until "התאמה אישית") */
+  .consent [hidden] { display: none !important; }
+  /* compact: on a phone it must not cover the video and the first CTA more than needed */
+  .consent__inner { display: grid; gap: 0.75rem; padding: 1rem 1.1rem; }
+  .consent__title { font-weight: 800; font-size: var(--t-base); margin-bottom: 0.15rem; }
+  .consent__text p { font-size: var(--t-sm); color: var(--slate); line-height: 1.45; }
   .consent__text a { color: var(--black); font-weight: 600; }
   .consent__prefs { display: grid; gap: 0.6rem; margin-top: 0.9rem; }
   .consent__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-  .consent__actions .btn { min-height: 46px; padding: 0.6rem 1.2rem; }
+  .consent__actions .btn { min-height: 44px; padding: 0.5rem 1.1rem; }
   .consent__more { background: none; border: 0; text-decoration: underline; font-weight: 600; padding: 0.5rem; min-height: 44px; }
 </style>
