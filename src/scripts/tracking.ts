@@ -71,11 +71,31 @@ export function setConsent(analytics: boolean, marketing: boolean) {
   const c: ConsentState = { analytics, marketing, ts: Date.now(), v: CONSENT_VERSION };
   safeStorage.set(ls, CONSENT_KEY, JSON.stringify(c));
   gtagConsentUpdate(c);
+  // Withdrawing statistics: stop GA4 on this page right away and delete its cookies, before anything else is sent
+  if (!analytics) { ga4Live = false; gaDisable(true); clearAnalyticsCookies(); }
+  // Withdrawing marketing: forget the ad click IDs kept for this visit
+  if (!marketing) clearClickIds();
   track('consent_update', { consent_analytics: analytics, consent_marketing: marketing });
+  // GA4 already ran on this page: even switched off it can still send cookieless pings, so reload without it
+  if (!analytics && gaLoaded) { setTimeout(() => location.reload(), 60); return; }
   applyConsent(c);
 }
 
-let tagsLoaded = false;
+/** GA4's own off switch for this page (window['ga-disable-G-…']) */
+function gaDisable(off: boolean) {
+  if (CFG.ga4Id) (window as unknown as Record<string, boolean>)[`ga-disable-${CFG.ga4Id}`] = off;
+}
+/** Google Analytics cookies (_ga, _ga_<id>, _gid) on this host */
+function clearAnalyticsCookies() {
+  const host = location.hostname;
+  document.cookie.split(';').map((x) => x.split('=')[0].trim())
+    .filter((n) => n === '_ga' || n.startsWith('_ga_') || n === '_gid')
+    .forEach((n) => ['', `; domain=${host}`, `; domain=.${host}`].forEach((d) => { document.cookie = `${n}=; Max-Age=0; path=/${d}`; }));
+}
+
+let gtmLoaded = false;
+let gaLoaded = false;
+let clarityLoaded = false;
 function loadScript(src: string) {
   const s = document.createElement('script');
   s.async = true; s.src = src;
@@ -83,20 +103,32 @@ function loadScript(src: string) {
 }
 function applyConsent(c: ConsentState) {
   if (c.marketing) persistClickIds();
-  if (tagsLoaded || (!c.analytics && !c.marketing)) return;
-  tagsLoaded = true;
   if (CFG.gtmId) {
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(CFG.gtmId)}`);
-  } else if (CFG.ga4Id && c.analytics) {
-    loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(CFG.ga4Id)}`);
-    window.gtag?.('js', new Date());
-    // home_version (homepage A/B test: a = /, b = /vsl/) goes with every GA4 event of this page
-    const home = document.documentElement.dataset.homeVersion;
-    window.gtag?.('config', CFG.ga4Id, { anonymize_ip: true, ...(home ? { home_version: home } : {}) });
-    ga4Live = true;
+    if (!gtmLoaded && (c.analytics || c.marketing)) {
+      gtmLoaded = true;
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(CFG.gtmId)}`);
+    }
+  } else if (CFG.ga4Id) {
+    window.gtag?.('set', { allow_google_signals: c.marketing, allow_ad_personalization_signals: c.marketing });
+    if (c.analytics) {
+      gaDisable(false);
+      if (!gaLoaded) {
+        gaLoaded = true;
+        loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(CFG.ga4Id)}`);
+        window.gtag?.('js', new Date());
+        // home_version (homepage A/B test: a = /, b = /vsl/) goes with every GA4 event of this page
+        const home = document.documentElement.dataset.homeVersion;
+        window.gtag?.('config', CFG.ga4Id, { anonymize_ip: true, ...(home ? { home_version: home } : {}) });
+      }
+      ga4Live = true;
+    } else {
+      ga4Live = false;
+      if (gaLoaded) gaDisable(true);
+    }
   }
-  if (CFG.clarityId && c.analytics) {
+  if (CFG.clarityId && c.analytics && !clarityLoaded) {
+    clarityLoaded = true;
     const id = CFG.clarityId;
     (function (w: any, d: Document, t: string) {
       w.clarity = w.clarity || function (...a: unknown[]) { (w.clarity.q = w.clarity.q || []).push(a); };
@@ -127,10 +159,19 @@ function writeAttr(a: Dict) { safeStorage.set(ss, ATTR_KEY, JSON.stringify(a)); 
     a.last = { ...utm, landing_page: location.pathname, ts: Date.now() };
     if (!a.first) a.first = a.last;
   }
-  if (!a.landing_page) a.landing_page = location.href.split('#')[0].slice(0, 500);
+  if (!a.landing_page) {
+    const lp = new URL(location.href.split('#')[0]);
+    CLICK_KEYS.forEach((k) => lp.searchParams.delete(k));
+    a.landing_page = lp.toString().slice(0, 500);
+  }
   if (!a.referrer && document.referrer && !document.referrer.startsWith(location.origin)) a.referrer = document.referrer.slice(0, 300);
   writeAttr(a);
 })();
+
+function clearClickIds() {
+  const a = readAttr();
+  if (a.click) { delete a.click; writeAttr(a); }
+}
 
 function persistClickIds() {
   if (!Object.keys(pendingClickIds).length) return;

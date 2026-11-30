@@ -1,10 +1,11 @@
 ---
 /**
  * שאלון "איפה השיווק נתקע אצלכם" – טופס הלידים הראשי.
- * שלב אחר שלב (בנוי קודם כל למובייל). בסיום:
- *  1. התשובות נשלחות ל-Google Sheets (site.leads.sheetEndpoint – Apps Script)
- *  2. נפתחת הודעת וואטסאפ מסודרת עם כל הפרטים אל מספר העסק
- * אם עדיין לא הוגדר sheetEndpoint – רק שלב הוואטסאפ פועל, כך שאף ליד לא הולך לאיבוד.
+ * שלב אחר שלב (בנוי קודם כל למובייל). עד הלחיצה על "שליחה בוואטסאפ" שום תשובה לא יוצאת מהדפדפן. בלחיצה:
+ *  1. הפנייה נשלחת ל-Make (site.leads.sheetEndpoint) ונשמרת בגיליון, עוד לפני שההודעה בוואטסאפ נשלחת
+ *  2. נפתחת הודעת וואטסאפ מוכנה עם כל הפרטים אל מספר העסק (טיוטה: הפונה מחליט אם לשלוח)
+ * אם השמירה נכשלת, הוואטסאפ עדיין נפתח ומסך הסיום אומר שחשוב לשלוח את ההודעה. ההודעה לפני השליחה (qz__notice)
+ * מתארת בדיוק את זה: מעדכנים אותה יחד עם כל שינוי בזרימה, בשדות או בספקים, וגם את מדיניות הפרטיות.
  */
 import Icon from './Icon.astro';
 import MediaSlot from './MediaSlot.astro';
@@ -16,6 +17,8 @@ const { preview = false } = Astro.props;
 const s = quiz.steps;
 const cfg = { endpoint: site.leads.sheetEndpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion };
 const total = 6;
+// who the details go to, for the notice before sending
+const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.legal.businessType})`, email: site.contact.email };
 ---
 <section class="band band--black lead" id="contact" aria-labelledby="lead-title" data-section="contact">
   <div class="wrap lead__layout">
@@ -29,7 +32,7 @@ const total = 6;
       <form class="qz" novalidate data-quiz data-config={JSON.stringify(cfg)}>
         <div class="qz__top">
           <button type="button" class="qz__back" data-back hidden aria-label="לשאלה הקודמת"><Icon name="arrow-left" size={20} class="qz__back-ic" /></button>
-          <div class="qz__progress" role="progressbar" aria-label="התקדמות בשאלון" aria-valuemin="1" aria-valuemax={total} aria-valuenow="1"><span data-bar></span></div>
+          <div class="qz__progress" role="progressbar" aria-label="התקדמות בשאלון" aria-valuemin="1" aria-valuemax={total} aria-valuenow="1" aria-valuetext={`שאלה 1 מתוך ${total}`}><span data-bar></span></div>
           <span class="qz__count" data-count>1/{total}</span>
         </div>
 
@@ -66,6 +69,7 @@ const total = 6;
             ))}
           </div>
           <p class="qz__err" data-err aria-live="polite"></p>
+          <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
         </fieldset>
 
         <fieldset class="qz__step" data-step="4" hidden>
@@ -77,6 +81,7 @@ const total = 6;
             ))}
           </div>
           <p class="qz__err" data-err aria-live="polite"></p>
+          <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
         </fieldset>
 
         <fieldset class="qz__step" data-step="5" hidden>
@@ -107,14 +112,23 @@ const total = 6;
             <span>אני מסכים/ה לקבל מ-BoostRize דברי פרסומת ועדכונים בוואטסאפ, ב-SMS ובמייל. לא חובה, ואפשר להסיר בכל עת.</span>
           </label>
           <div class="qz__hp" aria-hidden="true"><label for="qz-company-url">השאירו ריק</label><input id="qz-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
-          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
-          <p class="qz__privacy"><Icon name="shield" size={16} /><span>מסירת הפרטים אינה חובה, אבל בלעדיהם לא נוכל לחזור אליכם. הם ישמשו רק לשם כך, ויישמרו אצלנו ואצל ספקים שעוזרים לנו לנהל פניות, כמו Google ו-Make. עיון, תיקון ומחיקה: <a href={withBase('/privacy/')}>מדיניות הפרטיות</a>.</span></p>
+          <div class="qz__notice" id="qz-notice">
+            <p class="qz__notice-title"><Icon name="shield" size={16} />מה קורה עם הפרטים</p>
+            <ul role="list">
+              <li><strong>מה נשמור:</strong> בלחיצה על "שליחה בוואטסאפ" נשמור את השם, הטלפון והתשובות במערכת הפניות שלנו, ונפתח הודעת וואטסאפ מוכנה. הפנייה נשמרת גם אם לא תשלחו את ההודעה.</li>
+              <li><strong>למה:</strong> כדי לחזור אליכם, לתת כיוון ראשון ולנהל את הפנייה, ולדעת מאיזה פרסום הגעתם.</li>
+              <li><strong>מי מקבל:</strong> {notice.owner}, הספקים שמפעילים עבורנו את מערכת הפניות, Make ו-Google Sheets, ו-WhatsApp אם תשלחו את ההודעה.</li>
+              <li><strong>חובה?</strong> לא. בלי שם וטלפון לא נוכל לחזור אליכם.</li>
+              <li><strong>עיון, תיקון ומחיקה:</strong> <a href={`mailto:${notice.email}`}>{notice.email}</a>, ובמדיניות הפרטיות: <a href={withBase('/privacy/')}>כל הפרטים</a>.</li>
+            </ul>
+          </div>
+          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit aria-describedby="qz-notice"><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
         </fieldset>
 
         <div class="qz__done" data-done hidden tabindex="-1">
           <span class="qz__done-badge"><Icon name="check" size={30} stroke={3} /></span>
           <p class="qz__q" data-done-title>כמעט סיימנו</p>
-          <p class="qz__hint">נשאר רק לשלוח את ההודעה בוואטסאפ, ונחזור אליכם בהקדם.</p>
+          <p class="qz__hint" data-done-text>נשאר רק לשלוח את ההודעה בוואטסאפ, ונחזור אליכם בהקדם.</p>
           <a class="btn btn--whatsapp btn--lg btn--block" href="#" target="_blank" rel="noopener" data-wa-link data-cta="quiz-whatsapp-done"><Icon name="whatsapp" size={22} />פתיחת וואטסאפ ושליחה</a>
         </div>
       </form>
@@ -157,6 +171,7 @@ const total = 6;
       bar.style.width = `${(n / steps.length) * 100}%`;
       count.textContent = `${n}/${steps.length}`;
       progress.setAttribute('aria-valuenow', String(n));
+      progress.setAttribute('aria-valuetext', `שאלה ${n} מתוך ${steps.length}`);
       back.hidden = n === 1;
       if (focus) {
         const top = form.getBoundingClientRect().top + scrollY - 90;
@@ -181,21 +196,30 @@ const total = 6;
     }
 
     function next() {
-      if (!validStep(current)) return;
+      if (!validStep(current)) { steps[current - 1].querySelector<HTMLElement>('input')?.focus(); return; }
       track('form_step_completed', { ...base, form_step: current });
       go(current + 1);
     }
 
     const start = () => { if (!started) { started = true; track('form_start', base); } };
+    // Auto-advance (radio steps 3–4) only when the answer was picked with a mouse or a finger. With the keyboard, arrow keys
+    // change the selection on every press, so keyboard users move on with Enter or the "המשך" button (WCAG 3.2.2).
+    let lastPointer = 0;
+    let autoTimer = 0;
+    form.addEventListener('pointerdown', () => { lastPointer = Date.now(); });
     form.addEventListener('change', (e) => {
       start();
       const t = e.target as HTMLInputElement;
-      if (t.matches('[data-auto]') && t.checked) setTimeout(next, 220);
-      if (t.type === 'checkbox') stepError(current, '');
+      if (t.matches('[data-auto]') && t.checked && Date.now() - lastPointer < 1500) {
+        const from = current;
+        clearTimeout(autoTimer);
+        autoTimer = window.setTimeout(() => { if (current === from) next(); }, 220);
+      }
+      if (t.type === 'checkbox' || t.type === 'radio') stepError(current, '');
     });
     form.addEventListener('focusin', start);
     form.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', next));
-    back.addEventListener('click', () => go(Math.max(1, current - 1)));
+    back.addEventListener('click', () => { clearTimeout(autoTimer); go(Math.max(1, current - 1)); });
     form.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && current < steps.length) { e.preventDefault(); next(); }
     });
@@ -282,12 +306,15 @@ const total = 6;
       try {
         if (saved && !localStorage.getItem(`br_lead_sent_${leadId}`)) {
           localStorage.setItem(`br_lead_sent_${leadId}`, '1');
-          track('generate_lead', { ...base, lead_id: leadId, lead_budget_range: data.budget_planned, currency: 'ILS', home_version: homeVersion() });
+          track('generate_lead', { ...base, lead_id: leadId, currency: 'ILS', home_version: homeVersion() });
         }
       } catch { /* storage blocked */ }
       track('whatsapp_click', { click_location: 'quiz_submit' });
 
       steps.forEach((st) => (st.hidden = true));
+      if (cfg.endpoint && !saved) {
+        form.querySelector<HTMLElement>('[data-done-text]')!.textContent = 'השמירה במערכת הפניות לא הצליחה, ולכן חשוב לשלוח את ההודעה בוואטסאפ: כך הפרטים יגיעו אלינו.';
+      }
       done.hidden = false;
       bar.style.width = '100%';
       back.hidden = true;
@@ -331,7 +358,7 @@ const total = 6;
   .opt:hover .opt__box { border-color: var(--black); }
   .opt input:checked + .opt__box { border-color: var(--black); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }
   .opt input:checked + .opt__box .opt__tick { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EE751B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; border-color: var(--black); }
-  .opt input:focus-visible + .opt__box { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .opt input:focus-visible + .opt__box { outline: 3px solid var(--color-foreground); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-background); }
   .opt--rich .opt__box { align-items: flex-start; }
   .opt--rich .opt__tick { margin-top: 0.15rem; }
   .opt--rich strong { display: block; font-size: var(--t-md); }
@@ -342,9 +369,10 @@ const total = 6;
   .qz__hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .qz__hp input { background: var(--color-background); border: 1px solid var(--color-border); }
   .qz__consent { margin-top: 0.25rem; }
-  .qz__privacy { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8125rem; color: var(--slate); }
-  .qz__privacy :global(svg) { flex: none; margin-top: 2px; }
-  .qz__privacy a { color: var(--black); font-weight: 600; }
+  .qz__notice { border: 1.5px solid var(--color-border); border-radius: var(--r-field); padding: 0.75rem 0.9rem; font-size: 0.8125rem; line-height: 1.5; }
+  .qz__notice-title { display: flex; align-items: center; gap: 0.4rem; font-weight: 800; font-size: var(--t-sm); margin-bottom: 0.35rem; }
+  .qz__notice ul { display: grid; gap: 0.3rem; }
+  .qz__notice a { color: var(--color-foreground); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
   .qz__done { display: grid; gap: 1rem; justify-items: start; outline: none; }
   .qz__done-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--orange); }
 

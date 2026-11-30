@@ -42,8 +42,6 @@ import { withBase } from '../lib/text';
           lead_id: lead.lead_id, // מזהה אקראי לא-מזהה – משמש ל-deduplication (transaction_id / event_id)
           form_id: lead.form_id,
           form_variant: lead.form_variant,
-          lead_budget_range: lead.budget || undefined,
-          lead_industry: lead.industry || undefined,
           currency: 'ILS',
         });
       }

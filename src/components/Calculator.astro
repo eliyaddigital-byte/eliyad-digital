@@ -12,12 +12,12 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
     <div class="calcsec__copy">
       <h2 id="calc-title" class="h-section">כמה עולה לך לקוח חדש?</h2>
       <p class="lede">שלושה מספרים מהחודש האחרון, והמחשבון מראה את המספר שקובע אם הפרסום משתלם.</p>
-      <p class="calcsec__note">החישוב נעשה רק מהמספרים שאתם מזינים.</p>
+      <p class="calcsec__note">החישוב נעשה רק מהמספרים שאתם מזינים. תקציב הפרסום הוא הסכום שמשולם לפלטפורמות, בלי דמי ניהול.</p>
     </div>
 
     <div class="calc" role="group" data-calc data-wa={waBase} aria-labelledby="calc-title">
       <div class="calc__row">
-        <label for="calc-budget">תקציב פרסום בחודש</label>
+        <label for="calc-budget">תקציב פרסום בחודש (לפלטפורמות)</label>
         <output for="calc-budget" data-out="budget">10,000 ₪</output>
         <input id="calc-budget" type="range" min="3000" max="100000" step="500" value="10000" data-in="budget" />
       </div>

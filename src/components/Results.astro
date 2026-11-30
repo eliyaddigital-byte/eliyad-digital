@@ -65,9 +65,8 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
 
     <div class="vs" role="group" aria-labelledby="vs-title" data-vs>
       <div class="vs__head">
-        <h3 id="vs-title" class="vs__title">{ex.title.map((line) => <span>{line}</span>)}</h3>
+        <h3 id="vs-title" class="vs__title"><span class="vs__note">{ex.note}</span>{ex.title.map((line) => <span>{line}</span>)}</h3>
         <p class="vs__intro">{ex.intro}</p>
-        <p class="vs__note">{ex.note}</p>
       </div>
       <div class="vs__cards">
         {ex.sides.map((s) => (
@@ -115,7 +114,7 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
         ))}
       </div>
       <div class="vs__bottom">
-        <p class="vs__line"><span class="vs__line-ic" aria-hidden="true"><Icon name="trending-up" size={22} stroke={2.5} /></span><span>ההפרש: <b>{ils(diff)}</b> במכירות, מאותו תקציב פרסום.</span></p>
+        <p class="vs__line"><span class="vs__line-ic" aria-hidden="true"><Icon name="trending-up" size={22} stroke={2.5} /></span><span>בדוגמה: הפרש של <b>{ils(diff)}</b> במכירות, מאותו תקציב פרסום.</span></p>
         <p class="vs__foot">{ex.footnote}</p>
       </div>
     </div>
@@ -188,7 +187,8 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
   .vs__title { font-family: var(--display); font-weight: 900; font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); line-height: 1.08; letter-spacing: -0.01em; }
   .vs__title span { display: block; }
   .vs__intro { font-size: var(--t-base); line-height: 1.5; max-width: 46ch; }
-  .vs__note { font-size: var(--t-sm); font-weight: 600; box-shadow: inset 0 0 0 1px var(--color-border); padding: 0.2rem 0.7rem; border-radius: var(--r-pill); }
+  /* the illustration label is part of the heading itself, read first (also by screen readers) */
+  .vs__title .vs__note { display: inline-block; margin-bottom: 0.6rem; font-family: var(--text); font-size: var(--t-sm); font-weight: 700; line-height: 1.3; letter-spacing: 0; box-shadow: inset 0 0 0 1.5px var(--color-border); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); }
 
   /* both cards side by side on every screen, rows aligned with subgrid so the eye compares line by line */
   .vs__cards { grid-area: cards; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 0.625rem; }

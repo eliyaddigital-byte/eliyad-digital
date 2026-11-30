@@ -6,7 +6,8 @@ import { whatsappUrl } from '../config/site';
 import { slot } from '../content/media';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
-const show = Boolean(slot('vsl').file) || preview;
+const v = slot('vsl');
+const show = Boolean(v.file) || preview;
 ---
 {show && (
   <section class="band band--fog vsl" id="video" aria-labelledby="vsl-title" data-section="video">
@@ -15,7 +16,15 @@ const show = Boolean(slot('vsl').file) || preview;
         <h2 id="vsl-title" class="h-section">תכירו את מי שינהל לך את הקמפיינים</h2>
         <p class="lede">חצי דקה לפני שמדברים. אחרי הצפייה אפשר לשלוח הודעה ולקבוע שיחת אבחון.</p>
       </div>
-      <MediaSlot id="vsl" preview={preview} class="vsl__media" alt="סרטון היכרות עם BoostRize" />
+      <div class="vsl__media-wrap">
+        <MediaSlot id="vsl" preview={preview} class="vsl__media" alt="סרטון היכרות עם BoostRize" />
+        {v.file && v.transcript && (
+          <details class="vsl__transcript">
+            <summary>תמלול הסרטון</summary>
+            <p>{v.transcript}</p>
+          </details>
+        )}
+      </div>
       {whatsappUrl && <a class="btn btn--whatsapp btn--lg vsl__cta" href={whatsappUrl} target="_blank" rel="noopener" data-cta="vsl-whatsapp"><Icon name="whatsapp" size={22} />שליחת הודעה בוואטסאפ</a>}
     </div>
   </section>
@@ -24,7 +33,9 @@ const show = Boolean(slot('vsl').file) || preview;
 <style>
   .vsl__grid { display: grid; gap: 1.75rem; grid-template-areas: 'copy' 'media' 'cta'; }
   .vsl__copy { grid-area: copy; display: grid; gap: 1.25rem; }
-  .vsl__grid :global(.vsl__media) { grid-area: media; }
+  .vsl__media-wrap { grid-area: media; display: grid; gap: 0.6rem; }
+  .vsl__transcript summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+  .vsl__transcript p { font-size: var(--t-sm); line-height: 1.6; max-width: 60ch; white-space: pre-line; }
   .vsl__cta { grid-area: cta; width: 100%; }
   @media (min-width: 1024px) {
     .vsl__grid { grid-template-columns: 0.8fr 1.2fr; grid-template-areas: 'copy media' 'cta media'; column-gap: 4rem; row-gap: 1.75rem; align-content: center; }

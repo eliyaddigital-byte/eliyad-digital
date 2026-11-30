@@ -46,9 +46,11 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
     </div>
 
     {file && (
+      <div class="hero__video">
       <div class:list={['vsl', { 'vsl--preview': preview && !v.file }]} data-vsl data-slot="vsl">
         <video class="vsl__video" preload="none" playsinline poster={poster ? withBase(`media/${poster}`) : undefined} aria-label={videoTitle} data-title={videoTitle}>
           <source src={withBase(`media/${file}`)} type="video/mp4" />
+          {v.file && v.captions && <track kind="captions" srclang="he" label="עברית" src={withBase(`media/${v.captions}`)} default />}
         </video>
         <button type="button" class="vsl__play" data-vsl-play>
           <span class="vsl__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
@@ -61,6 +63,13 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
         </div>
         {preview && !v.file && <p class="vsl__tag"><b>#{v.n}</b> {v.label}</p>}
       </div>
+      {v.file && v.transcript && (
+        <details class="vsl__transcript">
+          <summary>תמלול הסרטון</summary>
+          <p>{v.transcript}</p>
+        </details>
+      )}
+      </div>
     )}
 
     <div class="hero__cta">
@@ -71,6 +80,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
     <div class="hero__fit">
       <p>{hero.audienceLabel}:</p>
       <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
+          <p class="hero__fit-note">{hero.audienceNote}</p>
     </div>
 
     <div class="hero__tools">
@@ -121,7 +131,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
 
   .hero__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'video' 'cta' 'fit' 'tools'; }
   .hero__head { grid-area: head; container-type: inline-size; }
-  .hero__grid > .vsl { grid-area: video; }
+  .hero__grid > .hero__video { grid-area: video; display: grid; gap: 0.6rem; }
   .hero__cta { grid-area: cta; }
   .hero__fit { grid-area: fit; }
   .hero__tools { grid-area: tools; }
@@ -157,6 +167,8 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
   .vsl__end :focus-visible { outline: 3px solid var(--color-background); outline-offset: 3px; box-shadow: none; }
   .vsl__tag { position: absolute; inset-inline: 0.6rem; top: 0.6rem; background: var(--black); color: var(--white); padding: 0.45rem 0.75rem; border-radius: 10px; font-size: var(--t-sm); box-shadow: 0 0 0 2px var(--orange); pointer-events: none; }
   .vsl__tag b { color: var(--orange); }
+  .vsl__transcript summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+  .vsl__transcript p { font-size: var(--t-sm); line-height: 1.6; max-width: 60ch; white-space: pre-line; }
 
   .hero__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.25rem; }
   .hero__micro { font-size: var(--t-sm); max-width: 40ch; }
@@ -165,6 +177,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
   .hero__fit ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .hero__fit li { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--black); color: var(--white); border-radius: var(--r-pill); padding: 0.35rem 0.8rem; font-size: var(--t-sm); font-weight: 500; }
   .hero__fit li :global(svg) { color: var(--orange); }
+  .hero__fit p.hero__fit-note { font-weight: 400; font-size: 0.8125rem; }
   .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-weight: 500; }
   .hero__tools ul { display: flex; gap: 0.5rem; }
   .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; }
@@ -184,7 +197,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
       row-gap: 1.5rem;
       align-items: start;
     }
-    .hero__grid > .vsl { align-self: center; }
+    .hero__grid > .hero__video { align-self: center; }
     .hero__title { --s-max: 3.1rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
   }
   @media (prefers-reduced-motion: reduce) {

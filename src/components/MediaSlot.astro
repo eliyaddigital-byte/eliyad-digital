@@ -23,6 +23,7 @@ const show = Boolean(file);
       showControls ? (
         <video controls preload="none" playsinline poster={poster ? withBase(`media/${poster}`) : undefined} aria-label={alt || s.label}>
           <source src={withBase(`media/${file}`)} type="video/mp4" />
+          {s.file && s.captions && <track kind="captions" srclang="he" label="עברית" src={withBase(`media/${s.captions}`)} default />}
         </video>
       ) : (
         <video autoplay muted loop playsinline preload="metadata" poster={poster ? withBase(`media/${poster}`) : undefined} aria-hidden="true">
@@ -53,7 +54,8 @@ const show = Boolean(file);
   .mslot video, .mslot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .mslot--preview { outline: 3px dashed var(--orange); outline-offset: 4px; }
   /* keyboard focus on a video with native controls: ring around the frame (WCAG 2.4.7) */
-  .mslot:has(video:focus-visible) { outline: 3px solid var(--color-foreground); outline-offset: 3px; }
+  /* also while focus is inside the native video controls (play, timeline, volume…), which live in the video's own shadow DOM */
+  .mslot:has(video:focus-visible), .mslot:has(video[controls]):focus-within { outline: 3px solid var(--color-foreground); outline-offset: 3px; }
   .mslot__tag {
     position: absolute; inset-inline: 0.6rem; top: 0.6rem; z-index: 2;
     background: var(--black); color: var(--white); padding: 0.45rem 0.75rem; border-radius: 10px;

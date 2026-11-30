@@ -192,7 +192,8 @@ const email = site.contact.email;
       if (state.guide) addEventListener('pointermove', moveGuide, { passive: true }); else removeEventListener('pointermove', moveGuide);
       if (!state.speech && canSpeak) speechSynthesis.cancel();
     };
-    const save = (setting: string, value: string | number) => { write(state); apply(); window.__brTrack?.('a11y_setting', { setting, value }); };
+    // Saved in this browser only. Nothing is sent to analytics: a setting such as "vision" or "seizure-safe" can hint at a health condition.
+    const save = (_setting: string, _value: string | number) => { write(state); apply(); };
 
     const open = () => { panel.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); title.focus(); };
     const close = (returnFocus = true) => { panel.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); if (returnFocus) openBtn.focus(); };

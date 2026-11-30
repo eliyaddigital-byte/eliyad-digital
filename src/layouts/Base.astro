@@ -135,12 +135,13 @@ void whatsappUrl; void telUrl; void mailUrl;
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
     <!-- early in the tab order (right after the skip link); shown as a fixed tab on the left edge. Replaced by UserWay when configured -->
     {!userway && <A11yMenu />}
+    <!-- cookie banner early in the tab order too, so keyboard users reach it before the page content -->
+    <ConsentBanner />
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <slot name="footer" />
-    <ConsentBanner />
     {/* UserWay accessibility menu (free plan, client request 2026-11-30): middle left, Hebrew, the site's carbon color, our statement page */}
     {userway && (
       <script is:inline define:vars={{ account: userway, statementUrl: abs('/accessibility/') }}>

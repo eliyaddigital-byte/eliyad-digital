@@ -11,7 +11,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <div class="consent" data-consent hidden role="dialog" aria-modal="false" aria-labelledby="consent-title" aria-describedby="consent-desc">
     <div class="consent__inner">
       <div class="consent__text">
-        <p id="consent-title" class="consent__title">פרטיות ועוגיות</p>
+        <p id="consent-title" class="consent__title" tabindex="-1">פרטיות ועוגיות</p>
         <p id="consent-desc">
           אנחנו משתמשים בעוגיות למדידת ביצועי האתר ולשיפור הפרסום.
           <a href={`${base}privacy/`}>מדיניות פרטיות</a>
@@ -41,12 +41,23 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     const m = box.querySelector<HTMLInputElement>('[data-consent-marketing]')!;
     const save = box.querySelector<HTMLButtonElement>('[data-consent-save]')!;
     const custom = box.querySelector<HTMLButtonElement>('[data-consent-customize]')!;
-    const open = () => {
+    const title = box.querySelector<HTMLElement>('#consent-title')!;
+    let returnTo: HTMLElement | null = null;
+    // opened from "הגדרות עוגיות": move focus into the banner, and back to that button when it closes
+    const open = (fromButton?: HTMLElement) => {
       const c = getConsent();
       a.checked = Boolean(c?.analytics); m.checked = Boolean(c?.marketing);
       box.hidden = false;
+      returnTo = fromButton || null;
+      if (fromButton) title.focus();
     };
-    const close = () => { box.hidden = true; };
+    const close = () => {
+      const hadFocus = box.contains(document.activeElement);
+      box.hidden = true;
+      if (returnTo) returnTo.focus();
+      else if (hadFocus) document.getElementById('main')?.focus({ preventScroll: true });
+      returnTo = null;
+    };
     if (!getConsent()) open();
     box.querySelector('[data-consent-accept]')!.addEventListener('click', () => { setConsent(true, true); close(); });
     box.querySelector('[data-consent-reject]')!.addEventListener('click', () => { setConsent(false, false); close(); });
@@ -55,7 +66,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       prefs.hidden = !show; save.hidden = !show; custom.setAttribute('aria-expanded', String(show));
     });
     save.addEventListener('click', () => { setConsent(a.checked, m.checked); close(); });
-    document.querySelectorAll('[data-open-consent]').forEach((b) => b.addEventListener('click', open));
+    document.querySelectorAll<HTMLElement>('[data-open-consent]').forEach((b) => b.addEventListener('click', () => open(b)));
   }
 </script>
 
@@ -70,6 +81,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .consent [hidden] { display: none !important; }
   /* compact: on a phone it must not cover the video and the first CTA more than needed */
   .consent__inner { display: grid; gap: 0.75rem; padding: 1rem 1.1rem; }
+  .consent__title:focus { outline: none; }
+  .consent__title:focus-visible { outline: 3px solid var(--color-foreground); outline-offset: 3px; }
   .consent__title { font-weight: 800; font-size: var(--t-base); margin-bottom: 0.15rem; }
   .consent__text p { font-size: var(--t-sm); color: var(--slate); line-height: 1.45; }
   .consent__text a { color: var(--black); font-weight: 600; }
