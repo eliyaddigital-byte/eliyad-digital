@@ -7,10 +7,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# No permissions by default: each job below asks only for what it needs
+permissions: {}
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -19,26 +17,34 @@ concurrency:
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
+# Actions are pinned to a full commit SHA (a tag can be moved to other code). The comment is the release it points to;
+# Dependabot (.github/dependabot.yml) opens a PR when a new release comes out.
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - name: Brand palette check (4 colors only)
         run: npm run check:colors
+      - name: Lead Worker security tests (no network)
+        run: npm run test:worker
       - name: Build
         run: npm run build
         env:
           # Public (non-secret) values – set in Settings → Secrets and variables → Actions → Variables
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}
-          PUBLIC_SHEET_ENDPOINT: ${{ vars.PUBLIC_SHEET_ENDPOINT || secrets.PUBLIC_SHEET_ENDPOINT }}   # quiz → Google Sheet webhook (Make scenario; must answer {"ok":true}). Repo variable or secret, never in code
-          PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
+          PUBLIC_SHEET_ENDPOINT: ${{ vars.PUBLIC_SHEET_ENDPOINT || secrets.PUBLIC_SHEET_ENDPOINT }}   # quiz → Make webhook directly (must answer {"ok":true}). Used only while PUBLIC_LEAD_ENDPOINT is empty
+          PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}   # the lead Worker (backend/lead-worker). When set, the quiz goes through it (POST <endpoint>/quiz)
           PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
           PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}
           PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
@@ -51,7 +57,9 @@ jobs:
           test -f dist/sitemap-index.xml
           test -f dist/robots.txt
           ! grep -rIl --include=*.html -E "(sk_live|xox[bp]-|AKIA[0-9A-Z]{16})" dist
-      - uses: actions/upload-pages-artifact@v3
+          # every page carries the Content-Security-Policy
+          for f in $(find dist -name '*.html'); do grep -q 'http-equiv="content-security-policy"' "$f" || { echo "no CSP in $f"; exit 1; }; done
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         if: github.event_name != 'pull_request'
         with:
           path: dist
@@ -60,9 +68,12 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
