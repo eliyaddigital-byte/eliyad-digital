@@ -12,12 +12,18 @@ let leadVisible = false;
 if (leadSection && 'IntersectionObserver' in window) {
   new IntersectionObserver((en) => { leadVisible = en[0].isIntersecting; update(); }, { threshold: 0.05 }).observe(leadSection);
 }
+// While the visitor types in a field (e.g. name/phone in the calculator), the sticky bar steps aside: above the phone
+// keyboard it would cover the field and compete with the form's own button
+let typing = false;
+const isTextField = (t: EventTarget | null) => t instanceof HTMLElement && t.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select');
+addEventListener('focusin', (e) => { typing = isTextField(e.target); update(); });
+addEventListener('focusout', () => { typing = false; requestAnimationFrame(update); });
 function update() {
   const y = scrollY;
   header?.classList.toggle('is-scrolled', y > 8);
   if (mobileCta) {
     const pastHero = hero ? y > hero.offsetHeight * 0.6 : y > 500;
-    const show = pastHero && !leadVisible && !document.body.classList.contains('menu-open');
+    const show = pastHero && !leadVisible && !typing && !document.body.classList.contains('menu-open');
     mobileCta.classList.toggle('is-visible', show);
     mobileCta.setAttribute('aria-hidden', show ? 'false' : 'true');
     mobileCta.querySelectorAll('a').forEach((a) => (show ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));

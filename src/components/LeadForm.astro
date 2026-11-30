@@ -232,14 +232,17 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
       if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && current < steps.length) { e.preventDefault(); next(); }
     });
 
-    function waMessage(d: Record<string, string>) {
+    // The WhatsApp message: a blank line between the details so it is easy to read (owner's request, 2026-12-01).
+    // A question with several answers gets one answer per line.
+    function waMessage(d: Record<string, string>, many: { stuck: string[]; improve: string[] }) {
+      const answers = (label: string, items: string[]) =>
+        items.length > 1 ? [`*${label}:*`, ...items.map((i) => `- ${i}`)].join('\n') : `*${label}:* ${items[0] || ''}`;
       const lines = [
         'היי BoostRize, מילאתי את השאלון באתר:',
-        '',
         `*שם:* ${d.name}`,
         `*טלפון:* ${d.phone}`,
-        `*איפה השיווק נתקע:* ${d.stuck}`,
-        `*מה רוצים לשפר:* ${d.improve}`,
+        answers('איפה השיווק נתקע', many.stuck),
+        answers('מה רוצים לשפר', many.improve),
         `*תקציב פרסום חודשי:* ${d.budget_planned}`,
         `*מוציאים היום על פרסום:* ${d.budget_now}`,
       ];
@@ -247,7 +250,7 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
       if (d.facebook) lines.push(`*פייסבוק:* ${d.facebook}`);
       if (d.website) lines.push(`*אתר:* ${d.website}`);
       if (d.other_assets) lines.push(`*נכסים נוספים:* ${d.other_assets}`);
-      return lines.join('\n');
+      return lines.join('\n\n');
     }
 
     form.addEventListener('submit', async (e) => {
@@ -276,7 +279,7 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
         budget_now: values('budget_now')[0] || '',
         instagram: val('instagram'), facebook: val('facebook'), website: val('website'), other_assets: val('other_assets'),
       };
-      const waUrl = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waMessage(data))}`;
+      const waUrl = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waMessage(data, { stuck: values('stuck'), improve: values('improve') }))}`;
       form.querySelector<HTMLAnchorElement>('[data-wa-link]')!.href = waUrl;
 
       sending = true;
@@ -305,7 +308,8 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
               // proof of consent for marketing messages: "כן (נוסח <date>)" only if the visitor ticked the box themself
               marketing_consent: (form.elements.namedItem('marketing_consent') as HTMLInputElement | null)?.checked ? `כן (נוסח ${cfg.consentVersion})` : 'לא',
             }),
-            signal: AbortSignal.timeout(12000),
+            // Safari before 16 (old iPhones) has no AbortSignal.timeout(): without this guard the call threw and nothing was saved
+            signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined,
           });
           const j = (await res.json().catch(() => ({}))) as { ok?: boolean };
           saved = res.ok && Boolean(j.ok);

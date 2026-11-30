@@ -1,0 +1,60 @@
+---
+/**
+ * The calculator's lead form (owner's request, 2026-12-01): name + phone, then the numbers go to the leads sheet
+ * (the quiz tab "BoostRize - אבחון שיווקי", column W = "מחשבון") and WhatsApp opens with them.
+ * Sits inside the dark calculator card of Hero.astro (A) and Calculator.astro (B); the logic is src/scripts/calc-lead.ts.
+ * The notice (clead__notice) says exactly what happens: update it, and the privacy policy, with any change to the flow,
+ * the fields or the suppliers.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { withBase } from '../lib/text';
+const wa = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` : '';
+---
+{wa && (
+  <form class="clead" novalidate data-calc-lead data-wa={wa} data-endpoint={site.leads.sheetEndpoint} aria-labelledby="clead-title">
+    <p class="clead__title" id="clead-title">רוצים לבדוק איך מורידים את העלות ללקוח?</p>
+    <div class="clead__fields">
+      <div class="field">
+        <label for="clead-name">שם מלא</label>
+        <input class="input" id="clead-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="clead-name-err" />
+        <p class="field-error" id="clead-name-err" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="clead-phone">טלפון</label>
+        <input class="input" id="clead-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" dir="ltr" aria-describedby="clead-phone-err" />
+        <p class="field-error" id="clead-phone-err" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="clead__hp" aria-hidden="true"><label for="clead-company-url">השאירו ריק</label><input id="clead-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
+    <button type="submit" class="btn btn--whatsapp btn--block" data-calc-wa data-cta="calc-whatsapp" aria-describedby="clead-notice"><Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ</button>
+    <p class="clead__status" data-calc-status role="status"></p>
+    <p class="clead__notice" id="clead-notice">בלחיצה נשמור את השם, הטלפון והחישוב במערכת הפניות שלנו, ב-Make וב-Google Sheets, כדי לחזור אליכם, גם אם לא תשלחו את ההודעה. לא חובה, אבל בלי שם וטלפון לא נוכל לחזור אליכם. עיון, תיקון ומחיקה: <a href={withBase('/privacy/')}>מדיניות הפרטיות</a>.</p>
+  </form>
+)}
+
+<style>
+  /* On the dark calculator card: warm-white fields with charcoal text, warm-white labels, errors and notes */
+  .clead { display: grid; gap: 0.75rem; padding-top: 1.1rem; border-top: 1px solid var(--color-on-dark); }
+  .clead__title { font-weight: 700; font-size: var(--t-base); line-height: 1.4; }
+  /* Side by side when the card is wide enough for comfortable fields, stacked on phones */
+  .clead__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.75rem; }
+  .clead .field { align-content: start; }
+  .clead .field label { color: var(--color-on-dark); }
+  .clead .field-error { color: var(--color-on-dark); }
+  .clead .field-error::before { background: var(--color-background); color: var(--color-foreground); }
+  .clead__hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .clead__hp input { background: var(--color-background); border: 1px solid var(--color-border); }
+  .clead :global(.btn) { margin-top: 0.25rem; }
+  /* The status line stays in the page (so screen readers announce it); empty, it takes no room */
+  .clead__status { display: flex; gap: 0.5rem; align-items: flex-start; font-size: var(--t-sm); font-weight: 600; line-height: 1.5; }
+  .clead__status:empty { margin-top: -0.75rem; }
+  .clead__status[data-state]:not(:empty)::before {
+    flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.05rem; border-radius: 50%; display: grid; place-items: center;
+    background: var(--color-background); color: var(--color-foreground); font-size: 0.8rem; font-weight: 900;
+  }
+  .clead__status[data-state='sent']::before { content: '✓'; }
+  .clead__status[data-state='failed']::before { content: '!'; }
+  .clead__notice { font-size: 0.8125rem; line-height: 1.5; color: var(--color-on-dark); }
+  .clead__notice a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+</style>

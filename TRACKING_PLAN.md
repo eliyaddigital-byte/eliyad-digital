@@ -35,6 +35,8 @@
 | `faq_open` | פתיחת שאלה | `faq_question` | לא |
 | `consent_update` | בחירה בבאנר | `consent_analytics`, `consent_marketing` | לא |
 
+**המחשבון (מ-1.12.2026):** `calculator_use` בהזזה הראשונה של מחוון. `form_start` ו-`form_error` עם `form_id=cpa_calculator`. `whatsapp_click` נשלח מהקוד רק אחרי שם וטלפון תקינים (`click_location` = `hero` בגרסה A, `calculator` בגרסה B). `generate_lead` עם `form_id=cpa_calculator` נשלח רק אחרי ש-Make החזיר `ok:true`.
+
 ## מניעת ספירה כפולה
 1. `generate_lead` נשלח בעמוד התודה, ולא בעת הלחיצה. רענון העמוד לא שולח שוב (הנתון נמחק מ-sessionStorage, ו-`lead_id` מסומן ב-localStorage).
 2. השרת מזהה שליחה כפולה (אותו `lead_id` או אותו טלפון+מייל בחלון של 24 שעות) ולא מפיץ שוב.
@@ -51,7 +53,7 @@
   - TikTok Pixel: `SubmitForm` על `generate_lead` (event_id = lead_id)
   - LinkedIn Insight + Conversion על `generate_lead`
   - Microsoft Clarity: דרך `PUBLIC_CLARITY_ID` (נטען אחרי הסכמה לסטטיסטיקה), או דרך GTM
-- ב-GA4 מסומנים כ-**Key events** (אירועים מרכזיים) בנכס "אלייד דיגיטל" מ-30.11.2026: `generate_lead`, `whatsapp_click` ו-`phone_click`. כך דוח "דף נחיתה" מראה פניות ואחוז המרה לכל גרסה. שליחת השאלון נספרת גם כ-`whatsapp_click` (השאלון פותח וואטסאפ), ולכן לספירת לידים בלבד בוחרים בדוח את `generate_lead`. האירועים המרכזיים הישנים בנכס (lead, click to whatsapp וכו') שייכים לאתר הקודם ולא תואמים לשמות כאן.
+- ב-GA4 מסומנים כ-**Key events** (אירועים מרכזיים) בנכס "אלייד דיגיטל" מ-30.11.2026: `generate_lead`, `whatsapp_click` ו-`phone_click`. כך דוח "דף נחיתה" מראה פניות ואחוז המרה לכל גרסה. שליחת השאלון או המחשבון נספרת גם כ-`whatsapp_click` (שניהם פותחים וואטסאפ), ולכן לספירת לידים בלבד בוחרים בדוח את `generate_lead`. מ-1.12.2026 גם לידים מהמחשבון נספרים ב-`generate_lead` (`form_id=cpa_calculator`). האירועים המרכזיים הישנים בנכס (lead, click to whatsapp וכו') שייכים לאתר הקודם ולא תואמים לשמות כאן.
 
 ## Meta Conversions API / Offline conversions
 ה-Worker שומר לכל ליד את `fbclid`, `gclid`, `gbraid`, `wbraid`, `ttclid`, `li_fat_id` ו-UTM, **רק אם ניתנה הסכמה שיווקית**. בלי הסכמה, מזהי הקליק מוסרים גם מכתובות ה-URL שנשמרות. שתי דרכים לשליחת CAPI:

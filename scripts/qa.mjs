@@ -114,7 +114,17 @@ for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   await page.click('.svc-list summary >> nth=0');
   checks.serviceOpens = await page.evaluate(() => document.querySelector('.svc-list details')?.hasAttribute('open'));
   await page.locator('#calc-close').fill('20');
-  checks.calculator = await page.evaluate(() => ({ cpa: document.querySelector('[data-res="cpa"]')?.textContent, waHasNumbers: document.querySelector('[data-calc-wa]')?.getAttribute('href')?.includes('20%25') }));
+  // The calculator's WhatsApp button needs a name and a phone (CalcLead.astro). The save goes to a fake endpoint and the
+  // WhatsApp window is caught, so QA never adds a row to the real sheet.
+  await page.route(/hook\.|make\.com|script\.google/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
+  await page.evaluate(() => { window.__opened = []; window.open = () => ({ opener: null, location: { set href(u) { window.__opened.push(u); } } }); });
+  await page.click('[data-calc-wa]');
+  const emptyBlocked = await page.evaluate(() => window.__opened.length === 0 && document.getElementById('clead-name')?.getAttribute('aria-invalid') === 'true');
+  await page.fill('#clead-name', 'בדיקת QA');
+  await page.fill('#clead-phone', '050-0000000');
+  await page.click('[data-calc-wa]');
+  await page.waitForTimeout(400);
+  checks.calculator = await page.evaluate((needsNameAndPhone) => ({ cpa: document.querySelector('[data-res="cpa"]')?.textContent, needsNameAndPhone, waHasNumbers: (window.__opened[0] || '').includes('20%25'), status: document.querySelector('[data-calc-status]')?.textContent }), emptyBlocked);
   await page.click('.qa summary');
   checks.faqOpens = await page.evaluate(() => document.querySelector('.qa')?.hasAttribute('open'));
   // mid-page, away from the quiz (the sticky bar hides while the quiz is on screen: B has it right under the hero)
