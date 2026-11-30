@@ -6,6 +6,7 @@
  */
 import MediaSlot from './MediaSlot.astro';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { resultsSection as r } from '../content/home';
 import { publishedCases } from '../content/proof';
 import { withBase } from '../lib/text';
@@ -18,6 +19,8 @@ const nf = new Intl.NumberFormat('he-IL');
 const ils = (n: number) => `${nf.format(n)} ₪`;
 const sales = ex.sides.map((s) => s.customers * ex.dealValue);
 const diff = Math.max(...sales) - Math.min(...sales);
+// Both cards show the same number of customer slots: the regular agency's empty ones are the customers it missed
+const maxCustomers = Math.max(...ex.sides.map((s) => s.customers));
 
 function chartPath(points: { y: number }[], w = 300, h = 110) {
   const max = Math.max(...points.map((p) => p.y), 1);
@@ -70,8 +73,22 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
         {ex.sides.map((s) => (
           <div class:list={['vs__card', `vs__card--${s.kind}`]} role="group" aria-labelledby={`vs-${s.kind}`}>
             <div class="vs__who">
-              <h4 id={`vs-${s.kind}`} class="vs__name" dir="auto">{s.name}</h4>
+              {s.kind === 'real'
+                ? <h4 id={`vs-${s.kind}`} class="vs__name"><span class="vs__logo"><Logo size="sm" /></span></h4>
+                : <h4 id={`vs-${s.kind}`} class="vs__name" dir="auto">{s.name}</h4>}
               <p class="vs__method">{s.method}</p>
+            </div>
+            {/* how far each side measures: the regular agency stops at the lead, BoostRize goes on to the paying customer */}
+            <div class="vs__row">
+              <p class="vs__lbl" id={`vs-${s.kind}-track`}>{ex.labels.track}</p>
+              <ol class="vs__track" role="list" aria-labelledby={`vs-${s.kind}-track`}>
+                {ex.track.map((step, i) => (
+                  <li class:list={['vs__step', { 'is-off': i >= s.measures, 'is-goal': i === ex.track.length - 1 && i < s.measures }]}>
+                    <span class="vs__dot" aria-hidden="true">{i === ex.track.length - 1 && i < s.measures && <Icon name="check" size={12} stroke={4} />}</span>
+                    <span class="vs__step-name">{step}{i >= s.measures && <span class="sr-only"> (לא נמדד)</span>}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
             <div class="vs__row">
               <p class="vs__lbl">{ex.labels.sees}: {s.metric}</p>
@@ -81,16 +98,17 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
             </div>
             <div class="vs__row">
               <p class="vs__lbl">{ex.labels.decides}</p>
-              <p class="vs__decide">{s.decides}</p>
+              <p class="vs__decide">{s.decides}<Icon name={s.right ? 'check' : 'x'} size={18} stroke={3} label={s.right ? 'החלטה נכונה' : 'החלטה שגויה'} /></p>
             </div>
             <div class="vs__row vs__row--gets">
               <p class="vs__lbl">{ex.labels.gets}</p>
               <p class="vs__count"><b>{s.customers}</b> לקוחות</p>
               <span class="vs__ppl" aria-hidden="true">
-                {Array.from({ length: s.customers }, (_, i) => (
-                  <svg viewBox="0 0 24 24" focusable="false" style={`--i:${i}`}><circle cx="12" cy="7.5" r="4.5" /><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" /></svg>
+                {Array.from({ length: maxCustomers }, (_, i) => (
+                  <svg class:list={{ 'is-miss': i >= s.customers }} viewBox="0 0 24 24" focusable="false" style={`--i:${i}`}><circle cx="12" cy="7.5" r="4.5" /><path d="M3.5 22a8.5 8.5 0 0 1 17 0z" /></svg>
                 ))}
               </span>
+              {s.customers < maxCustomers && <p class="vs__miss">{maxCustomers - s.customers} לקוחות פוספסו</p>}
               <p class="vs__sales">{ils(s.customers * ex.dealValue)} מכירות</p>
             </div>
           </div>
@@ -173,12 +191,32 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
   .vs__note { font-size: var(--t-sm); font-weight: 600; box-shadow: inset 0 0 0 1px var(--color-border); padding: 0.2rem 0.7rem; border-radius: var(--r-pill); }
 
   /* both cards side by side on every screen, rows aligned with subgrid so the eye compares line by line */
-  .vs__cards { grid-area: cards; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 0.625rem; }
-  .vs__card { grid-row: span 4; display: grid; grid-template-rows: subgrid; row-gap: 0; border-radius: var(--r-panel); padding: 1rem 0.85rem 1.1rem; }
+  .vs__cards { grid-area: cards; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 0.625rem; }
+  .vs__card { grid-row: span 5; display: grid; grid-template-rows: subgrid; row-gap: 0; border-radius: var(--r-panel); padding: 1rem 0.85rem 1.1rem; }
   .vs__card--report { background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-border); }
-  .vs__card--real { background: var(--color-foreground); color: var(--color-on-dark); }
+  /* BoostRize: carbon card with an orange ring (the logo's colors) – the one the eye lands on */
+  .vs__card--real { background: var(--color-foreground); color: var(--color-on-dark); box-shadow: 0 0 0 3px var(--color-background), 0 0 0 6px var(--color-brand); }
   .vs__who { padding-bottom: 0.75rem; }
   .vs__name { font-family: var(--display); font-weight: 800; font-size: var(--t-lg); line-height: 1.15; }
+  /* the original logo, on its own warm-white plate (the logo is shown on light grounds only) */
+  .vs__logo { display: inline-flex; background: var(--color-background); border-radius: 10px; padding: 0.4rem 0.55rem; }
+  .vs__logo :global(.logo) { height: 17px; }
+
+  /* "how far they measure": four steps, the regular agency's line breaks after the lead */
+  .vs__track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0.3rem; }
+  /* first row is 20px high for every step, so the bigger goal dot doesn't push its label down */
+  .vs__step { position: relative; display: grid; grid-template-rows: 20px auto; justify-items: center; align-content: start; gap: 0.35rem; text-align: center; }
+  .vs__dot { position: relative; z-index: 1; align-self: center; width: 14px; height: 14px; border-radius: 50%; background: currentColor; display: grid; place-items: center; }
+  .vs__step + .vs__step::before { content: ''; position: absolute; top: 9px; inset-inline-start: -50%; inline-size: 100%; border-top: 2px solid currentColor; }
+  .vs__step-name { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+  /* not measured: an empty ring and a broken line */
+  .vs__step.is-off .vs__dot { background: var(--color-surface); box-shadow: inset 0 0 0 2px currentColor; }
+  .vs__step.is-off::before { border-top-style: dashed; }
+  .vs__step.is-off .vs__step-name { font-weight: 400; }
+  .vs__step.is-goal .vs__dot { width: 20px; height: 20px; }
+  .vs__step.is-goal .vs__dot :global(svg) { color: var(--color-foreground); }
+  .vs__card--real .vs__track { color: var(--color-brand); }
+  .vs__card--real .vs__step-name { color: var(--color-on-dark); }
   .vs__method { font-size: var(--t-sm); font-weight: 600; line-height: 1.35; margin-top: 0.2rem; }
   .vs__row { display: grid; gap: 0.3rem; align-content: start; padding-block: 0.7rem; border-top: 1px solid currentColor; }
   .vs__lbl { font-size: 0.8125rem; font-weight: 700; }
@@ -187,7 +225,9 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
   .vs__sees li.is-pick { font-weight: 800; }
   .vs__sees :global(svg) { flex: none; }
   .vs__card--real .vs__sees :global(svg) { color: var(--color-brand); }
-  .vs__decide { font-weight: 700; line-height: 1.35; }
+  .vs__decide { display: flex; align-items: center; gap: 0.35rem; font-weight: 700; line-height: 1.35; }
+  .vs__decide :global(svg) { flex: none; }
+  .vs__card--real .vs__decide :global(svg) { color: var(--color-brand); }
   .vs__row--gets { padding-bottom: 0; }
   .vs__count { display: flex; align-items: baseline; gap: 0.35rem; font-weight: 700; }
   .vs__count b { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 2rem + 2.5vw, 3.75rem); line-height: 1; }
@@ -195,6 +235,9 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
   .vs__ppl { display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(4 * 22px + 3 * 4px); min-height: 22px; }
   .vs__ppl svg { width: 22px; height: 22px; fill: currentColor; }
   .vs__card--real .vs__ppl svg { fill: var(--color-brand); }
+  /* customers the regular measurement missed: empty outlines in the same slots */
+  .vs__ppl svg.is-miss { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .vs__miss { font-size: var(--t-sm); font-weight: 700; }
   .vs__sales { font-size: var(--t-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
 
   .vs__bottom { grid-area: bottom; display: grid; gap: 0.45rem; }
@@ -211,6 +254,8 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
     .vs__sees { font-size: 0.8125rem; }
     .vs__ppl svg { width: 20px; height: 20px; }
     .vs__ppl { max-width: calc(4 * 20px + 3 * 4px); }
+    .vs__step-name { font-size: 0.6875rem; }
+    .vs__logo :global(.logo) { height: 15px; }
   }
 
   /* one reveal: the customers "arrive" one by one when each card scrolls into view (JS adds .is-anim only if motion is allowed) */
@@ -250,6 +295,9 @@ function chartPath(points: { y: number }[], w = 300, h = 110) {
     .vs__cards { column-gap: 1.25rem; }
     .vs__card { padding: 1.5rem 1.5rem 1.6rem; }
     .vs__card--real { --pd: 1; }
+    .vs__logo { padding: 0.5rem 0.75rem; }
+    .vs__logo :global(.logo) { height: 24px; }
+    .vs__step-name { font-size: var(--t-sm); }
     .vs__sees { font-size: var(--t-base); }
     .vs__ppl { max-width: calc(4 * 28px + 3 * 6px); gap: 6px; min-height: 28px; }
     .vs__ppl svg { width: 28px; height: 28px; }
