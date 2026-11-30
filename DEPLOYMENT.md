@@ -14,12 +14,13 @@
 ## משתני סביבה (Settings → Secrets and variables → Actions → Variables)
 | משתנה | חובה? | תיאור |
 |---|---|---|
-| `PUBLIC_LEAD_ENDPOINT` | כדי שהטופס יפעל | כתובת ה-Cloudflare Worker |
+| `PUBLIC_SHEET_ENDPOINT` | כל עוד אין Worker | ה-Webhook של Make (השאלון שולח אליו ישירות) |
+| `PUBLIC_LEAD_ENDPOINT` | מומלץ | כתובת ה-Cloudflare Worker. כשמוגדרת, השאלון עובר דרכו (`/quiz`) וכתובת Make לא מופיעה באתר |
 | `PUBLIC_GTM_ID` | מומלץ | GTM-XXXXXXX |
 | `PUBLIC_GA4_ID` | אם אין GTM | G-XXXXXXXXXX |
 | `PUBLIC_CLARITY_ID` | אופציונלי | Microsoft Clarity |
 | `PUBLIC_GSC_VERIFICATION` | אופציונלי | קוד אימות Search Console (meta) |
-| `PUBLIC_TURNSTILE_SITE_KEY` | אופציונלי | Cloudflare Turnstile |
+| `PUBLIC_TURNSTILE_SITE_KEY` | עם ה-Worker | Cloudflare Turnstile (פעיל רק כש-`PUBLIC_LEAD_ENDPOINT` מוגדר) |
 | `SITE_URL` / `BASE_PATH` | לדומיין אישי | ראו למטה |
 
 אלה ערכים **ציבוריים**. סודות (מפתחות API) לא נשמרים ב-GitHub אלא רק ב-Worker.
@@ -37,4 +38,11 @@
 3. Sitemaps → `sitemap-index.xml`
 
 ## אבטחה ו-HTTPS
-GitHub Pages מגיש HTTPS אוטומטית. כותרות אבטחה מתקדמות (CSP, HSTS מותאם) אינן ניתנות להגדרה ב-GitHub Pages. אם יידרשו, אפשר להעביר את האירוח ל-Cloudflare Pages (אותו build, עם קובץ `_headers`).
+GitHub Pages מגיש HTTPS אוטומטית, אבל לא מאפשר להגדיר כותרות HTTP.
+
+**Content-Security-Policy:** מאז 30.11.2026 כל עמוד מקבל CSP כ-`<meta>`, מיד אחרי `<meta charset>`. היא נוספת אחרי ה-build ב-`astro.config.mjs`, בפונקציה `contentSecurityPolicy`.
+- כל סקריפט inline מותר רק לפי ה-hash שלו.
+- מותרים רק השירותים החיצוניים שהאתר באמת משתמש בהם, לפי משתני ה-build.
+- מוסיפים שירות חיצוני (פיקסל, ווידג'ט, הטמעה)? מוסיפים את הדומיינים שלו שם, אחרת הדפדפן יחסום אותו. ה-CI בודק שבכל עמוד יש CSP.
+
+**מה אי אפשר ב-meta:** `frame-ancestors` (הגנה מ-Clickjacking), HSTS מותאם, `X-Frame-Options`, `Referrer-Policy` ו-`Permissions-Policy`. לשם כך צריך דומיין משלך מאחורי Cloudflare (proxy), או אירוח ב-Cloudflare Pages עם קובץ `_headers`.

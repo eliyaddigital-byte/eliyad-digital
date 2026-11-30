@@ -103,6 +103,9 @@ function loadScript(src: string) {
 }
 function applyConsent(c: ConsentState) {
   if (c.marketing) persistClickIds();
+  // Ad click IDs (gclid…) may be carried in this site's links only with marketing consent (privacy policy). Before any choice
+  // no Google tag runs at all; with statistics only, GA4 runs but does not pass click IDs along.
+  window.gtag?.('set', 'url_passthrough', c.marketing);
   if (CFG.gtmId) {
     if (!gtmLoaded && (c.analytics || c.marketing)) {
       gtmLoaded = true;

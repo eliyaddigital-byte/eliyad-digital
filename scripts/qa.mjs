@@ -70,7 +70,9 @@ for (const [vpName, vp] of Object.entries(viewports)) {
     }));
     let axe = null;
     if (axeSource && vpName !== 'tablet') {
-      await page.addScriptTag({ content: axeSource });
+      // The site's Content-Security-Policy blocks injected inline <script> tags (as it should), so axe is evaluated through
+      // the DevTools protocol instead, which the CSP doesn't apply to
+      await page.evaluate(axeSource);
       axe = await page.evaluate(async () => {
         const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
         return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));

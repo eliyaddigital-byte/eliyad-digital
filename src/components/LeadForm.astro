@@ -2,7 +2,8 @@
 /**
  * שאלון "איפה השיווק נתקע אצלכם" – טופס הלידים הראשי.
  * שלב אחר שלב (בנוי קודם כל למובייל). עד הלחיצה על "שליחה בוואטסאפ" שום תשובה לא יוצאת מהדפדפן. בלחיצה:
- *  1. הפנייה נשלחת ל-Make (site.leads.sheetEndpoint) ונשמרת בגיליון, עוד לפני שההודעה בוואטסאפ נשלחת
+ *  1. הפנייה נשמרת בגיליון, עוד לפני שההודעה בוואטסאפ נשלחת. כשה-Worker מוגדר (site.leads.endpoint) היא עוברת דרכו
+ *     (POST <endpoint>/quiz: בדיקת Turnstile, הגבלת קצב, ורק אז Make), ואחרת היא נשלחת ישירות ל-Make (site.leads.sheetEndpoint)
  *  2. נפתחת הודעת וואטסאפ מוכנה עם כל הפרטים אל מספר העסק (טיוטה: הפונה מחליט אם לשלוח)
  * אם השמירה נכשלת, הוואטסאפ עדיין נפתח ומסך הסיום אומר שחשוב לשלוח את ההודעה. ההודעה לפני השליחה (qz__notice)
  * מתארת בדיוק את זה: מעדכנים אותה יחד עם כל שינוי בזרימה, בשדות או בספקים, וגם את מדיניות הפרטיות.
@@ -15,7 +16,12 @@ import { withBase } from '../lib/text';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const s = quiz.steps;
-const cfg = { endpoint: site.leads.sheetEndpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion };
+// Where the quiz is saved: through the lead Worker when it is configured (bot check + rate limit, and the Make address is not
+// in the page), otherwise straight to the Make webhook. Turnstile goes only with the Worker, which is what verifies the token.
+const worker = site.leads.endpoint;
+const viaWorker = Boolean(worker);
+const endpoint = worker ? new URL('quiz', worker.endsWith('/') ? worker : `${worker}/`).toString() : site.leads.sheetEndpoint;
+const cfg = { endpoint, turnstile: viaWorker ? site.leads.turnstileSiteKey : '', wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion };
 const total = 6;
 // who the details go to, for the notice before sending
 const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.legal.businessType})`, email: site.contact.email };
@@ -117,12 +123,15 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
             <ul role="list">
               <li><strong>מה נשמור:</strong> בלחיצה על "שליחה בוואטסאפ" נשמור את השם, הטלפון והתשובות במערכת הפניות שלנו, ונפתח הודעת וואטסאפ מוכנה. הפנייה נשמרת גם אם לא תשלחו את ההודעה.</li>
               <li><strong>למה:</strong> כדי לחזור אליכם, לתת כיוון ראשון ולנהל את הפנייה, ולדעת מאיזה פרסום הגעתם.</li>
-              <li><strong>מי מקבל:</strong> {notice.owner}, הספקים שמפעילים עבורנו את מערכת הפניות, Make ו-Google Sheets, ו-WhatsApp אם תשלחו את ההודעה.</li>
+              <li><strong>מי מקבל:</strong> {notice.owner}, הספקים שמפעילים עבורנו את מערכת הפניות, Make ו-Google Sheets, ו-WhatsApp אם תשלחו את ההודעה.{viaWorker && ' בדרך הפנייה עוברת דרך Cloudflare, שבודקת שהיא לא נשלחה על ידי רובוט.'}</li>
               <li><strong>חובה?</strong> לא. בלי שם וטלפון לא נוכל לחזור אליכם.</li>
               <li><strong>עיון, תיקון ומחיקה:</strong> <a href={`mailto:${notice.email}`}>{notice.email}</a>, ובמדיניות הפרטיות: <a href={withBase('/privacy/')}>כל הפרטים</a>.</li>
             </ul>
           </div>
-          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit aria-describedby="qz-notice"><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
+          <div class="qz__send">
+            {cfg.turnstile && <div class="qz__bot" data-turnstile></div>}
+            <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit aria-describedby="qz-notice"><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
+          </div>
         </fieldset>
 
         <div class="qz__done" data-done hidden tabindex="-1">
@@ -142,7 +151,7 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
   if (form) init(form);
 
   function init(form: HTMLFormElement) {
-    const cfg = JSON.parse(form.dataset.config || '{}') as { endpoint: string; wa: string; variant: string; consentVersion: string };
+    const cfg = JSON.parse(form.dataset.config || '{}') as { endpoint: string; turnstile: string; wa: string; variant: string; consentVersion: string };
     const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.qz__step')];
     const bar = form.querySelector<HTMLElement>('[data-bar]')!;
     const count = form.querySelector<HTMLElement>('[data-count]')!;
@@ -201,7 +210,44 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
       go(current + 1);
     }
 
-    const start = () => { if (!started) { started = true; track('form_start', base); } };
+    // ---- Cloudflare Turnstile (only with the lead Worker): loaded when the visitor starts the quiz, not on page load ----
+    // appearance 'interaction-only': invisible unless Cloudflare needs the visitor to click. A token lasts 5 minutes and is
+    // renewed automatically; it is good for one submission, so the widget is reset after each one.
+    type Turnstile = { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id: string): void };
+    const tsApi = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+    const tsBox = form.querySelector<HTMLElement>('[data-turnstile]');
+    let tsId = '';
+    let tsToken = '';
+    let tsLoading: Promise<void> | null = null;
+    function loadTurnstile(): Promise<void> {
+      if (!cfg.turnstile || !tsBox) return Promise.resolve();
+      tsLoading ??= new Promise<void>((resolve) => {
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true;
+        s.onload = () => {
+          try {
+            tsId = tsApi()?.render(tsBox, {
+              sitekey: cfg.turnstile, action: 'quiz', appearance: 'interaction-only', theme: 'light', language: 'he', size: 'flexible',
+              callback: (t: string) => { tsToken = t; },
+              'expired-callback': () => { tsToken = ''; },
+              'error-callback': () => { tsToken = ''; },
+            }) || '';
+          } catch { /* the Worker will refuse without a token; the WhatsApp message still goes */ }
+          resolve();
+        };
+        s.onerror = () => resolve();
+        document.head.appendChild(s);
+      });
+      return tsLoading;
+    }
+    async function turnstileToken(): Promise<string> {
+      await loadTurnstile();
+      for (let i = 0; i < 40 && !tsToken; i++) await new Promise((r) => setTimeout(r, 200)); // wait up to 8 seconds
+      return tsToken;
+    }
+
+    const start = () => { if (!started) { started = true; track('form_start', base); void loadTurnstile(); } };
     // Auto-advance (radio steps 3–4) only when the answer was picked with a mouse or a finger. With the keyboard, arrow keys
     // change the selection on every press, so keyboard users move on with Enter or the "המשך" button (WCAG 3.2.2).
     let lastPointer = 0;
@@ -277,9 +323,11 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
       btn.disabled = true; label.textContent = 'שומר…';
       // פותחים חלון כבר עכשיו (בתוך הלחיצה) כדי שדפדפני מובייל לא יחסמו אותו
       const win = window.open('', '_blank');
+      if (win) win.opener = null; // the new tab (WhatsApp) gets no handle back to this page
       let saved = false;
       if (cfg.endpoint) {
         try {
+          const token = cfg.turnstile ? await turnstileToken() : '';
           // Make webhook (ברירת המחדל) מפענח JSON רק כ-application/json ועונה ל-CORS preflight.
           // Apps Script לא עונה ל-preflight, ולכן מקבל text/plain.
           const contentType = /script\.google(usercontent)?\.com/.test(cfg.endpoint) ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
@@ -295,12 +343,15 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
               hero_variant: homeVersion(),
               // proof of consent for marketing messages: "כן (נוסח <date>)" only if the visitor ticked the box themself
               marketing_consent: (form.elements.namedItem('marketing_consent') as HTMLInputElement | null)?.checked ? `כן (נוסח ${cfg.consentVersion})` : 'לא',
+              ...(cfg.turnstile ? { turnstile_token: token } : {}),
             }),
             signal: AbortSignal.timeout(12000),
           });
           const j = (await res.json().catch(() => ({}))) as { ok?: boolean };
-          saved = Boolean(j.ok);
+          saved = res.ok && Boolean(j.ok);
         } catch { saved = false; }
+        // a Turnstile token is good for one submission
+        if (tsId) { tsToken = ''; try { tsApi()?.reset(tsId); } catch { /* widget gone */ } }
         if (!saved) track('form_error', { ...base, form_step: 6, error_type: 'sheet_save_failed' });
       }
       try {
@@ -367,6 +418,10 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
   .qz__err:empty { display: none; }
   .opt-l { font-weight: 400; color: var(--slate); }
   .qz__hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  /* Cloudflare Turnstile: no room at all unless Cloudflare asks the visitor to tick the box (then it sits above the button) */
+  .qz__send { display: grid; }
+  .qz__bot { display: flex; justify-content: center; }
+  .qz__bot :global(iframe) { margin-block-end: 0.75rem; }
   .qz__hp input { background: var(--color-background); border: 1px solid var(--color-border); }
   .qz__consent { margin-top: 0.25rem; }
   .qz__notice { border: 1.5px solid var(--color-border); border-radius: var(--r-field); padding: 0.75rem 0.9rem; font-size: 0.8125rem; line-height: 1.5; }

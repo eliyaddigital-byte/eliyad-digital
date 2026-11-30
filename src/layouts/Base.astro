@@ -106,7 +106,8 @@ void whatsappUrl; void telUrl; void mailUrl;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
 
-    {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    {/* "<" escaped so no value can ever close the <script> element early */}
+    {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, '\\u003c')} />)}
 
     <!-- Built-in accessibility menu: apply the visitor's saved settings before anything is drawn (components/A11yMenu.astro) -->
     {!userway && <script is:inline>
@@ -127,9 +128,9 @@ void whatsappUrl; void telUrl; void mailUrl;
         wait_for_update: 500,
       });
       window.gtag('set', 'ads_data_redaction', true);
-      window.gtag('set', 'url_passthrough', true);
+      // url_passthrough (ad click IDs carried in links) is switched on only with marketing consent: tracking.ts → applyConsent
     </script>
-    <script type="application/json" id="site-config" set:html={JSON.stringify(clientConfig)} />
+    <script type="application/json" id="site-config" set:html={JSON.stringify(clientConfig).replace(/</g, '\\u003c')} />
   </head>
   <body>
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>

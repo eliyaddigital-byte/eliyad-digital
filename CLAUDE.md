@@ -40,6 +40,15 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 - Legal pages (`/privacy/`, `/terms/`, `/accessibility/`) read the business details from `site.legal` / `site.brand.legalName`. The owner is an עוסק פטור; the business number is his ID number and the home address is private, so neither is published on the site (owner decision, 2026-11-30). Change a tool, supplier or data field? Update the privacy policy too.
 - Site config / contacts / tracking IDs: `src/config/site.ts`. GA4 is live since 2026-11-30: `G-VX7L5CD2DP`, the agency's own Analytics property "אלייד דיגיטל", loaded directly (no GTM) and only after cookie consent (`ConsentBanner.astro`); `tracking.ts` forwards every event with `home_version`. Compare the A/B versions in GA4 by page path (`/` vs `/vsl/`).
 - Lead flow: `src/components/LeadForm.astro` (quiz, incl. `hero_variant` = the homepage version (A/B) the lead filled the quiz on → sheet column U "גרסת עמוד", and `marketing_consent` = the optional, never pre-ticked marketing box (anti-spam law §30A) → column V "הסכמה לדיוור" as "כן (נוסח <site.leads.marketingConsentVersion>)" or "לא"; only "כן" rows may get marketing messages; POST to `PUBLIC_SHEET_ENDPOINT` = Make webhook (repo variable, never in code) → Make scenario "BoostRize || שאלון אבחון מהאתר → גוגל שיטס" adds a row to tab "BoostRize - אבחון שיווקי" and answers `{"ok":true}` → formatted WhatsApp message; `backend/google-sheets/BoostRizeQuiz.gs` is the Apps Script alternative). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
+- Lead Worker (`backend/lead-worker`, not deployed yet; the owner sets it up from INTEGRATIONS.md).
+  - When `PUBLIC_LEAD_ENDPOINT` is set, the quiz posts to `<endpoint>/quiz` instead of Make.
+  - The Worker checks Turnstile (`PUBLIC_TURNSTILE_SITE_KEY`), rate limit, size and fields, then forwards to Make with a `relay_key`.
+  - In that mode the Make address is no longer in any page.
+  - Security tests: `npm run test:worker` (also in CI). Never test against the live Worker or Make.
+- Security (SECURITY_FIX_PLAN.md, 2026-11-30): every page gets a Content-Security-Policy `<meta>` after the build (`astro.config.mjs` → `contentSecurityPolicy`). Inline scripts are allowed by hash only.
+  - **Adding any outside script, pixel, embed or endpoint means adding its hosts there**, or the browser blocks it.
+  - Click IDs (`url_passthrough`) are passed only with marketing consent.
+  - GitHub Actions are pinned to commit SHAs; Dependabot proposes updates.
 
 ## Checks before publishing
 ```bash
@@ -47,5 +56,6 @@ npm run check:colors
 npm run build
 npm run preview          # then:
 npm run qa               # screenshots + axe + links + interactions on both versions + the A/B split (390/768/1440)
+npm run test:worker      # lead Worker security tests (no network)
 ```
 On Windows Git Bash set `MSYS_NO_PATHCONV=1` when passing `BASE_PATH=/`.
