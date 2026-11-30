@@ -47,7 +47,7 @@
   - TikTok Pixel: `SubmitForm` על `generate_lead` (event_id = lead_id)
   - LinkedIn Insight + Conversion על `generate_lead`
   - Microsoft Clarity: דרך `PUBLIC_CLARITY_ID` (נטען אחרי הסכמה לסטטיסטיקה), או דרך GTM
-- ב-GA4 `generate_lead` מסומן כ-**Key event** (אירוע מרכזי) בנכס "אלייד דיגיטל" מ-30.11.2026, ולכן דוח "דף נחיתה" מראה לידים ואחוז המרה לכל גרסה. האירועים המרכזיים הישנים בנכס (lead, click to whatsapp וכו') שייכים לאתר הקודם ולא תואמים לשמות כאן.
+- ב-GA4 מסומנים כ-**Key events** (אירועים מרכזיים) בנכס "אלייד דיגיטל" מ-30.11.2026: `generate_lead`, `whatsapp_click` ו-`phone_click`. כך דוח "דף נחיתה" מראה פניות ואחוז המרה לכל גרסה. שליחת השאלון נספרת גם כ-`whatsapp_click` (השאלון פותח וואטסאפ), ולכן לספירת לידים בלבד בוחרים בדוח את `generate_lead`. האירועים המרכזיים הישנים בנכס (lead, click to whatsapp וכו') שייכים לאתר הקודם ולא תואמים לשמות כאן.
 
 ## Meta Conversions API / Offline conversions
 ה-Worker שומר לכל ליד את `fbclid`, `gclid`, `gbraid`, `wbraid`, `ttclid`, `li_fat_id` ו-UTM, **רק אם ניתנה הסכמה שיווקית**. בלי הסכמה, מזהי הקליק מוסרים גם מכתובות ה-URL שנשמרות. שתי דרכים לשליחת CAPI:
