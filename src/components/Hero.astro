@@ -44,7 +44,7 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
         </div>
       </div>
 
-      <div class="calc" role="group" data-calc data-wa={waBase} aria-labelledby="calc-title">
+      <div class="calc" role="group" data-calc data-wa={waBase} data-endpoint={site.leads.sheetEndpoint} aria-labelledby="calc-title">
         <p id="calc-title" class="calc__title">כמה עולה לך לקוח חדש?</p>
 
         <div class="calc__row">
@@ -80,6 +80,7 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
 </section>
 
 <script>
+  import { saveCalculation } from '../scripts/calc-save';
   const form = document.querySelector<HTMLElement>('[data-calc]');
   if (form) {
     const nf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
@@ -92,6 +93,8 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
     let raf = 0;
     let interacted = false;
     const wa = form.querySelector<HTMLAnchorElement>('[data-calc-wa]');
+    let last: Record<string, string> = {}; // the numbers on screen, saved to the sheet when WhatsApp is clicked
+    wa?.addEventListener('click', () => saveCalculation(form.dataset.endpoint || '', last));
 
     const tween = (to: number) => {
       cancelAnimationFrame(raf);
@@ -118,8 +121,10 @@ const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` 
       const cpl = budget / leads;
       const cpa = customers > 0 ? budget / customers : 0;
       res('cpl').textContent = ils(cpl);
-      res('customers').textContent = customers >= 10 ? nf.format(customers) : customers.toFixed(1).replace(/\.0$/, '');
+      const customersText = customers >= 10 ? nf.format(customers) : customers.toFixed(1).replace(/\.0$/, '');
+      res('customers').textContent = customersText;
       tween(cpa);
+      last = { budget: ils(budget), leads: nf.format(leads), close: `${close}%`, cpl: ils(cpl), customers: customersText, cpa: ils(cpa) };
       const better = Math.min(close + 2, 100);
       const cpaBetter = budget / ((leads * better) / 100);
       res('insight').textContent = `אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-${ils(cpaBetter)} באותו תקציב.`;

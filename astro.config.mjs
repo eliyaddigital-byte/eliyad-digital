@@ -22,8 +22,9 @@ const base = process.env.BASE_PATH || '/eliyad-digital';
 const env = process.env;
 const originOf = (/** @type {string | undefined} */ u) => { try { return u ? new URL(u).origin : ''; } catch { return ''; } };
 const leadWorker = originOf(env.PUBLIC_LEAD_ENDPOINT);
-// The quiz posts to the Worker when it is configured, otherwise straight to the Make webhook (src/components/LeadForm.astro)
-const leadTarget = leadWorker || originOf(env.PUBLIC_SHEET_ENDPOINT);
+// The quiz posts straight to the Make webhook (or to the Worker, if it is ever configured); the calculator always posts to
+// the Make webhook (src/scripts/calc-save.ts). Both origins are allowed.
+const makeWebhook = originOf(env.PUBLIC_SHEET_ENDPOINT);
 const clarity = Boolean(env.PUBLIC_CLARITY_ID);
 // UserWay is switched on in code (site.accessibility.userwayAccount), not by a build variable
 const userway = /userwayAccount:\s*'[^']+'/.test(readFileSync(new URL('./src/config/site.ts', import.meta.url), 'utf8'));
@@ -34,7 +35,7 @@ const google = ['https://*.google-analytics.com', 'https://*.analytics.google.co
 const list = (/** @type {(string | false)[]} */ ...xs) => /** @type {string[]} */ ([...new Set(xs.filter(Boolean))]);
 const scriptSrc = list("'self'", 'https://www.googletagmanager.com', clarity && 'https://www.clarity.ms', clarity && 'https://*.clarity.ms', userway && 'https://cdn.userway.org');
 const imgSrc = list("'self'", 'data:', ...google, clarity && 'https://*.clarity.ms', clarity && 'https://c.bing.com', userway && 'https://cdn.userway.org');
-const connectSrc = list("'self'", leadTarget, ...google, clarity && 'https://*.clarity.ms', userway && 'https://api.userway.org', userway && 'https://cdn.userway.org');
+const connectSrc = list("'self'", leadWorker, makeWebhook, ...google, clarity && 'https://*.clarity.ms', userway && 'https://api.userway.org', userway && 'https://cdn.userway.org');
 const frameSrc = list(userway && 'https://cdn.userway.org');
 // Inline style attributes (components, define:vars, the accessibility menu) need 'unsafe-inline' for styles. Styles can't run code.
 const styleSrc = list("'self'", "'unsafe-inline'", userway && 'https://cdn.userway.org');
