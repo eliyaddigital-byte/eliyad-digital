@@ -70,7 +70,7 @@ export const site = {
     /** Google Apps Script (Web app URL) ששומר את השאלון בגיליון. ריק = השאלון עובד ושולח לוואטסאפ בלבד */
     sheetEndpoint: (env.PUBLIC_SHEET_ENDPOINT as string | undefined) ?? '',
     endpoint: (env.PUBLIC_LEAD_ENDPOINT as string | undefined) ?? '',
-    /** Cloudflare Turnstile site key (ציבורי). ריק = ללא Turnstile, נשארים Honeypot + בדיקת זמן + Rate limit בשרת */
+    /** Cloudflare Turnstile – לא בשימוש: השאלון לא מציג שום בדיקת "אני לא רובוט" (החלטת בעל האתר, 30.11.2026) */
     turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? '',
     /** גרסת הטופס – לשימוש ב-A/B testing (נשלח עם כל ליד ו-dataLayer) */
     formVariant: (env.PUBLIC_FORM_VARIANT as string | undefined) || 'multistep-v1', // || כי משתנה ריק ב-CI מגיע כמחרוזת ריקה

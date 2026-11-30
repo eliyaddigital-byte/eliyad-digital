@@ -25,7 +25,6 @@ const leadWorker = originOf(env.PUBLIC_LEAD_ENDPOINT);
 // The quiz posts to the Worker when it is configured, otherwise straight to the Make webhook (src/components/LeadForm.astro)
 const leadTarget = leadWorker || originOf(env.PUBLIC_SHEET_ENDPOINT);
 const clarity = Boolean(env.PUBLIC_CLARITY_ID);
-const turnstile = Boolean(leadWorker && env.PUBLIC_TURNSTILE_SITE_KEY);
 // UserWay is switched on in code (site.accessibility.userwayAccount), not by a build variable
 const userway = /userwayAccount:\s*'[^']+'/.test(readFileSync(new URL('./src/config/site.ts', import.meta.url), 'utf8'));
 
@@ -33,10 +32,10 @@ const userway = /userwayAccount:\s*'[^']+'/.test(readFileSync(new URL('./src/con
 // The Google signals / ad-personalisation pings (google.com, google.co.il, doubleclick) only happen with marketing consent.
 const google = ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com', 'https://*.g.doubleclick.net', 'https://*.google.com', 'https://*.google.co.il'];
 const list = (/** @type {(string | false)[]} */ ...xs) => /** @type {string[]} */ ([...new Set(xs.filter(Boolean))]);
-const scriptSrc = list("'self'", 'https://www.googletagmanager.com', clarity && 'https://www.clarity.ms', clarity && 'https://*.clarity.ms', turnstile && 'https://challenges.cloudflare.com', userway && 'https://cdn.userway.org');
+const scriptSrc = list("'self'", 'https://www.googletagmanager.com', clarity && 'https://www.clarity.ms', clarity && 'https://*.clarity.ms', userway && 'https://cdn.userway.org');
 const imgSrc = list("'self'", 'data:', ...google, clarity && 'https://*.clarity.ms', clarity && 'https://c.bing.com', userway && 'https://cdn.userway.org');
-const connectSrc = list("'self'", leadTarget, ...google, clarity && 'https://*.clarity.ms', turnstile && 'https://challenges.cloudflare.com', userway && 'https://api.userway.org', userway && 'https://cdn.userway.org');
-const frameSrc = list(turnstile && 'https://challenges.cloudflare.com', userway && 'https://cdn.userway.org');
+const connectSrc = list("'self'", leadTarget, ...google, clarity && 'https://*.clarity.ms', userway && 'https://api.userway.org', userway && 'https://cdn.userway.org');
+const frameSrc = list(userway && 'https://cdn.userway.org');
 // Inline style attributes (components, define:vars, the accessibility menu) need 'unsafe-inline' for styles. Styles can't run code.
 const styleSrc = list("'self'", "'unsafe-inline'", userway && 'https://cdn.userway.org');
 const fixedDirectives = [

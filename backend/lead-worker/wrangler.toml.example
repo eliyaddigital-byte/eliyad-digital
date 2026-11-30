@@ -2,7 +2,7 @@
 # סודות לשאלון האבחון (הנתיב /quiz):
 #   QUIZ_WEBHOOK_URL   כתובת ה-Webhook של תרחיש Make (כתובת חדשה, לא זו שהייתה גלויה בקוד האתר)
 #   QUIZ_RELAY_KEY     מפתח אקראי ארוך. ה-Worker שולח אותו עם כל ליד (relay_key), והמסנן ב-Make מקבל רק לידים שבהם הוא מופיע
-#   TURNSTILE_SECRET   המפתח הסודי של ה-Turnstile widget (רק אחרי שהאתר כבר שולח טוקן)
+#   TURNSTILE_SECRET   לא להגדיר! האתר לא שולח טוקן Turnstile (החלטת בעל האתר), ועם הסוד כל הפניות היו נחסמות
 #   WEBHOOK_SECRET     אופציונלי: חתימת HMAC עם חותמת זמן על כל Webhook (ראו INTEGRATIONS.md)
 name = "boostrize-leads"
 main = "src/index.ts"

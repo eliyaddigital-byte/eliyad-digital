@@ -15,12 +15,12 @@
 | משתנה | חובה? | תיאור |
 |---|---|---|
 | `PUBLIC_SHEET_ENDPOINT` | כל עוד אין Worker | ה-Webhook של Make (השאלון שולח אליו ישירות) |
-| `PUBLIC_LEAD_ENDPOINT` | מומלץ | כתובת ה-Cloudflare Worker. כשמוגדרת, השאלון עובר דרכו (`/quiz`) וכתובת Make לא מופיעה באתר |
+| `PUBLIC_LEAD_ENDPOINT` | לא בשימוש | כתובת ה-Cloudflare Worker. כרגע ריקה בכוונה: בעל האתר החליט לא להשתמש ב-Cloudflare (30.11.2026). אם תוגדר, השאלון יעבור דרכו (`/quiz`) |
 | `PUBLIC_GTM_ID` | מומלץ | GTM-XXXXXXX |
 | `PUBLIC_GA4_ID` | אם אין GTM | G-XXXXXXXXXX |
 | `PUBLIC_CLARITY_ID` | אופציונלי | Microsoft Clarity |
 | `PUBLIC_GSC_VERIFICATION` | אופציונלי | קוד אימות Search Console (meta) |
-| `PUBLIC_TURNSTILE_SITE_KEY` | עם ה-Worker | Cloudflare Turnstile (פעיל רק כש-`PUBLIC_LEAD_ENDPOINT` מוגדר) |
+| `PUBLIC_TURNSTILE_SITE_KEY` | לא בשימוש | השאלון לא משתמש ב-Turnstile (החלטת בעל האתר: שום בדיקה שעוצרת פונים) |
 | `SITE_URL` / `BASE_PATH` | לדומיין אישי | ראו למטה |
 
 אלה ערכים **ציבוריים**. סודות (מפתחות API) לא נשמרים ב-GitHub אלא רק ב-Worker.
@@ -45,4 +45,4 @@ GitHub Pages מגיש HTTPS אוטומטית, אבל לא מאפשר להגדי�
 - מותרים רק השירותים החיצוניים שהאתר באמת משתמש בהם, לפי משתני ה-build.
 - מוסיפים שירות חיצוני (פיקסל, ווידג'ט, הטמעה)? מוסיפים את הדומיינים שלו שם, אחרת הדפדפן יחסום אותו. ה-CI בודק שבכל עמוד יש CSP.
 
-**מה אי אפשר ב-meta:** `frame-ancestors` (הגנה מ-Clickjacking), HSTS מותאם, `X-Frame-Options`, `Referrer-Policy` ו-`Permissions-Policy`. לשם כך צריך דומיין משלך מאחורי Cloudflare (proxy), או אירוח ב-Cloudflare Pages עם קובץ `_headers`.
+**מה אי אפשר ב-meta:** `frame-ancestors` (הגנה מ-Clickjacking), HSTS מותאם, `X-Frame-Options`, `Referrer-Policy` ו-`Permissions-Policy`. לשם כך צריך אירוח שמאפשר להגדיר כותרות HTTP. כרגע לא נדרש: בעל האתר החליט לא להשתמש ב-Cloudflare (30.11.2026).

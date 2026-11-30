@@ -15,27 +15,28 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
 
 **מצב נוכחי (30.11.2026):** שאלון האבחון (`LeadForm.astro`) שולח את הפנייה **ישירות** ל-Webhook של Make (`PUBLIC_SHEET_ENDPOINT`), ו-Make מוסיף שורה ללשונית "BoostRize - אבחון שיווקי" ועונה `{"ok":true}`. ה-Worker כתוב ונבדק מקומית (`npm run test:worker`, `npm run leads:dev`), אבל **עוד לא הועלה לחשבון Cloudflare**.
 
-**למה לעבור ל-Worker:** כשהשאלון שולח ישירות ל-Make, הבדיקה היחידה היא המסנן ב-Make. דרך ה-Worker כל פנייה עוברת בדיקת Turnstile, הגבלת קצב ובדיקת תקינות לפני שהיא מגיעה ל-Make, וכתובת Make נשמרת רק ב-Worker:
+**החלטת בעל האתר (30.11.2026):**
+- לא משתמשים ב-Cloudflare: לא ב-Worker, לא ב-Turnstile ולא בפרוקסי לאתר.
+- לא מוסיפים לשאלון שום דבר שהפונה רואה או מחכה לו, כמו CAPTCHA, "אני לא רובוט" או מסך בדיקה. זה תקף גם כשהמטרה היא אבטחה.
 
+**למה:** פונים, ובמיוחד מבוגרים, עוזבים כשמשהו עוצר אותם, וחושבים שהאתר הוא הונאה. בינתיים אין בעיה של לידים מזויפים. Turnstile הוסר מהקוד של השאלון.
+
+**אם יום אחד יופיעו לידים מזויפים:** האפשרות שהפונה לא מרגיש בה בכלל היא ה-Worker **בלי** Turnstile. הקוד כבר מוכן ונבדק (הנתיב `/quiz`).
+- **מה הוא עושה:** בודק בשרת את הגודל, השדות ושדה ההסתרה, מגביל קצב לפי כתובת IP, ומעביר את הפנייה ל-Make עם `relay_key`.
+- **מה זה מוסיף:** כתובת Make יוצאת מהאתר, והמסנן ב-Make דוחה שליחה ישירה.
 ```
-דפדפן ──POST JSON──▶ Worker /quiz ──(Turnstile, הגבלת קצב, בדיקת גודל ותקינות)──▶ Make (QUIZ_WEBHOOK_URL + relay_key) ──▶ Google Sheets
+דפדפן ──POST JSON──▶ Worker /quiz ──(הגבלת קצב, בדיקת גודל ותקינות)──▶ Make (QUIZ_WEBHOOK_URL + relay_key) ──▶ Google Sheets
 ```
-
-כתובת Make נשמרת רק ב-Worker (Secret) ולא מופיעה יותר באתר. המסנן ב-Make מקבל רק לידים עם `relay_key`, כך ששליחה ישירה ל-Make נזרקת.
-
-### מעבר לשאלון דרך ה-Worker (הסדר חשוב)
-1. **Cloudflare:** יוצרים Turnstile widget לדומיין `eliyaddigital-byte.github.io` (Mode: Managed). מקבלים Site key ו-Secret key.
-2. **Make:** יוצרים Webhook חדש לתרחיש "BoostRize || שאלון אבחון מהאתר → גוגל שיטס", כי הכתובת הנוכחית כבר גלויה. בשלב הזה משאירים גם את הישנה פעילה.
-3. **ה-Worker:** מעתיקים `wrangler.toml.example` ל-`wrangler.toml` (כולל בלוק `[[ratelimits]]`), ומגדירים סודות:
+1. **Make:** יוצרים Webhook חדש לתרחיש "BoostRize || שאלון אבחון מהאתר → גוגל שיטס", כי הכתובת הנוכחית גלויה. בשלב הזה משאירים גם את הישנה פעילה.
+2. **ה-Worker:** מעתיקים את `wrangler.toml.example` ל-`wrangler.toml`, כולל בלוק `[[ratelimits]]`. **לא** מגדירים `TURNSTILE_SECRET`, כי האתר לא שולח טוקן, ואז כל הפניות היו נחסמות. אחר כך מגדירים את הסודות:
    ```bash
    npx wrangler secret put QUIZ_WEBHOOK_URL    # הכתובת החדשה מ-Make
    npx wrangler secret put QUIZ_RELAY_KEY      # מחרוזת אקראית ארוכה, למשל: openssl rand -hex 24
    npx wrangler deploy
    ```
-4. **Make:** מוסיפים למסנן "ליד תקין (לא בוט)" תנאי: `relay_key` שווה ל-QUIZ_RELAY_KEY.
-5. **GitHub Variables:** `PUBLIC_LEAD_ENDPOINT` = כתובת ה-Worker, `PUBLIC_TURNSTILE_SITE_KEY` = ה-Site key. מריצים את ה-workflow. מעכשיו האתר שולח ל-`<endpoint>/quiz`, וכתובת Make כבר לא מופיעה בעמודים.
-6. **רק אחרי שהאתר המעודכן עלה:** `npx wrangler secret put TURNSTILE_SECRET`. אם מגדירים את הסוד לפני שהאתר שולח טוקן, כל הפניות נחסמות.
-7. בודקים פנייה אחת מהאתר, ואז מוחקים ב-Make את ה-Webhook הישן ומסירים את `PUBLIC_SHEET_ENDPOINT`.
+3. **Make:** מוסיפים למסנן "ליד תקין (לא בוט)" תנאי: `relay_key` שווה ל-QUIZ_RELAY_KEY.
+4. **GitHub Variables:** `PUBLIC_LEAD_ENDPOINT` = כתובת ה-Worker. מריצים את ה-workflow.
+5. בודקים פנייה אחת מהאתר. אחר כך מוחקים ב-Make את ה-Webhook הישן ומסירים את `PUBLIC_SHEET_ENDPOINT`.
 
 אם ה-Worker לא זמין, הפונה רואה הודעה שהשמירה לא הצליחה, והודעת הוואטסאפ עדיין נפתחת עם כל הפרטים.
 
@@ -57,7 +58,7 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
 
 ## חוזה ה-API
 ### `POST /quiz` (שאלון האבחון)
-אותם שדות שהשאלון שלח עד היום ל-Make: `name, phone, stuck[], improve[], budget_planned, budget_now, instagram, facebook, website, other_assets, lead_id, hp, elapsed_ms, utm_*, landing_page, hero_variant, marketing_consent`, ובנוסף `turnstile_token`.
+אותם שדות שהשאלון שלח עד היום ל-Make: `name, phone, stuck[], improve[], budget_planned, budget_now, instagram, facebook, website, other_assets, lead_id, hp, elapsed_ms, utm_*, landing_page, hero_variant, marketing_consent`.
 ל-Make מגיעים אותם שדות, בלי `hp` ובלי הטוקן, ובתוספת `relay_key`. ערך שמתחיל ב-`= + - @` מקבל `'` בתחילתו. `hero_variant` הוא רק `A`, `B` או ריק, ו-`marketing_consent` הוא רק `כן (נוסח …)` או `לא`.
 תשובות: `200 {ok:true, lead_id}` רק אחרי ש-Make ענה `{"ok":true}` · `422` · `429` · `403` · `413` · `502/503`
 
@@ -89,7 +90,7 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
   - מעבר לזה: תקרה שעתית ב-KV, ברירת מחדל 5 בשעה.
   - מפתח ההגבלה הוא טביעה מגובבת של ה-IP, לא הכתובת עצמה.
 - **גודל הבקשה:** עד 16KB. `Content-Length` גדול נדחה (413) בלי לקרוא את הגוף, וגוף בלי אורך מוצהר נעצר ברגע שעובר את הגבול
-- **Turnstile:** `TURNSTILE_SECRET` ב-Worker ו-`PUBLIC_TURNSTILE_SITE_KEY` באתר.
+- **Turnstile (לא בשימוש, לפי החלטת בעל האתר; השאלון לא שולח טוקן, ולכן לא מגדירים `TURNSTILE_SECRET`):** כשהסוד מוגדר, ה-Worker דורש טוקן.
   - הבדיקה חלה על כל הנתיבים.
   - טוקן שנוצר באתר אחר (hostname) או בטופס אחר (action) נדחה.
   - תקלה ברשת נכשלת סגור.
@@ -165,8 +166,7 @@ function doPost(e) {
 ```bash
 npm run test:worker                                 # בדיקות האבטחה של ה-Worker (גם ב-CI), עם כל השירותים החיצוניים מדומים
 npm run leads:dev                                   # מריץ את קוד ה-Worker האמיתי ב-Node, עם KV בזיכרון ו-Make מדומה ל-/quiz
-# עם Turnstile במצב בדיקה (מפתחות הבדיקה של Cloudflare, siteverify נענה מקומית):
-#   ALLOWED_ORIGINS=http://localhost:4321 TURNSTILE_SECRET=1x0000000000000000000000000000000AA npm run leads:dev
-#   PUBLIC_LEAD_ENDPOINT=http://localhost:8787/ PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run build && npm run preview
+#   ALLOWED_ORIGINS=http://localhost:4321 npm run leads:dev
+#   PUBLIC_LEAD_ENDPOINT=http://localhost:8787/ npm run build && npm run preview
 npm run qa:form                                     # בדיקת טופס, תודה, כפילויות, honeypot, CORS, XSS
 ```
