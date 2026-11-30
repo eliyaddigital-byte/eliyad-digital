@@ -4,6 +4,7 @@ import rubikHebrew from '@fontsource-variable/rubik/files/rubik-hebrew-wght-norm
 import '../styles/global.css';
 import { site, whatsappUrl, telUrl, mailUrl } from '../config/site';
 import ConsentBanner from '../components/ConsentBanner.astro';
+import A11yMenu from '../components/A11yMenu.astro';
 
 interface Props {
   title: string;
@@ -106,6 +107,14 @@ void whatsappUrl; void telUrl; void mailUrl;
 
     {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
+    <!-- Accessibility menu: apply the visitor's saved settings before anything is drawn (components/A11yMenu.astro) -->
+    <script is:inline>
+      try {
+        var a11y = JSON.parse(localStorage.getItem('br_a11y') || '{}');
+        if (a11y.text && a11y.text !== 100) document.documentElement.setAttribute('data-a11y-text', String(a11y.text));
+        ['spacing', 'links', 'font', 'motion', 'gray', 'focus'].forEach(function (k) { if (a11y[k]) document.documentElement.classList.add('a11y-' + k); });
+      } catch (e) { /* storage blocked: defaults */ }
+    </script>
     <!-- Consent Mode v2 defaults: everything denied until the visitor chooses -->
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -123,6 +132,8 @@ void whatsappUrl; void telUrl; void mailUrl;
   </head>
   <body>
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+    <!-- early in the tab order (right after the skip link); shown as a fixed tab on the left edge -->
+    <A11yMenu />
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
