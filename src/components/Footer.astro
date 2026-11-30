@@ -61,7 +61,7 @@ const year = new Date().getFullYear();
       )}
     </div>
     <div class="ftr__bottom">
-      <p>© {year} {site.brand.legalName || site.brand.name}</p>
+      <p>© {year} {site.brand.legalName || site.brand.name}{site.legal.businessId && `, ${site.legal.businessId}`}</p>
       <ul role="list" class="ftr__legal">
         {legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         {consentEnabled && <li><button type="button" data-open-consent>הגדרות עוגיות</button></li>}
