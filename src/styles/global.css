@@ -197,6 +197,26 @@ html.a11y-spacing .hero__title, html.a11y-font .hero__title { line-height: 1.25;
 @media (max-width: 600px) {
   html[data-a11y-text='130'] .hdr__cta, html[data-a11y-text='150'] .hdr__cta, html.a11y-spacing .hdr__cta { font-size: 0; gap: 0; padding-inline: 0.85rem; }
 }
+/* align all text to the right (the start side in Hebrew) */
+html.a11y-align body * { text-align: right !important; }
+/* highlight headings */
+html.a11y-headings :is(h1, h2, h3, h4, h5, h6) { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+/* dark contrast: the whole page inverted (contrast stays the same, light text on dark); photos and video keep their real colors,
+   and the logo keeps its original colors on its own light plate (the logo is only shown on light grounds) */
+html.a11y-dark { filter: invert(1) hue-rotate(180deg); }
+html.a11y-dark :is(img, video, picture, iframe) { filter: invert(1) hue-rotate(180deg); }
+html.a11y-dark img.logo { background-color: var(--color-background); padding: 3px 6px; border-radius: 6px; }
+/* light contrast: carbon text on warm white everywhere, buttons and panels keep a carbon frame */
+html.a11y-light body *:not(svg, svg *, img, video, picture, iframe, .a11y-guide) { background-color: var(--color-background) !important; color: var(--color-foreground) !important; border-color: var(--color-foreground) !important; text-shadow: none !important; }
+html.a11y-light :is(.btn, .vs__card, .calc, .panel, .lead__card, .fn__group, .qz, .a11y__tile, .a11y__chip) { box-shadow: inset 0 0 0 2px var(--color-foreground) !important; }
+/* small things drawn with a fill (menu lines, the track dots, the quiz progress) stay visible in light contrast */
+html.a11y-light :is(.hdr__burger span, .vs__step:not(.is-off) .vs__dot, .qz__progress span) { background-color: var(--color-foreground) !important; }
+/* dark contrast: orange text sits on carbon; inverted it would be orange on light, so it turns dark-on-light instead */
+html.a11y-dark :is(.hero__em, .calc__main dd, .vs__card--real .vs__count b, .tl__n, .ty__next b) { color: var(--color-background) !important; }
+/* big cursor: the arrow is drawn by A11yMenu.astro from the site's own colors */
+html.a11y-cursor, html.a11y-cursor * { cursor: var(--a11y-cursor, auto) !important; }
+/* hide images (the logo stays) */
+html.a11y-noimg img:not(.logo), html.a11y-noimg picture { visibility: hidden !important; }
 /* stronger focus ring, also for mouse focus */
 html.a11y-focus :focus { outline: 4px solid var(--color-foreground) !important; outline-offset: 3px !important; box-shadow: 0 0 0 8px var(--color-background) !important; }
 html.a11y-focus .band--black :focus { outline-color: var(--color-background) !important; box-shadow: 0 0 0 8px var(--color-foreground) !important; }

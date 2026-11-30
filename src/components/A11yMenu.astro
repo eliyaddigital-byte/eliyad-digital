@@ -1,24 +1,63 @@
 ---
 /**
- * תפריט נגישות (בקשת הלקוח, 30.11.2026) – בנוי בתוך האתר, בלי תוסף חיצוני:
- * בלי קוד של צד שלישי, בלי חשבון ובלי עוגיות מעקב. הוא תוספת לנוחות; הנגישות עצמה בנויה בקוד האתר (ת"י 5568, AA).
- * כפתור צף בצד שמאל של המסך → חלונית עם הגדלת טקסט, ריווח, הדגשת קישורים, גופן קריא, עצירת אנימציות,
- * גווני אפור והדגשת פוקוס. ההגדרות נשמרות בדפדפן (localStorage br_a11y) ומוחלות לפני שהעמוד מצויר
- * (סקריפט קטן ב-Base.astro). העיצוב של כל הגדרה: src/styles/global.css, "Accessibility menu".
+ * תפריט נגישות (בקשת הלקוח, 30.11.2026) – בנוי בתוך האתר, בלי תוסף חיצוני: בלי קוד של צד שלישי, בלי חשבון ובלי עוגיות מעקב.
+ * הוא תוספת לנוחות; הנגישות עצמה בנויה בקוד האתר (ת"י 5568, AA).
+ * כולל את מה שיש בתוספים הנפוצים בישראל (UserWay, EqualWeb, accessiBe, אקססיבל, נגישלי):
+ *  - פרופילים: ראייה לקויה, בטוח להתקפים (אפילפסיה), הפרעות קשב, קוגניטיבי, ניווט מקלדת
+ *  - טקסט: גודל 100–150%, ריווח, גופן קריא, יישור לימין, הדגשת כותרות, הדגשת קישורים
+ *  - צבע: ניגודיות כהה, ניגודיות בהירה, גווני אפור
+ *  - ניווט: ניווט מקלדת (פוקוס מודגש), סמן גדול, סרגל קריאה, עצירת אנימציות, הסתרת תמונות, הקראת טקסט
+ *  - איפוס, הצהרת נגישות, דיווח על בעיית נגישות. קיצור מקלדת: Alt+A
+ * ההגדרות נשמרות בדפדפן (localStorage br_a11y) ומוחלות לפני שהעמוד מצויר (סקריפט קטן ב-Base.astro).
+ * העיצוב של כל הגדרה: src/styles/global.css, "Accessibility menu settings".
  */
 import Icon from './Icon.astro';
 import { withBase } from '../lib/text';
-const toggles = [
-  { key: 'spacing', icon: 'spacing', label: 'ריווח טקסט' },
-  { key: 'links', icon: 'link', label: 'הדגשת קישורים' },
-  { key: 'font', icon: 'type', label: 'גופן קריא' },
-  { key: 'motion', icon: 'pause', label: 'עצירת אנימציות' },
-  { key: 'gray', icon: 'contrast', label: 'גווני אפור' },
-  { key: 'focus', icon: 'focus', label: 'הדגשת פוקוס' },
+import { site } from '../config/site';
+
+type Tile = { key: string; icon: string; label: string };
+const groups: { title: string; tiles: Tile[] }[] = [
+  {
+    title: 'טקסט',
+    tiles: [
+      { key: 'spacing', icon: 'spacing', label: 'ריווח טקסט' },
+      { key: 'font', icon: 'type', label: 'גופן קריא' },
+      { key: 'align', icon: 'align-right', label: 'יישור לימין' },
+      { key: 'headings', icon: 'heading', label: 'הדגשת כותרות' },
+      { key: 'links', icon: 'link', label: 'הדגשת קישורים' },
+    ],
+  },
+  {
+    title: 'צבע וניגודיות',
+    tiles: [
+      { key: 'dark', icon: 'moon', label: 'ניגודיות כהה' },
+      { key: 'light', icon: 'sun', label: 'ניגודיות בהירה' },
+      { key: 'gray', icon: 'contrast', label: 'גווני אפור' },
+    ],
+  },
+  {
+    title: 'ניווט וקריאה',
+    tiles: [
+      { key: 'focus', icon: 'keyboard', label: 'ניווט מקלדת' },
+      { key: 'cursor', icon: 'pointer', label: 'סמן גדול' },
+      { key: 'guide', icon: 'guide', label: 'סרגל קריאה' },
+      { key: 'motion', icon: 'pause', label: 'עצירת אנימציות' },
+      { key: 'noimg', icon: 'image-off', label: 'הסתרת תמונות' },
+      { key: 'speech', icon: 'volume', label: 'הקראת טקסט' },
+    ],
+  },
 ];
+const profiles = [
+  { key: 'vision', icon: 'eye', label: 'ראייה לקויה' },
+  { key: 'seizure', icon: 'zap', label: 'בטוח להתקפים' },
+  { key: 'adhd', icon: 'target', label: 'הפרעות קשב' },
+  { key: 'cognitive', icon: 'book-open', label: 'קוגניטיבי' },
+  { key: 'motor', icon: 'keyboard', label: 'ניווט מקלדת' },
+];
+const email = site.contact.email;
 ---
-<div class="a11y" data-a11y>
-  <button type="button" class="a11y__btn" aria-expanded="false" aria-controls="a11y-panel" aria-label="תפריט נגישות" data-a11y-open>
+<div class="a11y" data-a11y data-email={email}>
+  <button type="button" class="a11y__btn" aria-expanded="false" aria-controls="a11y-panel" aria-label="תפריט נגישות (Alt+A)" data-a11y-open>
     <Icon name="access" size={26} stroke={2} />
   </button>
   <div class="a11y__panel" id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title" hidden data-a11y-panel>
@@ -26,6 +65,16 @@ const toggles = [
       <h2 id="a11y-title" class="a11y__title" tabindex="-1">תפריט נגישות</h2>
       <button type="button" class="a11y__close" aria-label="סגירת תפריט הנגישות" data-a11y-close><Icon name="x" size={22} stroke={2.5} /></button>
     </div>
+    <p class="a11y__hint">פתיחה וסגירה מהמקלדת: Alt+A</p>
+
+    <section class="a11y__sec" aria-labelledby="a11y-prof">
+      <h3 id="a11y-prof" class="a11y__h">פרופילים</h3>
+      <ul class="a11y__chips" role="list">
+        {profiles.map((p) => (
+          <li><button type="button" class="a11y__chip" aria-pressed="false" data-a11y-profile={p.key}><Icon name={p.icon} size={18} />{p.label}</button></li>
+        ))}
+      </ul>
+    </section>
 
     <div class="a11y__size" role="group" aria-labelledby="a11y-size-label">
       <span class="a11y__size-label" id="a11y-size-label"><Icon name="text-size" size={22} />גודל טקסט</span>
@@ -36,22 +85,30 @@ const toggles = [
       </div>
     </div>
 
-    <ul class="a11y__grid" role="list">
-      {toggles.map((t) => (
-        <li>
-          <button type="button" class="a11y__tile" aria-pressed="false" data-a11y-toggle={t.key}>
-            <Icon name={t.icon} size={26} />
-            <span>{t.label}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    {groups.map((g, gi) => (
+      <section class="a11y__sec" aria-labelledby={`a11y-g${gi}`}>
+        <h3 id={`a11y-g${gi}`} class="a11y__h">{g.title}</h3>
+        <ul class="a11y__grid" role="list">
+          {g.tiles.map((t) => (
+            <li>
+              <button type="button" class="a11y__tile" aria-pressed="false" data-a11y-toggle={t.key}>
+                <Icon name={t.icon} size={24} />
+                <span>{t.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="a11y__status" role="status" data-a11y-status></p>
 
     <div class="a11y__foot">
-      <button type="button" class="a11y__reset" data-a11y-reset><Icon name="refresh" size={18} />איפוס הגדרות</button>
-      <a class="a11y__statement" href={withBase('/accessibility/')}><Icon name="file-text" size={18} />הצהרת נגישות</a>
+      <button type="button" class="a11y__link" data-a11y-reset><Icon name="refresh" size={18} />איפוס הגדרות</button>
+      <a class="a11y__link" href={withBase('/accessibility/')}><Icon name="file-text" size={18} />הצהרת נגישות</a>
+      <a class="a11y__link" href="#" data-a11y-report><Icon name="message-alert" size={18} />דיווח על בעיית נגישות</a>
     </div>
   </div>
+  <div class="a11y-guide" aria-hidden="true" hidden data-a11y-guide></div>
 </div>
 
 <script>
@@ -60,54 +117,133 @@ const toggles = [
     const html = document.documentElement;
     const KEY = 'br_a11y';
     const SIZES = [100, 115, 130, 150];
-    type State = { text?: number } & Record<string, boolean | number | undefined>;
+    const TOGGLES = ['spacing', 'font', 'align', 'headings', 'links', 'dark', 'light', 'gray', 'focus', 'cursor', 'guide', 'motion', 'noimg', 'speech'];
+    const EXCLUSIVE = ['dark', 'light', 'gray']; // one color mode at a time
+    const PROFILES: Record<string, { text?: number; on: string[] }> = {
+      vision: { text: 130, on: ['headings', 'links', 'focus', 'cursor'] },
+      seizure: { on: ['motion', 'gray'] },
+      adhd: { on: ['motion', 'guide', 'headings'] },
+      cognitive: { on: ['font', 'spacing', 'headings', 'links'] },
+      motor: { on: ['focus', 'links', 'cursor'] },
+    };
+    type State = Record<string, boolean | number | undefined>;
     const read = (): State => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') as State; } catch { return {}; } };
-    const write = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage blocked: works for this page only */ } };
+    const write = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage blocked: this page only */ } };
     let state = read();
 
     const openBtn = root.querySelector<HTMLButtonElement>('[data-a11y-open]')!;
     const panel = root.querySelector<HTMLElement>('[data-a11y-panel]')!;
     const title = panel.querySelector<HTMLElement>('#a11y-title')!;
     const out = panel.querySelector<HTMLOutputElement>('[data-a11y-size-out]')!;
+    const status = panel.querySelector<HTMLElement>('[data-a11y-status]')!;
+    const guide = root.querySelector<HTMLElement>('[data-a11y-guide]')!;
     const tiles = [...panel.querySelectorAll<HTMLButtonElement>('[data-a11y-toggle]')];
+    const chips = [...panel.querySelectorAll<HTMLButtonElement>('[data-a11y-profile]')];
+    const css = (name: string) => getComputedStyle(html).getPropertyValue(name).trim();
+
+    // big cursor: an arrow in the site's own two colors (read from the tokens, so no extra color is defined here)
+    const cursorUrl = () => {
+      const fill = encodeURIComponent(css('--color-foreground'));
+      const edge = encodeURIComponent(css('--color-background'));
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'><path d='M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z' fill='${fill}' stroke='${edge}' stroke-width='1.5'/></svg>`;
+      return `url("data:image/svg+xml;utf8,${svg.replace(/"/g, "'").replace(/#/g, '%23')}") 4 4, auto`;
+    };
+
+    // read aloud: Hebrew voice of the browser / OS (Web Speech API, nothing is sent to us)
+    const canSpeak = 'speechSynthesis' in window;
+    const hebrewVoice = () => (canSpeak ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('he')) : undefined);
+    const speak = (text: string) => {
+      if (!canSpeak || !text) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.slice(0, 600));
+      u.lang = 'he-IL';
+      const v = hebrewVoice();
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    };
+    const READABLE = 'h1, h2, h3, h4, p, li, a, button, label, summary, dt, dd, figcaption, th, td, blockquote, legend';
+    const readTarget = (e: Event) => {
+      if (!state.speech) return;
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(READABLE);
+      if (!el || root.contains(el)) return;
+      speak((el.getAttribute('aria-label') || el.innerText || '').trim());
+    };
+    document.addEventListener('click', readTarget, true);
+    document.addEventListener('focusin', readTarget);
+
+    // reading guide follows the pointer
+    const moveGuide = (e: PointerEvent) => { guide.style.top = `${e.clientY + 18}px`; };
+
+    const say = (msg: string) => { status.textContent = msg; };
 
     const apply = () => {
-      const size = state.text && SIZES.includes(state.text) ? state.text : 100;
+      const size = typeof state.text === 'number' && SIZES.includes(state.text) ? state.text : 100;
       if (size === 100) html.removeAttribute('data-a11y-text'); else html.setAttribute('data-a11y-text', String(size));
       out.textContent = `${size}%`;
-      tiles.forEach((b) => {
-        const k = b.dataset.a11yToggle!;
-        const on = Boolean(state[k]);
-        html.classList.toggle(`a11y-${k}`, on);
-        b.setAttribute('aria-pressed', String(on));
+      TOGGLES.forEach((k) => html.classList.toggle(`a11y-${k}`, Boolean(state[k])));
+      tiles.forEach((b) => b.setAttribute('aria-pressed', String(Boolean(state[b.dataset.a11yToggle!]))));
+      chips.forEach((c) => {
+        const p = PROFILES[c.dataset.a11yProfile!];
+        const on = p.on.every((k) => state[k]) && (!p.text || state.text === p.text);
+        c.setAttribute('aria-pressed', String(on));
       });
+      if (state.cursor) html.style.setProperty('--a11y-cursor', cursorUrl()); else html.style.removeProperty('--a11y-cursor');
+      guide.hidden = !state.guide;
+      if (state.guide) addEventListener('pointermove', moveGuide, { passive: true }); else removeEventListener('pointermove', moveGuide);
+      if (!state.speech && canSpeak) speechSynthesis.cancel();
     };
+    const save = (setting: string, value: string | number) => { write(state); apply(); window.__brTrack?.('a11y_setting', { setting, value }); };
 
     const open = () => { panel.hidden = false; openBtn.setAttribute('aria-expanded', 'true'); title.focus(); };
     const close = (returnFocus = true) => { panel.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); if (returnFocus) openBtn.focus(); };
-
     openBtn.addEventListener('click', () => (panel.hidden ? open() : close()));
     panel.querySelector('[data-a11y-close]')!.addEventListener('click', () => close());
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
     document.addEventListener('click', (e) => { if (!panel.hidden && !root.contains(e.target as Node)) close(false); });
+    document.addEventListener('keydown', (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyA') return;
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+      if (panel.hidden) open(); else close();
+    });
 
     panel.querySelectorAll<HTMLButtonElement>('[data-a11y-size]').forEach((b) => b.addEventListener('click', () => {
-      const cur = SIZES.indexOf(state.text && SIZES.includes(state.text) ? state.text : 100);
+      const cur = SIZES.indexOf(typeof state.text === 'number' && SIZES.includes(state.text) ? state.text : 100);
       const next = SIZES[Math.min(SIZES.length - 1, Math.max(0, cur + Number(b.dataset.a11ySize)))];
       state = { ...state, text: next };
-      write(state); apply();
-      window.__brTrack?.('a11y_setting', { setting: 'text_size', value: next });
+      save('text_size', next);
     }));
     tiles.forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.a11yToggle!;
-      state = { ...state, [k]: !state[k] };
-      write(state); apply();
-      window.__brTrack?.('a11y_setting', { setting: k, value: state[k] ? 'on' : 'off' });
+      const on = !state[k];
+      state = { ...state, [k]: on };
+      if (on && EXCLUSIVE.includes(k)) EXCLUSIVE.filter((x) => x !== k).forEach((x) => { state[x] = false; });
+      if (k === 'speech' && on) {
+        if (!canSpeak) { state.speech = false; say('הדפדפן הזה לא תומך בהקראת טקסט.'); }
+        else say(hebrewVoice() ? 'הקראה פעילה: לוחצים על טקסט כדי לשמוע אותו.' : 'הקראה פעילה. ייתכן שבמכשיר הזה אין קול בעברית; אפשר להוסיף אותו בהגדרות השפה של המכשיר.');
+      } else say('');
+      save(k, state[k] ? 'on' : 'off');
     }));
-    panel.querySelector('[data-a11y-reset]')!.addEventListener('click', () => {
-      state = {};
-      write(state); apply();
-      window.__brTrack?.('a11y_setting', { setting: 'reset', value: 'on' });
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const p = PROFILES[c.dataset.a11yProfile!];
+      const active = c.getAttribute('aria-pressed') === 'true';
+      if (active) {
+        p.on.forEach((k) => { state[k] = false; });
+        if (p.text) state.text = 100;
+      } else {
+        p.on.forEach((k) => { state[k] = true; });
+        if (p.on.some((k) => EXCLUSIVE.includes(k))) EXCLUSIVE.filter((x) => !p.on.includes(x)).forEach((x) => { state[x] = false; });
+        if (p.text) state.text = p.text;
+      }
+      save(`profile_${c.dataset.a11yProfile}`, active ? 'off' : 'on');
+    }));
+    panel.querySelector('[data-a11y-reset]')!.addEventListener('click', () => { state = {}; say(''); save('reset', 'on'); });
+    // report a problem: an email with the page address already filled in
+    panel.querySelector<HTMLAnchorElement>('[data-a11y-report]')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      const body = `כתובת העמוד: ${location.href}\nמה ניסיתי לעשות:\nמה לא עבד:\nמכשיר, דפדפן או טכנולוגיה מסייעת:\n`;
+      location.href = `mailto:${root.dataset.email}?subject=${encodeURIComponent('דיווח על בעיית נגישות באתר')}&body=${encodeURIComponent(body)}`;
     });
 
     apply();
@@ -127,10 +263,10 @@ const toggles = [
 
   .a11y__panel {
     position: fixed; z-index: 95; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
-    width: min(23rem, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; overscroll-behavior: contain;
+    width: min(24rem, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; overscroll-behavior: contain;
     background: var(--color-background); color: var(--color-foreground);
     border: 2px solid var(--color-foreground); border-radius: var(--r-panel);
-    padding: 1rem; display: grid; gap: 0.9rem;
+    padding: 1rem; display: grid; gap: 0.85rem;
   }
   .a11y__panel[hidden] { display: none; }
   .a11y__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -138,6 +274,14 @@ const toggles = [
   .a11y__title:focus { outline: none; }
   .a11y__title:focus-visible { outline: 3px solid var(--color-foreground); outline-offset: 3px; }
   .a11y__close { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--color-foreground); background: none; color: inherit; cursor: pointer; flex: none; }
+  .a11y__hint { font-size: var(--t-sm); margin-top: -0.5rem; }
+  .a11y__sec { display: grid; gap: 0.5rem; }
+  .a11y__h { font-size: var(--t-sm); font-weight: 800; }
+
+  .a11y__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .a11y__chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0.4rem 0.8rem; border: 2px solid var(--color-foreground); border-radius: var(--r-pill); background: var(--color-background); color: var(--color-foreground); font-weight: 700; font-size: var(--t-sm); cursor: pointer; }
+  .a11y__chip[aria-pressed='true'] { background: var(--color-foreground); color: var(--color-background); }
+  .a11y__chip[aria-pressed='true'] :global(svg) { color: var(--color-brand); }
 
   .a11y__size { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border: 2px solid var(--color-foreground); border-radius: var(--r-field); padding: 0.5rem 0.75rem; }
   .a11y__size-label { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
@@ -145,23 +289,29 @@ const toggles = [
   .a11y__stepper button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--color-foreground); background: none; color: inherit; cursor: pointer; }
   .a11y__stepper output { min-width: 3.4rem; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-  .a11y__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .a11y__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .a11y__tile {
-    width: 100%; min-height: 84px; display: grid; justify-items: center; align-content: center; gap: 0.4rem;
-    padding: 0.6rem 0.4rem; border: 2px solid var(--color-foreground); border-radius: var(--r-field);
-    background: var(--color-background); color: var(--color-foreground); font-weight: 700; font-size: var(--t-sm); line-height: 1.25; text-align: center; cursor: pointer;
+    width: 100%; min-height: 78px; display: grid; justify-items: center; align-content: center; gap: 0.35rem;
+    padding: 0.5rem 0.3rem; border: 2px solid var(--color-foreground); border-radius: var(--r-field);
+    background: var(--color-background); color: var(--color-foreground); font-weight: 700; font-size: 0.8125rem; line-height: 1.2; text-align: center; cursor: pointer;
   }
   /* on = carbon tile, warm-white text and an orange icon (state shown by fill + aria-pressed, not by color alone) */
   .a11y__tile[aria-pressed='true'] { background: var(--color-foreground); color: var(--color-background); }
   .a11y__tile[aria-pressed='true'] :global(svg) { color: var(--color-brand); }
-  .a11y__tile:focus-visible, .a11y__stepper button:focus-visible, .a11y__close:focus-visible, .a11y__reset:focus-visible, .a11y__statement:focus-visible {
+  .a11y__tile:focus-visible, .a11y__chip:focus-visible, .a11y__stepper button:focus-visible, .a11y__close:focus-visible, .a11y__link:focus-visible {
     outline: 3px solid var(--color-foreground); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-background);
   }
+  .a11y__status { font-size: var(--t-sm); font-weight: 600; }
+  .a11y__status:empty { display: none; }
 
-  .a11y__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.25rem; border-top: 1px solid var(--color-border); }
-  .a11y__reset, .a11y__statement { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.25rem; background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font-size: var(--t-sm); }
+  .a11y__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; padding-top: 0.25rem; border-top: 1px solid var(--color-border); }
+  .a11y__link { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.25rem; background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font-size: var(--t-sm); }
+
+  /* reading guide: a carbon bar with warm-white edges under the pointer */
+  .a11y-guide { position: fixed; z-index: 1001; inset-inline: 0; top: -40px; height: 10px; background: var(--color-foreground); border-block: 2px solid var(--color-background); pointer-events: none; }
+  .a11y-guide[hidden] { display: none; }
 
   @media (max-width: 380px) {
-    .a11y__tile { min-height: 76px; font-size: 0.8125rem; }
+    .a11y__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

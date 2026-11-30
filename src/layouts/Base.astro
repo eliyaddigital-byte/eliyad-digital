@@ -113,7 +113,7 @@ void whatsappUrl; void telUrl; void mailUrl;
       try {
         var a11y = JSON.parse(localStorage.getItem('br_a11y') || '{}');
         if (a11y.text && a11y.text !== 100) document.documentElement.setAttribute('data-a11y-text', String(a11y.text));
-        ['spacing', 'links', 'font', 'motion', 'gray', 'focus'].forEach(function (k) { if (a11y[k]) document.documentElement.classList.add('a11y-' + k); });
+        ['spacing', 'font', 'align', 'headings', 'links', 'dark', 'light', 'gray', 'focus', 'cursor', 'motion', 'noimg'].forEach(function (k) { if (a11y[k]) document.documentElement.classList.add('a11y-' + k); });
       } catch (e) { /* storage blocked: defaults */ }
     </script>}
     <!-- Consent Mode v2 defaults: everything denied until the visitor chooses -->
