@@ -1,0 +1,26 @@
+---
+/**
+ * The marketing-consent box (anti-spam law §30A): separate, optional and never pre-ticked. The same wording in the quiz
+ * (LeadForm.astro) and the calculator (CalcLead.astro); "כן (נוסח <version>)" or "לא" goes to sheet column V.
+ * The owner chose this short wording on 2026-12-01, in place of the longer box text and the "מה קורה עם הפרטים" notice.
+ * Changing the wording? Bump site.leads.marketingConsentVersion and add the new wording to the list there (proof).
+ */
+import { site } from '../config/site';
+import { withBase } from '../lib/text';
+interface Props { tone?: 'light' | 'dark' }
+const { tone = 'light' } = Astro.props;
+---
+<label class:list={['check', 'mconsent', `mconsent--${tone}`]}>
+  <input type="checkbox" name="marketing_consent" value="yes" />
+  <span>אני מאשר/ת קבלת דיוור והודעות SMS <span class="mconsent__brand">מ-{site.brand.name},</span> בהתאם <a href={withBase('/privacy/')} target="_blank" rel="noopener">למדיניות הפרטיות</a>.</span>
+</label>
+
+<style>
+  /* The policy opens in a new tab, so a half-filled form is not lost */
+  .mconsent a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  /* "מ-BoostRize" never splits across lines */
+  .mconsent__brand { white-space: nowrap; }
+  /* On the dark calculator card: warm-white text, and a warm-white tick box so the checked state stays visible */
+  .mconsent--dark { color: var(--color-on-dark); }
+  .mconsent--dark input { accent-color: var(--color-background); }
+</style>

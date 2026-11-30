@@ -78,7 +78,9 @@ export function initCalcLead(calc: HTMLElement, getValues: () => CalcValues) {
     const name = nameIn.value.trim();
     const phone = normPhone(phoneIn.value);
     const values = getValues();
-    void save(name, phone, values);
+    // proof of consent for marketing messages: "כן (נוסח <date>)" only if the visitor ticked the box themself (sheet column V)
+    const consent = field('marketing_consent')?.checked ? `כן (נוסח ${form.dataset.consentVersion || ''})` : 'לא';
+    void save(name, phone, values, consent);
     const waUrl = `${wa}?text=${encodeURIComponent(calcMessage(name, phone, values))}`;
     // Opened inside the click so mobile browsers don't block it; the new tab gets no handle back to this page
     const win = window.open('', '_blank');
@@ -87,15 +89,16 @@ export function initCalcLead(calc: HTMLElement, getValues: () => CalcValues) {
     say('sent', 'נפתחה הודעת וואטסאפ עם החישוב. נשאר רק ללחוץ בה על שליחה.');
   });
 
-  async function save(name: string, phone: string, v: CalcValues) {
+  async function save(name: string, phone: string, v: CalcValues, consent: string) {
     if (!endpoint) return;
-    const key = JSON.stringify([name, phone, v]);
+    const key = JSON.stringify([name, phone, v, consent]);
     if (key === sentKey) return;
     sentKey = key;
     const leadId = newId();
     const a = getAttribution() as Record<string, string>;
     const body = new URLSearchParams({
       form_type: 'calculator', lead_id: leadId, name, phone, ...v,
+      marketing_consent: consent,
       hp: field('company_url')?.value || '',
       hero_variant: homeVersion(),
       elapsed_ms: String(Math.round(performance.now())),

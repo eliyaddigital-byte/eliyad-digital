@@ -3,16 +3,17 @@
  * The calculator's lead form (owner's request, 2026-12-01): name + phone, then the numbers go to the leads sheet
  * (the quiz tab "BoostRize - אבחון שיווקי", column W = "מחשבון") and WhatsApp opens with them.
  * Sits inside the dark calculator card of Hero.astro (A) and Calculator.astro (B); the logic is src/scripts/calc-lead.ts.
- * The notice (clead__notice) says exactly what happens: update it, and the privacy policy, with any change to the flow,
- * the fields or the suppliers.
+ * Under the fields: only the optional marketing box with a link to the privacy policy (MarketingConsent.astro), in place
+ * of the longer notice (owner's request, 2026-12-01). Any change to the flow, the fields or the suppliers: update the
+ * privacy policy.
  */
 import Icon from './Icon.astro';
+import MarketingConsent from './MarketingConsent.astro';
 import { site } from '../config/site';
-import { withBase } from '../lib/text';
 const wa = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` : '';
 ---
 {wa && (
-  <form class="clead" novalidate data-calc-lead data-wa={wa} data-endpoint={site.leads.sheetEndpoint} aria-labelledby="clead-title">
+  <form class="clead" novalidate data-calc-lead data-wa={wa} data-endpoint={site.leads.sheetEndpoint} data-consent-version={site.leads.marketingConsentVersion} aria-labelledby="clead-title">
     <p class="clead__title" id="clead-title">רוצים לבדוק איך מורידים את העלות ללקוח?</p>
     <div class="clead__fields">
       <div class="field">
@@ -26,10 +27,10 @@ const wa = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` : ''
         <p class="field-error" id="clead-phone-err" aria-live="polite"></p>
       </div>
     </div>
+    <MarketingConsent tone="dark" />
     <div class="clead__hp" aria-hidden="true"><label for="clead-company-url">השאירו ריק</label><input id="clead-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
-    <button type="submit" class="btn btn--whatsapp btn--block" data-calc-wa data-cta="calc-whatsapp" aria-describedby="clead-notice"><Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ</button>
+    <button type="submit" class="btn btn--whatsapp btn--block" data-calc-wa data-cta="calc-whatsapp"><Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ</button>
     <p class="clead__status" data-calc-status role="status"></p>
-    <p class="clead__notice" id="clead-notice">בלחיצה נשמור את השם, הטלפון והחישוב במערכת הפניות שלנו, ב-Make וב-Google Sheets, כדי לחזור אליכם, גם אם לא תשלחו את ההודעה. לא חובה, אבל בלי שם וטלפון לא נוכל לחזור אליכם. עיון, תיקון ומחיקה: <a href={withBase('/privacy/')}>מדיניות הפרטיות</a>.</p>
   </form>
 )}
 
@@ -55,6 +56,4 @@ const wa = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` : ''
   }
   .clead__status[data-state='sent']::before { content: '✓'; }
   .clead__status[data-state='failed']::before { content: '!'; }
-  .clead__notice { font-size: 0.8125rem; line-height: 1.5; color: var(--color-on-dark); }
-  .clead__notice a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 </style>

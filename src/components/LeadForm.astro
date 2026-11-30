@@ -6,14 +6,15 @@
  *     רק אם יוגדר פעם ה-Worker (site.leads.endpoint) היא תעבור דרכו (POST <endpoint>/quiz). כרגע לא בשימוש.
  *     בלי שום בדיקה שהפונה רואה או מחכה לה (Turnstile, CAPTCHA): החלטת בעל האתר, 30.11.2026
  *  2. נפתחת הודעת וואטסאפ מוכנה עם כל הפרטים אל מספר העסק (טיוטה: הפונה מחליט אם לשלוח)
- * אם השמירה נכשלת, הוואטסאפ עדיין נפתח ומסך הסיום אומר שחשוב לשלוח את ההודעה. ההודעה לפני השליחה (qz__notice)
- * מתארת בדיוק את זה: מעדכנים אותה יחד עם כל שינוי בזרימה, בשדות או בספקים, וגם את מדיניות הפרטיות.
+ * אם השמירה נכשלת, הוואטסאפ עדיין נפתח ומסך הסיום אומר שחשוב לשלוח את ההודעה.
+ * מתחת לשדות יש רק את תיבת ההסכמה לדיוור (MarketingConsent.astro) עם קישור למדיניות הפרטיות. בעל האתר ביקש ב-1.12.2026
+ * להחליף בה את ההסבר המפורט "מה קורה עם הפרטים". כל שינוי בזרימה, בשדות או בספקים: מעדכנים את מדיניות הפרטיות.
  */
 import Icon from './Icon.astro';
 import MediaSlot from './MediaSlot.astro';
+import MarketingConsent from './MarketingConsent.astro';
 import { quiz } from '../content/quiz';
 import { site } from '../config/site';
-import { withBase } from '../lib/text';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const s = quiz.steps;
@@ -21,12 +22,9 @@ const s = quiz.steps;
 // (invisible to the visitor: server checks + rate limit, and the Make address leaves the page).
 // No Turnstile, CAPTCHA, "I'm not a robot" or waiting of any kind: owner's decision, 2026-11-30 (nothing may stop a lead).
 const worker = site.leads.endpoint;
-const viaWorker = Boolean(worker);
 const endpoint = worker ? new URL('quiz', worker.endsWith('/') ? worker : `${worker}/`).toString() : site.leads.sheetEndpoint;
 const cfg = { endpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion };
 const total = 6;
-// who the details go to, for the notice before sending
-const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.legal.businessType})`, email: site.contact.email };
 ---
 <section class="band band--black lead" id="contact" aria-labelledby="lead-title" data-section="contact">
   <div class="wrap lead__layout">
@@ -115,22 +113,9 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
             <input class="input" id="qz-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" dir="ltr" aria-describedby="qz-phone-err" />
             <p class="field-error" id="qz-phone-err" aria-live="polite"></p>
           </div>
-          <label class="check qz__consent">
-            <input type="checkbox" name="marketing_consent" value="yes" />
-            <span>אני מסכים/ה לקבל מ-BoostRize דברי פרסומת ועדכונים בוואטסאפ, ב-SMS ובמייל. לא חובה, ואפשר להסיר בכל עת.</span>
-          </label>
+          <div class="qz__consent"><MarketingConsent /></div>
           <div class="qz__hp" aria-hidden="true"><label for="qz-company-url">השאירו ריק</label><input id="qz-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
-          <div class="qz__notice" id="qz-notice">
-            <p class="qz__notice-title"><Icon name="shield" size={16} />מה קורה עם הפרטים</p>
-            <ul role="list">
-              <li><strong>מה נשמור:</strong> בלחיצה על "שליחה בוואטסאפ" נשמור את השם, הטלפון והתשובות במערכת הפניות שלנו, ונפתח הודעת וואטסאפ מוכנה. הפנייה נשמרת גם אם לא תשלחו את ההודעה.</li>
-              <li><strong>למה:</strong> כדי לחזור אליכם, לתת כיוון ראשון ולנהל את הפנייה, ולדעת מאיזה פרסום הגעתם.</li>
-              <li><strong>מי מקבל:</strong> {notice.owner}, הספקים שמפעילים עבורנו את מערכת הפניות, Make ו-Google Sheets, ו-WhatsApp אם תשלחו את ההודעה.{viaWorker && ' בדרך הפנייה עוברת דרך שרת של Cloudflare, שבודק אותה ומעביר אותה ל-Make.'}</li>
-              <li><strong>חובה?</strong> לא. בלי שם וטלפון לא נוכל לחזור אליכם.</li>
-              <li><strong>עיון, תיקון ומחיקה:</strong> <a href={`mailto:${notice.email}`}>{notice.email}</a>, ובמדיניות הפרטיות: <a href={withBase('/privacy/')}>כל הפרטים</a>.</li>
-            </ul>
-          </div>
-          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit aria-describedby="qz-notice"><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
+          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
         </fieldset>
 
         <div class="qz__done" data-done hidden tabindex="-1">
@@ -382,10 +367,6 @@ const notice = { owner: `${site.brand.name} (${site.brand.legalName}, ${site.leg
   .qz__hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .qz__hp input { background: var(--color-background); border: 1px solid var(--color-border); }
   .qz__consent { margin-top: 0.25rem; }
-  .qz__notice { border: 1.5px solid var(--color-border); border-radius: var(--r-field); padding: 0.75rem 0.9rem; font-size: 0.8125rem; line-height: 1.5; }
-  .qz__notice-title { display: flex; align-items: center; gap: 0.4rem; font-weight: 800; font-size: var(--t-sm); margin-bottom: 0.35rem; }
-  .qz__notice ul { display: grid; gap: 0.3rem; }
-  .qz__notice a { color: var(--color-foreground); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
   .qz__done { display: grid; gap: 1rem; justify-items: start; outline: none; }
   .qz__done-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--orange); }
 
