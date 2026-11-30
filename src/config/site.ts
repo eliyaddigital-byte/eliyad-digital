@@ -81,6 +81,15 @@ export const site = {
     marketingConsentVersion: '30.11.2026',
   },
 
+  /**
+   * תפריט נגישות. userwayAccount = מזהה החשבון החינמי ב-UserWay (userway.org/code, בקשת הלקוח 30.11.2026):
+   * כשהוא מוגדר, האתר טוען את תפריט UserWay (צד שמאל, באמצע, בעברית, בצבע הפחם של האתר) במקום התפריט המובנה.
+   * ריק = התפריט המובנה (components/A11yMenu.astro). מזהה חשבון הוא ציבורי (מופיע בקוד העמוד), לא סוד.
+   */
+  accessibility: {
+    userwayAccount: '',
+  },
+
   /** מדידה – הכל נטען רק אחרי הסכמה (Consent Mode v2). אין להכניס מזהים פיקטיביים */
   analytics: {
     gtmId: (env.PUBLIC_GTM_ID as string | undefined) ?? '', // GTM-XXXXXXX

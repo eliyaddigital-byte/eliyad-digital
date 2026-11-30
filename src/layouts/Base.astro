@@ -66,6 +66,7 @@ const clientConfig = {
   clarityId: site.analytics.clarityId,
   experiments: site.experiments,
 };
+const userway = site.accessibility.userwayAccount;
 const fullTitle = title.includes(site.brand.name) ? title : `${title} | ${site.brand.name}`;
 void whatsappUrl; void telUrl; void mailUrl;
 ---
@@ -107,14 +108,14 @@ void whatsappUrl; void telUrl; void mailUrl;
 
     {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
-    <!-- Accessibility menu: apply the visitor's saved settings before anything is drawn (components/A11yMenu.astro) -->
-    <script is:inline>
+    <!-- Built-in accessibility menu: apply the visitor's saved settings before anything is drawn (components/A11yMenu.astro) -->
+    {!userway && <script is:inline>
       try {
         var a11y = JSON.parse(localStorage.getItem('br_a11y') || '{}');
         if (a11y.text && a11y.text !== 100) document.documentElement.setAttribute('data-a11y-text', String(a11y.text));
         ['spacing', 'links', 'font', 'motion', 'gray', 'focus'].forEach(function (k) { if (a11y[k]) document.documentElement.classList.add('a11y-' + k); });
       } catch (e) { /* storage blocked: defaults */ }
-    </script>
+    </script>}
     <!-- Consent Mode v2 defaults: everything denied until the visitor chooses -->
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -132,14 +133,32 @@ void whatsappUrl; void telUrl; void mailUrl;
   </head>
   <body>
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
-    <!-- early in the tab order (right after the skip link); shown as a fixed tab on the left edge -->
-    <A11yMenu />
+    <!-- early in the tab order (right after the skip link); shown as a fixed tab on the left edge. Replaced by UserWay when configured -->
+    {!userway && <A11yMenu />}
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <slot name="footer" />
     <ConsentBanner />
+    {/* UserWay accessibility menu (free plan, client request 2026-11-30): middle left, Hebrew, the site's carbon color, our statement page */}
+    {userway && (
+      <script is:inline define:vars={{ account: userway, statementUrl: abs('/accessibility/') }}>
+        var uw = document.createElement('script');
+        uw.setAttribute('data-account', account);
+        uw.setAttribute('data-position', 6);
+        uw.setAttribute('data-size', 'small');
+        uw.setAttribute('data-language', 'he');
+        uw.setAttribute('data-type', '1');
+        uw.setAttribute('data-color', getComputedStyle(document.documentElement).getPropertyValue('--color-foreground').trim());
+        uw.setAttribute('data-statement_text', 'הצהרת נגישות');
+        uw.setAttribute('data-statement_url', statementUrl);
+        uw.setAttribute('data-mobile', true);
+        uw.setAttribute('src', 'https://cdn.userway.org/widget.js');
+        uw.async = true;
+        document.body.appendChild(uw);
+      </script>
+    )}
     <script>
       import '../scripts/tracking';
       import '../scripts/ui';
