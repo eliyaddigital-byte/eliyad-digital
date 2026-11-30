@@ -1,9 +1,15 @@
 # העתיקו ל-wrangler.toml והשלימו. לא מכניסים כאן סודות – רק דרך:  npx wrangler secret put NAME
+# סודות לשאלון האבחון (הנתיב /quiz):
+#   QUIZ_WEBHOOK_URL   כתובת ה-Webhook של תרחיש Make (כתובת חדשה, לא זו שהייתה גלויה בקוד האתר)
+#   QUIZ_RELAY_KEY     מפתח אקראי ארוך. ה-Worker שולח אותו עם כל ליד (relay_key), והמסנן ב-Make מקבל רק לידים שבהם הוא מופיע
+#   TURNSTILE_SECRET   המפתח הסודי של ה-Turnstile widget (רק אחרי שהאתר כבר שולח טוקן)
+#   WEBHOOK_SECRET     אופציונלי: חתימת HMAC עם חותמת זמן על כל Webhook (ראו INTEGRATIONS.md)
 name = "boostrize-leads"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
+# חובה. בלי הרשימה ה-Worker דוחה כל פנייה (503)
 ALLOWED_ORIGINS = "https://eliyaddigital-byte.github.io"
 RATE_LIMIT_PER_HOUR = "5"
 DEDUPE_WINDOW_HOURS = "24"
@@ -12,3 +18,14 @@ DEDUPE_WINDOW_HOURS = "24"
 [[kv_namespaces]]
 binding = "LEADS_KV"
 id = "PASTE_KV_NAMESPACE_ID"
+
+# הגבלת פרץ בקשות אטומית (Workers Rate Limiting): עד 3 שליחות בדקה לכל IP. דורש wrangler 4.36.0 ומעלה.
+# namespace_id הוא מספר שתבחרו, ייחודי בחשבון. period חייב להיות 10 או 60 שניות.
+# התחביר נבדק מול התיעוד ב-30.11.2026: https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60

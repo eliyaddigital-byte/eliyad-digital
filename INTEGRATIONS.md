@@ -13,7 +13,31 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
                                        └─▶ WhatsApp Cloud API (התראה)
 ```
 
-**מצב נוכחי:** ה-Worker כתוב ונבדק מקומית (`npm run leads:dev` ו-`npm run qa:form`), אבל **לא הועלה לחשבון Cloudflare**, כי אין גישה לחשבון. עד שמגדירים `PUBLIC_LEAD_ENDPOINT`, הטופס באתר מוצג במצב "בקרוב" ולא מקבל פניות.
+**מצב נוכחי (30.11.2026):** שאלון האבחון (`LeadForm.astro`) שולח את הפנייה **ישירות** ל-Webhook של Make (`PUBLIC_SHEET_ENDPOINT`), ו-Make מוסיף שורה ללשונית "BoostRize - אבחון שיווקי" ועונה `{"ok":true}`. ה-Worker כתוב ונבדק מקומית (`npm run test:worker`, `npm run leads:dev`), אבל **עוד לא הועלה לחשבון Cloudflare**.
+
+**למה לעבור ל-Worker:** כשהשאלון שולח ישירות ל-Make, הבדיקה היחידה היא המסנן ב-Make. דרך ה-Worker כל פנייה עוברת בדיקת Turnstile, הגבלת קצב ובדיקת תקינות לפני שהיא מגיעה ל-Make, וכתובת Make נשמרת רק ב-Worker:
+
+```
+דפדפן ──POST JSON──▶ Worker /quiz ──(Turnstile, הגבלת קצב, בדיקת גודל ותקינות)──▶ Make (QUIZ_WEBHOOK_URL + relay_key) ──▶ Google Sheets
+```
+
+כתובת Make נשמרת רק ב-Worker (Secret) ולא מופיעה יותר באתר. המסנן ב-Make מקבל רק לידים עם `relay_key`, כך ששליחה ישירה ל-Make נזרקת.
+
+### מעבר לשאלון דרך ה-Worker (הסדר חשוב)
+1. **Cloudflare:** יוצרים Turnstile widget לדומיין `eliyaddigital-byte.github.io` (Mode: Managed). מקבלים Site key ו-Secret key.
+2. **Make:** יוצרים Webhook חדש לתרחיש "BoostRize || שאלון אבחון מהאתר → גוגל שיטס", כי הכתובת הנוכחית כבר גלויה. בשלב הזה משאירים גם את הישנה פעילה.
+3. **ה-Worker:** מעתיקים `wrangler.toml.example` ל-`wrangler.toml` (כולל בלוק `[[ratelimits]]`), ומגדירים סודות:
+   ```bash
+   npx wrangler secret put QUIZ_WEBHOOK_URL    # הכתובת החדשה מ-Make
+   npx wrangler secret put QUIZ_RELAY_KEY      # מחרוזת אקראית ארוכה, למשל: openssl rand -hex 24
+   npx wrangler deploy
+   ```
+4. **Make:** מוסיפים למסנן "ליד תקין (לא בוט)" תנאי: `relay_key` שווה ל-QUIZ_RELAY_KEY.
+5. **GitHub Variables:** `PUBLIC_LEAD_ENDPOINT` = כתובת ה-Worker, `PUBLIC_TURNSTILE_SITE_KEY` = ה-Site key. מריצים את ה-workflow. מעכשיו האתר שולח ל-`<endpoint>/quiz`, וכתובת Make כבר לא מופיעה בעמודים.
+6. **רק אחרי שהאתר המעודכן עלה:** `npx wrangler secret put TURNSTILE_SECRET`. אם מגדירים את הסוד לפני שהאתר שולח טוקן, כל הפניות נחסמות.
+7. בודקים פנייה אחת מהאתר, ואז מוחקים ב-Make את ה-Webhook הישן ומסירים את `PUBLIC_SHEET_ENDPOINT`.
+
+אם ה-Worker לא זמין, הפונה רואה הודעה שהשמירה לא הצליחה, והודעת הוואטסאפ עדיין נפתחת עם כל הפרטים.
 
 ## הקמה (כ-15 דקות)
 1. פתיחת חשבון Cloudflare (חינמי)
@@ -32,7 +56,13 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
 > ה-Worker **מסרב** לאשר ליד (503) אם לא הוגדר אף יעד, כדי שלא יוצג "תודה" על פנייה שלא נשמרה.
 
 ## חוזה ה-API
-`POST /` עם `Content-Type: application/json`
+### `POST /quiz` (שאלון האבחון)
+אותם שדות שהשאלון שלח עד היום ל-Make: `name, phone, stuck[], improve[], budget_planned, budget_now, instagram, facebook, website, other_assets, lead_id, hp, elapsed_ms, utm_*, landing_page, hero_variant, marketing_consent`, ובנוסף `turnstile_token`.
+ל-Make מגיעים אותם שדות, בלי `hp` ובלי הטוקן, ובתוספת `relay_key`. ערך שמתחיל ב-`= + - @` מקבל `'` בתחילתו. `hero_variant` הוא רק `A`, `B` או ריק, ו-`marketing_consent` הוא רק `כן (נוסח …)` או `לא`.
+תשובות: `200 {ok:true, lead_id}` רק אחרי ש-Make ענה `{"ok":true}` · `422` · `429` · `403` · `413` · `502/503`
+
+### `POST /` או `POST /lead` (טופס פנייה מלא, לשימוש עתידי)
+`Content-Type: application/json`
 
 ```json
 {
@@ -46,20 +76,46 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
   "hp": "", "elapsed_ms": 12000, "turnstile_token": ""
 }
 ```
-תשובות: `200 {ok:true, lead_id}` · `200 {ok:true, duplicate:true}` · `422 {fields:[…]}` · `429` · `403` · `503/502`
+תשובות: `200 {ok:true, lead_id}` (ליד כפול מקבל בדיוק את אותה תשובה, עם ה-`lead_id` ששלח) · `422 {fields:[…]}` · `429` · `403` · `413` · `503/502`
 
 ### הליד שנשלח ליעדים (שטוח)
 `lead_id, created_at, name, phone, email, business, website, industry, budget, goal, marketing_consent, form_variant, experiments, source, landing_page, page_url, referrer, utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, gbraid, wbraid, fbclid, ttclid, li_fat_id, msclkid, user_agent, country`
 
 ## אבטחה מובנית
-- ולידציה בצד לקוח **ובצד שרת**. ניקוי תווי HTML ותווי בקרה, והגבלת אורך לכל שדה
-- Honeypot ובדיקת זמן מילוי מינימלי (בוט מקבל "הצלחה" מזויפת ולא נשמר)
-- Cloudflare Turnstile (אופציונלי): `TURNSTILE_SECRET` ב-Worker ו-`PUBLIC_TURNSTILE_SITE_KEY` באתר
-- Rate limit לפי IP מגובב (ברירת מחדל: 5 בשעה)
-- CORS מוגבל ל-`ALLOWED_ORIGINS`
-- מניעת כפילויות: אותו `lead_id`, או אותו טלפון+מייל בתוך `DEDUPE_WINDOW_HOURS`. הסימון נשמר רק אחרי מסירה מוצלחת
-- חתימת HMAC על Webhooks (`X-Signature-SHA256`) אם מוגדר `WEBHOOK_SECRET`
-- ארכיון ב-KV לחצי שנה (גיבוי גם אם יעד חיצוני נפל)
+כל ההגנות נבדקות ב-`npm run test:worker` (גם ב-CI), בלי שום פנייה לשירות חיצוני.
+- **CORS:** מוגבל ל-`ALLOWED_ORIGINS`, ונכשל סגור. בלי הרשימה כל פנייה נדחית (503), ולעולם לא מוחזר `*`
+- **הגבלת קצב:**
+  - פרץ: binding בשם `RATE_LIMITER`, עד 3 בדקה לכל IP, אטומי. הבדיקה רצה לפני קריאת הגוף.
+  - מעבר לזה: תקרה שעתית ב-KV, ברירת מחדל 5 בשעה.
+  - מפתח ההגבלה הוא טביעה מגובבת של ה-IP, לא הכתובת עצמה.
+- **גודל הבקשה:** עד 16KB. `Content-Length` גדול נדחה (413) בלי לקרוא את הגוף, וגוף בלי אורך מוצהר נעצר ברגע שעובר את הגבול
+- **Turnstile:** `TURNSTILE_SECRET` ב-Worker ו-`PUBLIC_TURNSTILE_SITE_KEY` באתר.
+  - הבדיקה חלה על כל הנתיבים.
+  - טוקן שנוצר באתר אחר (hostname) או בטופס אחר (action) נדחה.
+  - תקלה ברשת נכשלת סגור.
+  - מפתחות הבדיקה של Cloudflare (`1x…AA`) עונים hostname `example.com`, ולכן איתם בדיקת ה-hostname מדולגת.
+- **Honeypot וזמן מילוי מינימלי:** בוט מקבל "הצלחה" מזויפת ולא נשמר. גם בקשה בלי `elapsed_ms` נחשבת לבוט
+- **ולידציה בצד לקוח ובצד שרת:** ניקוי תווי HTML ותווי בקרה, והגבלת אורך לכל שדה
+- **ניטרול נוסחאות:** בעותק שנשלח ל-Webhooks, ערך שמתחיל ב-`= + - @` מקבל `'` בתחילתו
+- **מניעת כפילויות:**
+  - בשאלון: לפי אותו `lead_id`, כלומר לחיצה כפולה. ב-KV נשמר רק המזהה האקראי, בלי פרטים אישיים.
+  - בטופס המלא: גם לפי טלפון ומייל, בתוך `DEDUPE_WINDOW_HOURS`.
+  - ליד כפול מקבל תשובה זהה לליד חדש, כך שאי אפשר לבדוק בעזרתה אם מישהו פנה.
+- **HubSpot:** איש קשר קיים לא נדרס מטופס ציבורי. במקום זה נוספת לו Note עם הפרטים החדשים, אחרי ניקוי HTML
+- **התראת מייל:** בנושא מופיע `[לא מאומת]`, כי כל אחד יכול להקליד כתובת של מישהו אחר
+- **ארכיון ב-KV (רק בטופס המלא):** לחצי שנה, כגיבוי גם אם יעד חיצוני נפל
+
+### חתימה על Webhooks (`WEBHOOK_SECRET`)
+כשמוגדר `WEBHOOK_SECRET`, כל בקשה ליעד Webhook נושאת את הכותרות האלה:
+- `X-Timestamp`: שניות Unix
+- `X-Signature-SHA256` = `hex(HMAC-SHA256(WEBHOOK_SECRET, X-Timestamp + "." + raw body))`
+
+הצד המקבל צריך:
+1. לחשב מחדש את החתימה ולהשוות.
+2. לדחות `X-Timestamp` ישן מ-300 שניות.
+3. להתעלם מ-`lead_id` שכבר טופל.
+
+כך בקשה חתומה שנלכדה לא תעבוד שוב. **שינוי מ-30.11.2026:** קודם החתימה הייתה על הגוף בלבד. צד מקבל שבודק את הפורמט הישן צריך עדכון. היום אין כזה: Make לא בודק חתימה, וב-Make הבדיקה היא לפי `relay_key`.
 
 ## יעדים
 
@@ -91,8 +147,8 @@ function doPost(e) {
   (את ה-Column ID רואים בתפריט העמודה → Copy column ID. עמודות phone ו-email מזוהות לפי הקידומת)
 
 ### HubSpot
-- Private App עם הרשאה `crm.objects.contacts.write` → `HUBSPOT_TOKEN`
-- יוצר איש קשר, או מעדכן לפי מייל אם הוא כבר קיים. לשמירת UTM ב-HubSpot: יוצרים Custom properties ומרחיבים את `toHubSpot`.
+- Private App עם הרשאות `crm.objects.contacts.write`, ולכתיבת Notes גם הרשאה ל-Notes (`crm.objects.notes.write` או הרשאה מקבילה ב-HubSpot) → `HUBSPOT_TOKEN`
+- יוצר איש קשר חדש. אם איש הקשר כבר קיים, **לא** מעדכן את הפרטים שלו, ומוסיף לו Note "פנייה חדשה מהאתר (פרטים לא מאומתים)". לשמירת UTM ב-HubSpot: יוצרים Custom properties ומרחיבים את `toHubSpot`.
 
 ### התראה במייל (Resend)
 `RESEND_API_KEY`, `NOTIFY_EMAIL_TO` (אפשר כמה נמענים בפסיקים), `NOTIFY_EMAIL_FROM` (כתובת מדומיין מאומת ב-Resend)
@@ -107,7 +163,10 @@ function doPost(e) {
 
 ## בדיקה מקומית
 ```bash
-npm run leads:dev                                   # מריץ את קוד ה-Worker האמיתי ב-Node, עם KV בזיכרון
-PUBLIC_LEAD_ENDPOINT=http://localhost:8787/ npm run build && npm run preview
+npm run test:worker                                 # בדיקות האבטחה של ה-Worker (גם ב-CI), עם כל השירותים החיצוניים מדומים
+npm run leads:dev                                   # מריץ את קוד ה-Worker האמיתי ב-Node, עם KV בזיכרון ו-Make מדומה ל-/quiz
+# עם Turnstile במצב בדיקה (מפתחות הבדיקה של Cloudflare, siteverify נענה מקומית):
+#   ALLOWED_ORIGINS=http://localhost:4321 TURNSTILE_SECRET=1x0000000000000000000000000000000AA npm run leads:dev
+#   PUBLIC_LEAD_ENDPOINT=http://localhost:8787/ PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run build && npm run preview
 npm run qa:form                                     # בדיקת טופס, תודה, כפילויות, honeypot, CORS, XSS
 ```
