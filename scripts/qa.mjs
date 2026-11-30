@@ -14,7 +14,11 @@ const BASE = (process.argv[2] || 'http://localhost:4321/eliyad-digital/').replac
 const OUT = 'qa-output';
 mkdirSync(OUT, { recursive: true });
 
-const pages = ['', 'privacy/', 'terms/', 'accessibility/', 'thank-you/', 'does-not-exist/'];
+// Homepage A/B test: '' = version A (the regular page), 'vsl/' = version B (the VSL page).
+// ?ab_home=a keeps the random split (HomeSplit.astro) from sending the run of '' to /vsl/.
+const pages = ['', 'vsl/', 'privacy/', 'terms/', 'accessibility/', 'thank-you/', 'does-not-exist/'];
+const query = { '': '?ab_home=a' };
+const homes = ['', 'vsl/'];
 const viewports = {
   desktop: { width: 1440, height: 900 },
   tablet: { width: 768, height: 1024 },
@@ -24,7 +28,7 @@ const viewports = {
 let axeSource = '';
 try { axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { /* axe optional */ }
 
-const report = { base: BASE, date: new Date().toISOString(), results: [] };
+const report = { base: BASE, date: new Date().toISOString(), results: [], linkCheck: {}, interactions: {} };
 const browser = await chromium.launch();
 
 async function autoScroll(page) {
@@ -49,7 +53,7 @@ for (const [vpName, vp] of Object.entries(viewports)) {
     page.on('pageerror', (e) => consoleErrors.push(String(e)));
     page.on('requestfailed', (r) => failed.push(r.url()));
     page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('does-not-exist')) failed.push(`${r.status()} ${r.url()}`); });
-    const url = BASE + p;
+    const url = BASE + p + (query[p] || '');
     const res = await page.goto(url, { waitUntil: 'networkidle' });
     await autoScroll(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -74,11 +78,11 @@ for (const [vpName, vp] of Object.entries(viewports)) {
     }
     const name = `${vpName}-${p.replace(/\/$/, '') || 'home'}`;
     await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
-    if (p === '') await page.screenshot({ path: `${OUT}/${vpName}-home-fold.png` });
+    if (homes.includes(p)) await page.screenshot({ path: `${OUT}/${vpName}-${p ? 'vsl' : 'home'}-fold.png` });
     report.results.push({ viewport: vpName, page: p || '/', status: res?.status(), overflow, consoleErrors, failed, axe, meta: { ...meta, links: undefined } });
 
-    // Internal link check (home only, once)
-    if (p === '' && vpName === 'desktop') {
+    // Internal link check (both homepage versions, once)
+    if (homes.includes(p) && vpName === 'desktop') {
       const internal = [...new Set(meta.links.filter((l) => l.startsWith(BASE.replace(/\/eliyad-digital\/$/, ''))).map((l) => l.split('#')[0]))];
       const broken = [];
       for (const l of internal) {
@@ -87,22 +91,22 @@ for (const [vpName, vp] of Object.entries(viewports)) {
       }
       // Anchor targets exist
       const anchors = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));
-      report.linkCheck = { checked: internal.length, broken, missingAnchors: [...new Set(anchors)] };
+      report.linkCheck[p || '/'] = { checked: internal.length, broken, missingAnchors: [...new Set(anchors)] };
     }
     await page.close();
   }
   await ctx.close();
 }
 
-// Mobile interactions: menu + services tabs + FAQ
-{
+// Mobile interactions on both homepage versions: menu + services + calculator + FAQ + sticky bar
+for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
-  await page.goto(BASE, { waitUntil: 'networkidle' });
-  const checks = {};
+  await page.goto(BASE + path, { waitUntil: 'networkidle' });
+  const checks = { version: await page.evaluate(() => document.documentElement.dataset.homeVersion) };
   await page.click('[data-menu-toggle]');
   checks.menuOpens = await page.isVisible('#mobile-menu');
-  await page.screenshot({ path: `${OUT}/mobile-menu-open.png` });
+  await page.screenshot({ path: `${OUT}/mobile-menu-open-${ver}.png` });
   await page.keyboard.press('Escape');
   checks.menuClosesOnEsc = !(await page.isVisible('#mobile-menu'));
   await page.click('.svc-list summary >> nth=0');
@@ -111,14 +115,47 @@ for (const [vpName, vp] of Object.entries(viewports)) {
   checks.calculator = await page.evaluate(() => ({ cpa: document.querySelector('[data-res="cpa"]')?.textContent, waHasNumbers: document.querySelector('[data-calc-wa]')?.getAttribute('href')?.includes('20%25') }));
   await page.click('.qa summary');
   checks.faqOpens = await page.evaluate(() => document.querySelector('.qa')?.hasAttribute('open'));
-  // below the quiz (VSL-first: the quiz is right under the hero, and the sticky bar hides while it is on screen)
+  // mid-page, away from the quiz (the sticky bar hides while the quiz is on screen: B has it right under the hero)
   await page.evaluate(() => scrollTo({ top: (document.getElementById('results')?.offsetTop ?? 1600), behavior: 'instant' }));
   await page.waitForTimeout(500);
   checks.stickyCtaVisible = await page.evaluate(() => document.querySelector('[data-mobile-cta]')?.classList.contains('is-visible'));
   const dl = await page.evaluate(() => window.dataLayer.filter((e) => e && e.event).map((e) => e.event));
   checks.dataLayerEvents = [...new Set(dl)];
-  report.interactions = checks;
+  report.interactions[ver] = checks;
   await ctx.close();
+}
+
+// Homepage A/B split (HomeSplit.astro): new visitors get A or B at random and keep it; B visitors on / land on /vsl/
+// with ?utm… and #hash kept; ?ab_home=a|b forces a version from either URL.
+{
+  const open = async (page, url) => {
+    await page.goto(url, { waitUntil: 'networkidle' }).catch(() => {});
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() => document.readyState === 'complete' && !document.documentElement.hasAttribute('data-home-leaving'));
+    return { url: page.url(), version: await page.evaluate(() => document.documentElement.dataset.homeVersion) };
+  };
+  const split = { a: 0, b: 0, sticky: true, urlMatchesVersion: true, keepsQueryAndHash: true, errors: [] };
+  for (let i = 0; i < 16; i++) {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => split.errors.push(String(e)));
+    const first = await open(page, BASE + '?utm_source=qa-split#faq');
+    split[first.version] = (split[first.version] || 0) + 1;
+    if ((first.version === 'b') !== first.url.includes('/vsl/')) split.urlMatchesVersion = false;
+    if (!first.url.endsWith('?utm_source=qa-split#faq')) split.keepsQueryAndHash = false;
+    const again = await open(page, BASE);
+    if (again.version !== first.version) split.sticky = false;
+    await ctx.close();
+  }
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const forceB = await open(page, BASE + '?ab_home=b');
+  const backToA = await open(page, BASE + 'vsl/?ab_home=a');
+  const staysA = await open(page, BASE);
+  const directB = await open(page, BASE + 'vsl/');
+  split.forced = { forceB: forceB.url.includes('/vsl/') && forceB.version === 'b', vslToA: !backToA.url.includes('/vsl/') && backToA.version === 'a', staysA: staysA.version === 'a', directVslShowsB: directB.version === 'b' };
+  await ctx.close();
+  report.abSplit = split;
 }
 
 await browser.close();
@@ -129,6 +166,7 @@ const summary = report.results.map((r) => `${r.viewport.padEnd(8)} ${r.page.padE
 console.log(summary.join('\n'));
 console.log('linkCheck', JSON.stringify(report.linkCheck));
 console.log('interactions', JSON.stringify(report.interactions));
+console.log('abSplit', JSON.stringify(report.abSplit));
 const errs = report.results.flatMap((r) => r.consoleErrors.map((e) => `${r.viewport} ${r.page}: ${e}`));
 if (errs.length) console.log('CONSOLE ERRORS:\n' + [...new Set(errs)].join('\n'));
 const fails = report.results.flatMap((r) => r.failed);

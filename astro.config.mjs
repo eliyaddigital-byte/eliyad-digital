@@ -15,7 +15,7 @@ export default defineConfig({
   compressHTML: true,
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/thank-you/') && !page.includes('/404') && !page.includes('/media-preview/'),
+      filter: (page) => !page.includes('/thank-you/') && !page.includes('/404') && !page.includes('/media-preview/') && !page.includes('/vsl/'),
       i18n: undefined,
     }),
   ],

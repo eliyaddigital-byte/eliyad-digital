@@ -71,7 +71,9 @@ export const site = {
 
   /** ניסויי A/B – מפתח → וריאציות. הווריאציה נבחרת בצד הלקוח ונשמרת ב-localStorage */
   experiments: {
-    hero_headline: ['a', 'b'],
+    // The whole homepage (client request, 2026-11-30): a = the regular page at /, b = the VSL page at /vsl/.
+    // Split before the page is drawn by components/HomeSplit.astro (localStorage br_ab_home, force with ?ab_home=a|b).
+    home: ['a', 'b'],
   } as Record<string, string[]>,
 
   cta: {

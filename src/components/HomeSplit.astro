@@ -1,0 +1,40 @@
+---
+/**
+ * A/B test of the whole homepage (client request, 2026-11-30), half of the visitors each:
+ *   A = the regular homepage at /    (as it was before the VSL page)
+ *   B = the VSL page at /vsl/        (video first, quiz right after it)
+ * Goes into <head> of both pages and runs before anything is drawn:
+ *  - a new visitor gets A or B at random and keeps it (localStorage br_ab_home), so they always see the same page;
+ *  - a B visitor who opens / is sent to /vsl/ with location.replace (the back button skips /; ?utm… and #hash are kept);
+ *  - opening /vsl/ directly (an ad, a shared link) shows B and keeps B;
+ *  - preview / force on either URL: ?ab_home=a or ?ab_home=b.
+ * Sets <html data-home-version="a|b">: the quiz saves it with every lead (sheet column U), tracking.ts reports it.
+ * Same key and URL parameter as getVariant('home') in tracking.ts (site.experiments.home).
+ */
+interface Props { version: 'a' | 'b' }
+const { version } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const urls = { a: base, b: `${base}vsl/` };
+---
+<script is:inline define:vars={{ version, urls }}>
+  var html = document.documentElement;
+  html.setAttribute('data-home-version', version);
+  var forced = new URLSearchParams(location.search).get('ab_home');
+  var v = forced === 'a' || forced === 'b' ? forced : '';
+  try {
+    if (!v) {
+      var saved = localStorage.getItem('br_ab_home');
+      v = version === 'b' ? 'b' : saved === 'a' || saved === 'b' ? saved : Math.random() < 0.5 ? 'a' : 'b';
+    }
+    localStorage.setItem('br_ab_home', v);
+  } catch (e) {
+    if (!v) v = version; // storage blocked: stay on the page that was opened
+  }
+  if (v !== version) {
+    // Leaving for the other version: draw nothing of this page meanwhile (tracking.ts skips it too)
+    html.setAttribute('data-home-leaving', '');
+    html.style.visibility = 'hidden';
+    setTimeout(function () { html.style.visibility = ''; }, 4000); // never leave a blank page if the switch is slow
+    location.replace(urls[v] + location.search + location.hash);
+  }
+</script>

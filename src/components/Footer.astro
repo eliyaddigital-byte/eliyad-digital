@@ -4,13 +4,16 @@ import Icon from './Icon.astro';
 import { site, whatsappUrl, telUrl, mailUrl } from '../config/site';
 import { withBase } from '../lib/text';
 
-interface Props { home?: boolean }
-const { home = true } = Astro.props;
+/** home = links point to sections on this page; vsl = the VSL page (/vsl/, version B of the homepage A/B test) */
+interface Props { home?: boolean; vsl?: boolean }
+const { home = true, vsl = false } = Astro.props;
 const h = (id: string) => (home ? `#${id}` : `${withBase('/')}#${id}`);
+// Same order as the page (and the header menu)
+const howWeWork = { label: 'איך עובדים', href: h('process') };
+const whoFor = { label: 'למי זה מתאים', href: h('fit') };
 const nav = [
   { label: 'שירותים', href: h('services') },
-  { label: 'למי זה מתאים', href: h('fit') },
-  { label: 'איך עובדים', href: h('process') },
+  ...(vsl ? [whoFor, howWeWork] : [howWeWork, whoFor]),
   { label: 'אודות', href: h('about') },
   { label: 'שאלות נפוצות', href: h('faq') },
   { label: 'יצירת קשר', href: h('contact') },

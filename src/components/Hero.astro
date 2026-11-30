@@ -1,202 +1,208 @@
 ---
 /**
- * Hero – VSL first (client decision, 2026-11-29): a short billboard headline, then the sales video
- * as the biggest thing on the first screen, then the quiz CTA (the quiz is the next section).
- * Mobile order: headline → video → quiz CTA → audience → platforms. Desktop: copy on the right, video on the left.
+ * Hero of version A – the regular homepage at / (A/B test "home", client request 2026-11-30).
+ * Restored exactly as it was before the VSL page: "billboard" headline + an interactive
+ * cost-per-customer calculator (the number performance marketing is really about).
+ * The calculator only computes from the visitor's own inputs – no claims, no invented data.
+ * Version B (the VSL page at /vsl/) uses HeroVsl.astro and the calculator section Calculator.astro.
  */
 import Icon from './Icon.astro';
-import { hero, platforms } from '../content/home';
-import { withBase, plain } from '../lib/text';
-import { slot, previewMedia } from '../content/media';
+import MediaSlot from './MediaSlot.astro';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 
+import { hero, platforms } from '../content/home';
+import { withBase } from '../lib/text';
 const adIcons = platforms.filter((p) => p.group === 'ads' && p.icon);
-const variants = Object.entries(hero.headlines);
-const v = slot('vsl');
-const file = v.file || (preview ? previewMedia.file : '');
-const poster = v.file ? v.poster : preview ? previewMedia.poster : '';
-const secs = v.file ? v.duration ?? 0 : 0;
-const dur = secs ? (secs < 60 ? `${secs} שניות` : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} דקות`) : '';
-const videoTitle = 'סרטון היכרות עם BoostRize';
-/** 'תתחילו לספור *עסקאות*.' → text parts, *…* = emphasis word */
-const parseLine = (l: string) =>
-  l.split(/(\*[^*]+\*)/).filter(Boolean).map((t) => (t.startsWith('*') && t.endsWith('*') ? { em: true, t: t.slice(1, -1) } : { em: false, t }));
-/** teaser text with the real video duration ({dur}); without a duration the "ב-{dur}" part is dropped */
-const teaser = (k: string) => {
-  const t = plain(hero.teasers[k] || '');
-  return dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').replace('{dur}', '');
-};
+import { site, whatsappUrl } from '../config/site';
+import { plain } from '../lib/text';
+// One line per sentence: 'לא עוד לידים. יותר לקוחות.' → two lines
+const lines = plain(hero.headline).split(/(?<=\.)\s+/);
+const waBase = site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` : '';
 ---
 <section class="hero" id="top" data-hero data-section="hero" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
-    <div class="hero__head">
-      <h1 id="hero-title" class="hero__title display" data-experiment="hero_headline">
-        {variants.map(([key, text], i) => {
-          const lines = text.split('|');
-          const fits = hero.headlineFit[key] ?? [];
-          const setupFit = Math.min(...lines.slice(0, -1).map((_, j) => fits[j] ?? 10));
-          const punchFit = fits[lines.length - 1] ?? setupFit * 1.5;
-          return (
-            <span data-variant={key} hidden={i !== 0} style={`--s-fit:${setupFit};--p-fit:${punchFit}`}>
-              {lines.map((line, j) => (
-                <span class:list={['hero__line', { 'hero__line--punch': j === lines.length - 1 }]} style={`--d:${j * 110}ms`}>
-                  {parseLine(line).map((p) => (p.em ? <em class="hero__em">{p.t}</em> : p.t))}
-                </span>
-              ))}
-            </span>
-          );
-        })}
-      </h1>
-      <p class="hero__sub" data-experiment="hero_headline">
-        {variants.map(([key], i) => <span data-variant={key} hidden={i !== 0}>{teaser(key)}</span>)}
-      </p>
-    </div>
-
-    {file && (
-      <div class:list={['vsl', { 'vsl--preview': preview && !v.file }]} data-vsl data-slot="vsl">
-        <video class="vsl__video" preload="none" playsinline poster={poster ? withBase(`media/${poster}`) : undefined} aria-label={videoTitle} data-title={videoTitle}>
-          <source src={withBase(`media/${file}`)} type="video/mp4" />
-        </video>
-        <button type="button" class="vsl__play" data-vsl-play>
-          <span class="vsl__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
-          <span class="vsl__label">צפו בסרטון{dur && ` (${dur})`}</span>
-        </button>
-        <div class="vsl__end" data-vsl-end hidden>
-          <p class="vsl__end-title">השלב הבא: שאלון של פחות מדקה</p>
-          <a class="btn btn--action btn--lg" href="#contact" data-cta="vsl-end-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
-          <button type="button" class="vsl__replay" data-vsl-replay>צפייה חוזרת</button>
+    <div class="hero__copy">
+    <h1 id="hero-title" class="hero__title display">
+      <span>{lines.map((l, j) => <span class="hero__line" style={`--d:${j * 110}ms`}>{l}</span>)}</span>
+    </h1>
+        <p class="hero__sub">{hero.subheadline}</p>
+        <div class="hero__fit">
+          <p>{hero.audienceLabel}:</p>
+          <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
         </div>
-        {preview && !v.file && <p class="vsl__tag"><b>#{v.n}</b> {v.label}</p>}
+        <div class="hero__ctas">
+          <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+        </div>
+        <MediaSlot id="hero" preview={preview} class="hero__media" />
+        <div class="hero__tools">
+          <p>מנהלים קמפיינים ב-</p>
+          <ul role="list">
+            {adIcons.map((p) => <li><img src={withBase(`icons/${p.icon}.svg`)} alt={p.name} width="28" height="28" loading="eager" decoding="async" /></li>)}
+          </ul>
+        </div>
       </div>
-    )}
 
-    <div class="hero__cta">
-      <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
-      <p class="hero__micro">{hero.quizMicro}</p>
-    </div>
+      <div class="calc" role="group" data-calc data-wa={waBase} aria-labelledby="calc-title">
+        <p id="calc-title" class="calc__title">כמה עולה לך לקוח חדש?</p>
 
-    <div class="hero__fit">
-      <p>{hero.audienceLabel}:</p>
-      <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
-    </div>
+        <div class="calc__row">
+          <label for="calc-budget">תקציב פרסום בחודש</label>
+          <output for="calc-budget" data-out="budget">10,000 ₪</output>
+          <input id="calc-budget" type="range" min="3000" max="100000" step="500" value="10000" data-in="budget" />
+        </div>
+        <div class="calc__row">
+          <label for="calc-leads">פניות (לידים) בחודש</label>
+          <output for="calc-leads" data-out="leads">80</output>
+          <input id="calc-leads" type="range" min="5" max="1000" step="5" value="80" data-in="leads" />
+        </div>
+        <div class="calc__row">
+          <label for="calc-close">מתוכן הופכות ללקוחות</label>
+          <output for="calc-close" data-out="close">10%</output>
+          <input id="calc-close" type="range" min="1" max="60" step="1" value="10" data-in="close" />
+        </div>
 
-    <div class="hero__tools">
-      <p>מנהלים קמפיינים ב-</p>
-      <ul role="list">
-        {adIcons.map((p) => <li><img src={withBase(`icons/${p.icon}.svg`)} alt={p.name} width="28" height="28" loading="eager" decoding="async" /></li>)}
-      </ul>
-    </div>
+        <dl class="calc__results" aria-live="polite">
+          <div><dt>עלות לליד</dt><dd data-res="cpl">125 ₪</dd></div>
+          <div><dt>לקוחות בחודש</dt><dd data-res="customers">8</dd></div>
+          <div class="calc__main"><dt>עלות ללקוח</dt><dd data-res="cpa">1,250 ₪</dd></div>
+        </dl>
+        <p class="calc__insight" data-res="insight">אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-1,042 ₪ באותו תקציב.</p>
+        {waBase && (
+          <a class="btn btn--whatsapp btn--block" href={whatsappUrl} target="_blank" rel="noopener" data-calc-wa data-cta="calc-whatsapp">
+            <Icon name="whatsapp" size={20} />שליחת הודעה בוואטסאפ
+          </a>
+        )}
+        {waBase && <p class="calc__note">ההודעה תכלול את החישוב שלכם.</p>}
+      </div>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-vsl]').forEach((box) => {
-    const video = box.querySelector<HTMLVideoElement>('video')!;
-    const play = box.querySelector<HTMLButtonElement>('[data-vsl-play]')!;
-    const end = box.querySelector<HTMLElement>('[data-vsl-end]')!;
-    const replay = box.querySelector<HTMLButtonElement>('[data-vsl-replay]');
-    const title = video.dataset.title || '';
-    let started = false;
+  const form = document.querySelector<HTMLElement>('[data-calc]');
+  if (form) {
+    const nf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
+    const ils = (n: number) => `${nf.format(Math.round(n))} ₪`;
+    const get = (k: string) => Number(form.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
+    const out = (k: string, v: string) => { form.querySelector(`[data-out="${k}"]`)!.textContent = v; };
+    const res = (k: string) => form.querySelector<HTMLElement>(`[data-res="${k}"]`)!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let shown = 1250;
+    let raf = 0;
+    let interacted = false;
+    const wa = form.querySelector<HTMLAnchorElement>('[data-calc-wa]');
 
-    const start = () => {
-      play.hidden = true;
-      end.hidden = true;
-      video.controls = true;
-      video.play().catch(() => { /* blocked: native controls stay visible */ });
+    const tween = (to: number) => {
+      cancelAnimationFrame(raf);
+      if (reduce) { shown = to; res('cpa').textContent = ils(to); return; }
+      const from = shown; const t0 = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / 320);
+        shown = from + (to - from) * (1 - (1 - p) ** 3);
+        res('cpa').textContent = ils(shown);
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
     };
-    play.addEventListener('click', start);
-    replay?.addEventListener('click', () => { video.currentTime = 0; start(); });
 
-    video.addEventListener('play', () => {
-      play.hidden = true;
-      end.hidden = true;
-      if (!started) { started = true; window.__brTrack?.('video_start', { video_title: title, video_provider: 'file' }); }
+    const paintTrack = (el: HTMLInputElement) => {
+      const p = ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100;
+      el.style.setProperty('--p', `${p}%`);
+    };
+
+    const update = () => {
+      const budget = get('budget'), leads = get('leads'), close = get('close');
+      out('budget', ils(budget)); out('leads', nf.format(leads)); out('close', `${close}%`);
+      const customers = (leads * close) / 100;
+      const cpl = budget / leads;
+      const cpa = customers > 0 ? budget / customers : 0;
+      res('cpl').textContent = ils(cpl);
+      res('customers').textContent = customers >= 10 ? nf.format(customers) : customers.toFixed(1).replace(/\.0$/, '');
+      tween(cpa);
+      const better = Math.min(close + 2, 100);
+      const cpaBetter = budget / ((leads * better) / 100);
+      res('insight').textContent = `אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-${ils(cpaBetter)} באותו תקציב.`;
+      if (wa && form.dataset.wa) {
+        const msg = [
+          'היי BoostRize, עשיתי חישוב באתר:',
+          '',
+          `*תקציב פרסום בחודש:* ${ils(budget)}`,
+          `*פניות בחודש:* ${nf.format(leads)}`,
+          `*אחוז שנסגרים:* ${close}%`,
+          `*עלות לליד:* ${ils(cpl)}`,
+          `*עלות ללקוח:* ${ils(cpa)}`,
+          '',
+          'אשמח לבדוק איך משפרים את זה.',
+        ].join('\n');
+        wa.href = `${form.dataset.wa}?text=${encodeURIComponent(msg)}`;
+      }
+      form.querySelectorAll<HTMLInputElement>('input[type=range]').forEach(paintTrack);
+    };
+    form.addEventListener('input', () => {
+      update();
+      if (!interacted) { interacted = true; window.__brTrack?.('calculator_use', { form_id: 'cpa_calculator' }); }
     });
-    video.addEventListener('ended', () => {
-      window.__brTrack?.('video_complete', { video_title: title, video_provider: 'file' });
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      video.controls = false;
-      end.hidden = false;
-      end.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
-    });
-  });
+    update();
+  }
 </script>
 
 <style>
-  .hero { background: var(--color-background); padding-block: clamp(1.25rem, 0.75rem + 2vw, 3rem) clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .hero { background: var(--color-background); padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(3rem, 2rem + 3vw, 4.5rem); }
   @media (min-width: 960px) { .hero { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
-
-  .hero__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'video' 'cta' 'fit' 'tools'; }
-  .hero__head { grid-area: head; container-type: inline-size; }
-  .hero__grid > .vsl { grid-area: video; }
-  .hero__cta { grid-area: cta; }
-  .hero__fit { grid-area: fit; }
-  .hero__tools { grid-area: tools; }
-
-  /* Headline type scale – two sizes only, ratio 1 : 1.5 (same structure in A and B):
-     setup lines = --s, sized so the longest setup line fills the column (100cqi; phones: the screen width);
-     punchline = 1.5 × --s in the carbon label, never wider than the column. Desktop caps --s with --s-max. */
-  .hero__title { --s-max: 4rem; --ratio: 1.5; font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.04; }
-  .hero__title > span[hidden], .hero__sub > span[hidden] { display: none; }
-  .hero__title > span { display: block; --s: min(calc(var(--s-fit) * 1cqi), var(--s-max)); }
-  .hero__line { display: block; white-space: nowrap; font-size: var(--s); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
-  .hero__line--punch { font-size: min(calc(var(--s) * var(--ratio)), calc(var(--p-fit) * 1cqi)); margin-top: 0.35rem; }
-  @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } .hero__line--punch { font-size: 1.5em; } }
-  /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
-  .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hero__title { font-size: var(--d-xl); max-width: 12ch; }
+  .hero__title > span { display: block; }
+  .hero__line { display: block; animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
-  .hero__sub { margin-top: 1.4rem; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem); font-weight: 600; line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
 
-  /* The VSL: the biggest thing on the first screen */
-  .vsl { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: var(--color-foreground); border: 3px solid var(--color-foreground); }
-  .vsl--preview { outline: 3px dashed var(--orange); outline-offset: 4px; }
-  .vsl__video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .vsl__play { position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; color: var(--color-foreground); }
-  .vsl__play[hidden], .vsl__end[hidden] { display: none; }
-  .vsl__btn { position: relative; display: grid; place-items: center; width: clamp(68px, 5rem + 2vw, 104px); aspect-ratio: 1; border-radius: 50%; background: var(--color-brand); padding-left: 6px; /* optical centering of the right-pointing triangle */ transition: transform 200ms var(--ease); }
-  .vsl__btn::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--color-brand); animation: vslPulse 1800ms var(--ease) 1200ms 3 both; }
-  @keyframes vslPulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.55); opacity: 0; } }
-  .vsl__play:hover .vsl__btn { transform: scale(1.06); }
-  .vsl__play:focus-visible { outline: 3px solid var(--color-background); outline-offset: -8px; box-shadow: none; }
-  .vsl__label { position: absolute; inset-inline-start: 0.75rem; bottom: 0.75rem; background: var(--color-foreground); color: var(--color-background); font-weight: 700; font-size: var(--t-sm); padding: 0.4rem 0.85rem; border-radius: var(--r-pill); }
-  .vsl__end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.9rem; padding: 1rem; background: var(--color-foreground); color: var(--color-background); text-align: center; }
-  .vsl__end-title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; }
-  .vsl__replay { background: none; border: 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding-inline: 0.5rem; cursor: pointer; }
-  .vsl__end :focus-visible { outline: 3px solid var(--color-background); outline-offset: 3px; box-shadow: none; }
-  .vsl__tag { position: absolute; inset-inline: 0.6rem; top: 0.6rem; background: var(--black); color: var(--white); padding: 0.45rem 0.75rem; border-radius: 10px; font-size: var(--t-sm); box-shadow: 0 0 0 2px var(--orange); pointer-events: none; }
-  .vsl__tag b { color: var(--orange); }
-
-  .hero__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.25rem; }
-  .hero__micro { font-size: var(--t-sm); max-width: 40ch; }
-  .hero__fit { display: grid; gap: 0.5rem; }
+  .hero__grid { display: grid; gap: clamp(2.5rem, 4vw, 4.5rem); align-items: center; }
+  .hero__copy { display: grid; align-content: center; }
+  .hero__sub { margin-top: 1.75rem; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.5; max-width: 34ch; }
+  .hero__fit { margin-top: 1.5rem; display: grid; gap: 0.5rem; }
   .hero__fit p { font-weight: 600; font-size: var(--t-sm); }
   .hero__fit ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .hero__fit li { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--black); color: var(--white); border-radius: var(--r-pill); padding: 0.35rem 0.8rem; font-size: var(--t-sm); font-weight: 500; }
   .hero__fit li :global(svg) { color: var(--orange); }
-  .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-weight: 500; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .hero__copy :global(.hero__media) { margin-top: 1.75rem; width: min(100%, 300px); }
+  .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2.25rem; font-weight: 500; }
   .hero__tools ul { display: flex; gap: 0.5rem; }
   .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; }
   .hero__tools img { width: 26px; height: 26px; object-fit: contain; }
 
-  @media (max-width: 600px) {
-    .hero__cta .btn { width: 100%; }
-    .hero__cta { justify-items: stretch; }
-    .vsl__end .btn { min-height: 52px; padding-inline: 1.25rem; font-size: var(--t-base); }
+  /* Calculator panel */
+  .calc { background: var(--black); color: var(--white); border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); display: grid; gap: 0.9rem; animation: panelIn 900ms var(--ease) 280ms both; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(24px); } }
+  .calc__title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; }
+  .calc__note { color: var(--color-on-dark); font-size: var(--t-sm); margin-top: -0.4rem; text-align: center; }
+  .calc__row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; align-items: baseline; }
+  .calc__row label { font-size: var(--t-sm); color: var(--color-on-dark); }
+  .calc__row output { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .calc__row input { grid-column: 1 / -1; }
+
+  .calc input[type='range'] {
+    --p: 50%;
+    -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0;
   }
+  .calc input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to left, var(--orange) var(--p), var(--color-background) var(--p)); }
+  .calc input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: var(--color-background); }
+  .calc input[type='range']::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--orange); }
+  .calc input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--white); border: 4px solid var(--orange); margin-top: -9px; }
+  .calc input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--white); border: 4px solid var(--orange); }
+  .calc input[type='range']:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; box-shadow: none; }
+
+  .calc__results { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; margin-top: 0.25rem; border-top: 1px solid var(--color-on-dark); }
+  .calc__results > div { padding: 0.8rem 0; }
+  .calc__results dt { font-size: var(--t-sm); color: var(--color-on-dark); }
+  .calc__results dd { font-weight: 600; font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+  .calc__main { grid-column: 1 / -1; border-top: 1px solid var(--color-on-dark); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .calc__main dt { font-size: var(--t-base); color: var(--white); font-weight: 600; }
+  .calc__main dd { font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); line-height: 1.1; color: var(--orange); }
+  .calc__insight { font-size: var(--t-sm); color: var(--color-on-dark); }
+
   @media (min-width: 960px) {
-    .hero__grid {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      grid-template-areas: '. video' 'head video' 'cta video' 'fit video' 'tools video' '. video';
-      grid-template-rows: 1fr auto auto auto auto 1fr;
-      column-gap: clamp(2.5rem, 4vw, 4.5rem);
-      row-gap: 1.5rem;
-      align-items: start;
-    }
-    .hero__grid > .vsl { align-self: center; }
-    .hero__title { --s-max: 3.1rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
+    .hero__grid { grid-template-columns: 1fr minmax(380px, 470px); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .vsl__btn::after { animation: none; opacity: 0; }
+  @media (max-width: 600px) {
+    .hero__ctas .btn { width: 100%; }
   }
 </style>

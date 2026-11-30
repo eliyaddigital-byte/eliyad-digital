@@ -39,7 +39,7 @@ GitHub Pages מגיש קבצים סטטיים בלבד. כדי לקבל לידי
   "lead_id": "uuid", "name": "", "phone": "05XXXXXXXX", "email": "",
   "business": "", "website": "", "industry": "", "budget": "", "goal": "",
   "marketing_consent": false, "form_variant": "multistep-v1",
-  "experiments": { "hero_headline": "a" },
+  "experiments": { "home": "a" },
   "attribution": { "landing_page": "", "page_url": "", "referrer": "",
     "utm_source": "", "utm_medium": "", "utm_campaign": "", "utm_content": "", "utm_term": "",
     "gclid": "", "fbclid": "", "ttclid": "" },

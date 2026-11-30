@@ -17,7 +17,7 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 - Exactly four interface colors: `#FAF8F5` background (~70%), `#161616` foreground (~15%), `#EE751B` brand (~5%), `#2563EB` action (≤10%).
 - **One client-approved exception (2026-11-29): WhatsApp green `#25D366`** (`--color-whatsapp`, class `.btn--whatsapp`, label + icon `#161616` = 9.1:1; white text would fail AA). Only on buttons that open WhatsApp (header, mobile menu, sticky-bar icon, calculator, process, FAQ, closing CTA, quiz submit/"open WhatsApp", thank-you) and on the WhatsApp icon of a WhatsApp text link (footer `.ftr__whatsapp`, client request 2026-11-29). Never for text, other icons, charts, graphics or backgrounds.
 - Defined once in `src/styles/global.css :root`; components use `var(--color-*)` only. No other HEX/RGB/HSL, no gray/red/purple, no other green, no gradients, no new hover/active colors.
-- **Blue (`.btn--action`, text #FAF8F5) only for the main non-WhatsApp conversion buttons**: the quiz/lead-form entry CTAs (hero under the VSL, VSL end card, sticky bar, closing CTA), booking, callback, the FAQ phone-call button ("התקשרו", client request 2026-11-29), and links leading straight to them. Graphics/infographics use carbon + orange only (no blue, no green).
+- **Blue (`.btn--action`, text #FAF8F5) only for the main non-WhatsApp conversion buttons**: the quiz/lead-form entry CTAs (hero quiz CTA in both homepage versions, VSL end card, sticky bar, closing CTA), booking, callback, the FAQ phone-call button ("התקשרו", client request 2026-11-29), and links leading straight to them. Graphics/infographics use carbon + orange only (no blue, no green).
 - Orange is never a large background and never normal text on light grounds.
 - Original logo `public/brand/boostrize-logo.png`: never recolor; show it on light grounds only.
 - States/errors use borders, icons, text, motion – never extra colors.
@@ -25,7 +25,10 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 
 ## Product rules (from the client)
 - **Mobile first**: most leads come from phones. Check every change at 390px first, then 768 and 1440.
-- **VSL-first homepage (2026-11-29)**: short headline → the VSL as the biggest thing on the first screen (`Hero.astro`, video file and duration in `src/content/media.ts` slot `vsl`) → quiz CTA → the quiz section → what we do → why we're different → advantages → the rest → closing CTA back to the quiz. Keep the VSL first; don't push it down. Section order lives in `src/components/HomeSections.astro`.
+- **Homepage A/B test (client request, 2026-11-30)**: half of the visitors get each version, picked before the page is drawn and kept per visitor (`src/components/HomeSplit.astro`, localStorage `br_ab_home`; preview with `?ab_home=a` / `?ab_home=b`). Don't end the test or change the split without the client.
+  - **A = the regular page at `/`**, exactly as it was before the VSL page: headline + calculator (`Hero.astro`) → pains → video section (`Vsl.astro`) → services → comparison → process → fit → about → FAQ → quiz. Order: `src/components/HomeSections.astro`.
+  - **B = the VSL page at `/vsl/`** (`src/pages/vsl.astro`, 2026-11-29): short headline → the VSL as the biggest thing on the first screen (`HeroVsl.astro`, video file and duration in `src/content/media.ts` slot `vsl`) → quiz CTA → the quiz section → what we do → why we're different → advantages → the rest (calculator: `Calculator.astro`) → closing CTA back to the quiz. Keep the VSL first on B. Order: `src/components/HomeSectionsVsl.astro`.
+  - All other sections are shared, so a change there shows on both versions. `/vsl/` keeps canonical `/` and stays out of the sitemap; the header/footer menu follows each page's order (`vsl` prop).
 - Target customer: average deal ≥ ₪5,000, ad budget ≥ ₪3,000/month, has advertised before.
 - No LinkedIn campaigns (don't mention LinkedIn as a service).
 - Never invent clients, testimonials, numbers or certifications. Illustrative numbers must be labeled "דוגמה להמחשה".
@@ -34,13 +37,13 @@ For "make it convert / copy / form" work, the user-level skills `cro`, `copywrit
 ## Where things live
 - Copy: `src/content/home.ts`, `src/content/quiz.ts`, `src/content/proof.ts`; media slots: `src/content/media.ts` (preview: `/media-preview/`).
 - Site config / contacts / tracking IDs: `src/config/site.ts`.
-- Lead flow: `src/components/LeadForm.astro` (quiz, incl. `hero_variant` = the A/B headline the visitor saw → sheet column U "גרסת כותרת"; POST to `PUBLIC_SHEET_ENDPOINT` = Make webhook (repo variable, never in code) → Make scenario "BoostRize || שאלון אבחון מהאתר → גוגל שיטס" adds a row to tab "BoostRize - אבחון שיווקי" and answers `{"ok":true}` → formatted WhatsApp message; `backend/google-sheets/BoostRizeQuiz.gs` is the Apps Script alternative). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
+- Lead flow: `src/components/LeadForm.astro` (quiz, incl. `hero_variant` = the homepage version (A/B) the lead filled the quiz on → sheet column U "גרסת עמוד"; POST to `PUBLIC_SHEET_ENDPOINT` = Make webhook (repo variable, never in code) → Make scenario "BoostRize || שאלון אבחון מהאתר → גוגל שיטס" adds a row to tab "BoostRize - אבחון שיווקי" and answers `{"ok":true}` → formatted WhatsApp message; `backend/google-sheets/BoostRizeQuiz.gs` is the Apps Script alternative). Don't break forms, tracking (`src/scripts/tracking.ts`, generate_lead only after confirmed save) or integrations.
 
 ## Checks before publishing
 ```bash
 npm run check:colors
 npm run build
 npm run preview          # then:
-npm run qa               # screenshots + axe + links + interactions (390/768/1440)
+npm run qa               # screenshots + axe + links + interactions on both versions + the A/B split (390/768/1440)
 ```
 On Windows Git Bash set `MSYS_NO_PATHCONV=1` when passing `BASE_PATH=/`.

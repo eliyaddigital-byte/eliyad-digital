@@ -23,7 +23,7 @@ The HEX values are defined **once**, in `src/styles/global.css :root`. Component
 
 ## Blue = conversion, green = WhatsApp, nothing else
 - `btn btn--whatsapp` (green, carbon label + WhatsApp icon): every button that opens WhatsApp – header, mobile menu, sticky-bar icon, hero calculator "send", VSL, process CTA, FAQ, quiz submit ("שליחה בוואטסאפ") and the quiz "open WhatsApp" link, thank-you page.
-- `btn btn--action` (blue): the other main conversion actions – hero quiz CTA (under the VSL), VSL end-card CTA, closing CTA, mobile sticky quiz CTA, booking/callback, the FAQ phone-call button ("התקשרו"), and links that lead straight to the lead form.
+- `btn btn--action` (blue): the other main conversion actions – hero quiz CTA (both homepage versions), VSL end-card CTA, closing CTA, mobile sticky quiz CTA, booking/callback, the FAQ phone-call button ("התקשרו"), and links that lead straight to the lead form.
 Never blue or green for headings, icons, cards, backgrounds, charts/infographics, ordinary links, quiz "המשך" steps or secondary actions (those are `btn--black` / `btn--outline`). Infographics are carbon + orange only.
 One priority per decision area; don't add blue elements to "reach" 10%.
 

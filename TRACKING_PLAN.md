@@ -52,7 +52,8 @@
 - סגירת עסקה ב-CRM → "Offline conversion" ל-Google Ads (עם gclid) ול-Meta. הנתונים כבר שמורים בכל ליד.
 
 ## A/B Testing
-- `site.experiments` ב-`src/config/site.ts` מגדיר ניסויים. כרגע: `hero_headline` עם הווריאנטים `a` ו-`b` (הטקסטים ב-`hero.headlines`).
-- הווריאנט נבחר אקראית ונשמר ב-localStorage. אפשר לכפות וריאנט עם `?ab_hero_headline=b`.
-- הווריאנט נשלח ב-`experiment_impression` ונשמר גם על כל ליד (`experiments`), כך שאפשר להשוות **לידים ואיכות**, לא רק קליקים.
+- `site.experiments` ב-`src/config/site.ts` מגדיר ניסויים. כרגע: `home`, ניסוי על כל עמוד הבית (מ-30.11.2026): `a` = העמוד הרגיל ב-`/`, `b` = עמוד ה-VSL ב-`/vsl/`.
+- הגרסה נבחרת אקראית (חצי-חצי) עוד לפני שהעמוד מצויר (`src/components/HomeSplit.astro`) ונשמרת ב-localStorage (`br_ab_home`), כך שמבקר חוזר רואה את אותה גרסה. מבקר של B שנכנס ל-`/` עובר ל-`/vsl/` עם ה-UTM וה-#, ומי שנכנס ישר ל-`/vsl/` רואה B. אפשר לכפות גרסה עם `?ab_home=a` או `?ab_home=b`.
+- הגרסה נשלחת ב-`experiment_impression` (`experiment_id=home`) וב-`generate_lead` (`home_version`), ונשמרת על כל ליד בעמודה U בגיליון ("גרסת עמוד", השדה `hero_variant`), כך שאפשר להשוות **לידים ואיכות**, לא רק קליקים.
+- לפני 30.11.2026 העמודה U שמרה את גרסת הכותרת בעמוד ה-VSL (ניסוי `hero_headline`). ניסויים בתוך עמוד (`data-experiment` / `data-variant`) עדיין נתמכים ב-`tracking.ts`.
 - `PUBLIC_FORM_VARIANT` מסמן גרסת טופס.

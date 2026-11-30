@@ -4,13 +4,16 @@ import Icon from './Icon.astro';
 import { site, whatsappUrl } from '../config/site';
 import { withBase } from '../lib/text';
 
-interface Props { home?: boolean }
-const { home = true } = Astro.props;
+/** home = links point to sections on this page; vsl = the VSL page (/vsl/, version B of the homepage A/B test) */
+interface Props { home?: boolean; vsl?: boolean }
+const { home = true, vsl = false } = Astro.props;
 const h = (id: string) => (home ? `#${id}` : `${withBase('/')}#${id}`);
+// The menu follows the page order: version A (/) has "how we work" before "who it's for", the VSL page the other way round
+const howWeWork = { label: 'איך עובדים', href: h('process') };
+const whoFor = { label: 'למי זה מתאים', href: h('fit') };
 const links = [
   { label: 'שירותים', href: h('services') },
-  { label: 'למי זה מתאים', href: h('fit') },
-  { label: 'איך עובדים', href: h('process') },
+  ...(vsl ? [whoFor, howWeWork] : [howWeWork, whoFor]),
   { label: 'אודות', href: h('about') },
   { label: 'שאלות', href: h('faq') },
 ];

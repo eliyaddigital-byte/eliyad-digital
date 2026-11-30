@@ -174,6 +174,9 @@ export function getVariant(key: string): string {
 
 function applyExperiments() {
   const seen: Dict = {};
+  // Homepage A/B test (A = /, B = /vsl/): the version is picked before the page is drawn, in HomeSplit.astro
+  const home = document.documentElement.dataset.homeVersion;
+  if (home) seen.home = home;
   document.querySelectorAll<HTMLElement>('[data-experiment]').forEach((el) => {
     const key = el.dataset.experiment!;
     const v = getVariant(key);
@@ -218,9 +221,12 @@ function bindScrollDepth() {
 }
 
 /* ---------------- Init ---------------- */
-applyExperiments();
-const existing = getConsent();
-if (existing) { gtagConsentUpdate(existing); applyConsent(existing); }
-track('page_view', { page_path: location.pathname, page_title: document.title });
-bindClicks();
-bindScrollDepth();
+// Not when the homepage A/B split is sending this visitor to the other version (HomeSplit.astro): that page is not counted
+if (!document.documentElement.hasAttribute('data-home-leaving')) {
+  applyExperiments();
+  const existing = getConsent();
+  if (existing) { gtagConsentUpdate(existing); applyConsent(existing); }
+  track('page_view', { page_path: location.pathname, page_title: document.title });
+  bindClicks();
+  bindScrollDepth();
+}

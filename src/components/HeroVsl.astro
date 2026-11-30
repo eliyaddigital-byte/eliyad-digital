@@ -1,0 +1,193 @@
+---
+/**
+ * Hero of version B – the VSL page at /vsl/ (A/B test "home"; version A = Hero.astro at /).
+ * VSL first (client decision, 2026-11-29): a short billboard headline, then the sales video
+ * as the biggest thing on the first screen, then the quiz CTA (the quiz is the next section).
+ * Mobile order: headline → video → quiz CTA → audience → platforms. Desktop: copy on the right, video on the left.
+ */
+import Icon from './Icon.astro';
+import { hero, heroVsl, platforms } from '../content/home';
+import { withBase, plain } from '../lib/text';
+import { slot, previewMedia } from '../content/media';
+interface Props { preview?: boolean }
+const { preview = false } = Astro.props;
+
+const adIcons = platforms.filter((p) => p.group === 'ads' && p.icon);
+const lines = heroVsl.headline.split('|');
+const fits = heroVsl.headlineFit;
+const setupFit = Math.min(...lines.slice(0, -1).map((_, j) => fits[j] ?? 10));
+const punchFit = fits[lines.length - 1] ?? setupFit * 1.5;
+const v = slot('vsl');
+const file = v.file || (preview ? previewMedia.file : '');
+const poster = v.file ? v.poster : preview ? previewMedia.poster : '';
+const secs = v.file ? v.duration ?? 0 : 0;
+const dur = secs ? (secs < 60 ? `${secs} שניות` : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} דקות`) : '';
+const videoTitle = 'סרטון היכרות עם BoostRize';
+/** 'תתחילו לספור *עסקאות*.' → text parts, *…* = emphasis word */
+const parseLine = (l: string) =>
+  l.split(/(\*[^*]+\*)/).filter(Boolean).map((t) => (t.startsWith('*') && t.endsWith('*') ? { em: true, t: t.slice(1, -1) } : { em: false, t }));
+/** teaser text with the real video duration ({dur}); without a duration the "ב-{dur}" part is dropped */
+const t = plain(heroVsl.teaser);
+const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').replace('{dur}', '');
+---
+<section class="hero" id="top" data-hero data-section="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div class="hero__head">
+      <h1 id="hero-title" class="hero__title display">
+        <span style={`--s-fit:${setupFit};--p-fit:${punchFit}`}>
+          {lines.map((line, j) => (
+            <span class:list={['hero__line', { 'hero__line--punch': j === lines.length - 1 }]} style={`--d:${j * 110}ms`}>
+              {parseLine(line).map((p) => (p.em ? <em class="hero__em">{p.t}</em> : p.t))}
+            </span>
+          ))}
+        </span>
+      </h1>
+      <p class="hero__sub">{teaser}</p>
+    </div>
+
+    {file && (
+      <div class:list={['vsl', { 'vsl--preview': preview && !v.file }]} data-vsl data-slot="vsl">
+        <video class="vsl__video" preload="none" playsinline poster={poster ? withBase(`media/${poster}`) : undefined} aria-label={videoTitle} data-title={videoTitle}>
+          <source src={withBase(`media/${file}`)} type="video/mp4" />
+        </video>
+        <button type="button" class="vsl__play" data-vsl-play>
+          <span class="vsl__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+          <span class="vsl__label">צפו בסרטון{dur && ` (${dur})`}</span>
+        </button>
+        <div class="vsl__end" data-vsl-end hidden>
+          <p class="vsl__end-title">השלב הבא: שאלון של פחות מדקה</p>
+          <a class="btn btn--action btn--lg" href="#contact" data-cta="vsl-end-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+          <button type="button" class="vsl__replay" data-vsl-replay>צפייה חוזרת</button>
+        </div>
+        {preview && !v.file && <p class="vsl__tag"><b>#{v.n}</b> {v.label}</p>}
+      </div>
+    )}
+
+    <div class="hero__cta">
+      <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+      <p class="hero__micro">{heroVsl.quizMicro}</p>
+    </div>
+
+    <div class="hero__fit">
+      <p>{hero.audienceLabel}:</p>
+      <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
+    </div>
+
+    <div class="hero__tools">
+      <p>מנהלים קמפיינים ב-</p>
+      <ul role="list">
+        {adIcons.map((p) => <li><img src={withBase(`icons/${p.icon}.svg`)} alt={p.name} width="28" height="28" loading="eager" decoding="async" /></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vsl]').forEach((box) => {
+    const video = box.querySelector<HTMLVideoElement>('video')!;
+    const play = box.querySelector<HTMLButtonElement>('[data-vsl-play]')!;
+    const end = box.querySelector<HTMLElement>('[data-vsl-end]')!;
+    const replay = box.querySelector<HTMLButtonElement>('[data-vsl-replay]');
+    const title = video.dataset.title || '';
+    let started = false;
+
+    const start = () => {
+      play.hidden = true;
+      end.hidden = true;
+      video.controls = true;
+      video.play().catch(() => { /* blocked: native controls stay visible */ });
+    };
+    play.addEventListener('click', start);
+    replay?.addEventListener('click', () => { video.currentTime = 0; start(); });
+
+    video.addEventListener('play', () => {
+      play.hidden = true;
+      end.hidden = true;
+      if (!started) { started = true; window.__brTrack?.('video_start', { video_title: title, video_provider: 'file' }); }
+    });
+    video.addEventListener('ended', () => {
+      window.__brTrack?.('video_complete', { video_title: title, video_provider: 'file' });
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      video.controls = false;
+      end.hidden = false;
+      end.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    });
+  });
+</script>
+
+<style>
+  .hero { background: var(--color-background); padding-block: clamp(1.25rem, 0.75rem + 2vw, 3rem) clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  @media (min-width: 960px) { .hero { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
+
+  .hero__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'video' 'cta' 'fit' 'tools'; }
+  .hero__head { grid-area: head; container-type: inline-size; }
+  .hero__grid > .vsl { grid-area: video; }
+  .hero__cta { grid-area: cta; }
+  .hero__fit { grid-area: fit; }
+  .hero__tools { grid-area: tools; }
+
+  /* Headline type scale – two sizes only, ratio 1 : 1.5:
+     setup lines = --s, sized so the longest setup line fills the column (100cqi; phones: the screen width);
+     punchline = 1.5 × --s in the carbon label, never wider than the column. Desktop caps --s with --s-max. */
+  .hero__title { --s-max: 4rem; --ratio: 1.5; font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.04; }
+  .hero__title > span { display: block; --s: min(calc(var(--s-fit) * 1cqi), var(--s-max)); }
+  .hero__line { display: block; white-space: nowrap; font-size: var(--s); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
+  .hero__line--punch { font-size: min(calc(var(--s) * var(--ratio)), calc(var(--p-fit) * 1cqi)); margin-top: 0.35rem; }
+  @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } .hero__line--punch { font-size: 1.5em; } }
+  /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
+  .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
+  .hero__sub { margin-top: 1.4rem; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem); font-weight: 600; line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
+
+  /* The VSL: the biggest thing on the first screen */
+  .vsl { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: var(--color-foreground); border: 3px solid var(--color-foreground); }
+  .vsl--preview { outline: 3px dashed var(--orange); outline-offset: 4px; }
+  .vsl__video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vsl__play { position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; color: var(--color-foreground); }
+  .vsl__play[hidden], .vsl__end[hidden] { display: none; }
+  .vsl__btn { position: relative; display: grid; place-items: center; width: clamp(68px, 5rem + 2vw, 104px); aspect-ratio: 1; border-radius: 50%; background: var(--color-brand); padding-left: 6px; /* optical centering of the right-pointing triangle */ transition: transform 200ms var(--ease); }
+  .vsl__btn::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--color-brand); animation: vslPulse 1800ms var(--ease) 1200ms 3 both; }
+  @keyframes vslPulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.55); opacity: 0; } }
+  .vsl__play:hover .vsl__btn { transform: scale(1.06); }
+  .vsl__play:focus-visible { outline: 3px solid var(--color-background); outline-offset: -8px; box-shadow: none; }
+  .vsl__label { position: absolute; inset-inline-start: 0.75rem; bottom: 0.75rem; background: var(--color-foreground); color: var(--color-background); font-weight: 700; font-size: var(--t-sm); padding: 0.4rem 0.85rem; border-radius: var(--r-pill); }
+  .vsl__end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.9rem; padding: 1rem; background: var(--color-foreground); color: var(--color-background); text-align: center; }
+  .vsl__end-title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; }
+  .vsl__replay { background: none; border: 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding-inline: 0.5rem; cursor: pointer; }
+  .vsl__end :focus-visible { outline: 3px solid var(--color-background); outline-offset: 3px; box-shadow: none; }
+  .vsl__tag { position: absolute; inset-inline: 0.6rem; top: 0.6rem; background: var(--black); color: var(--white); padding: 0.45rem 0.75rem; border-radius: 10px; font-size: var(--t-sm); box-shadow: 0 0 0 2px var(--orange); pointer-events: none; }
+  .vsl__tag b { color: var(--orange); }
+
+  .hero__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.25rem; }
+  .hero__micro { font-size: var(--t-sm); max-width: 40ch; }
+  .hero__fit { display: grid; gap: 0.5rem; }
+  .hero__fit p { font-weight: 600; font-size: var(--t-sm); }
+  .hero__fit ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .hero__fit li { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--black); color: var(--white); border-radius: var(--r-pill); padding: 0.35rem 0.8rem; font-size: var(--t-sm); font-weight: 500; }
+  .hero__fit li :global(svg) { color: var(--orange); }
+  .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-weight: 500; }
+  .hero__tools ul { display: flex; gap: 0.5rem; }
+  .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; }
+  .hero__tools img { width: 26px; height: 26px; object-fit: contain; }
+
+  @media (max-width: 600px) {
+    .hero__cta .btn { width: 100%; }
+    .hero__cta { justify-items: stretch; }
+    .vsl__end .btn { min-height: 52px; padding-inline: 1.25rem; font-size: var(--t-base); }
+  }
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      grid-template-areas: '. video' 'head video' 'cta video' 'fit video' 'tools video' '. video';
+      grid-template-rows: 1fr auto auto auto auto 1fr;
+      column-gap: clamp(2.5rem, 4vw, 4.5rem);
+      row-gap: 1.5rem;
+      align-items: start;
+    }
+    .hero__grid > .vsl { align-self: center; }
+    .hero__title { --s-max: 3.1rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vsl__btn::after { animation: none; opacity: 0; }
+  }
+</style>

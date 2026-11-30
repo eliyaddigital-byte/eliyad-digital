@@ -132,8 +132,9 @@ const total = 6;
     const done = form.querySelector<HTMLElement>('[data-done]')!;
     const progress = form.querySelector<HTMLElement>('[role=progressbar]')!;
     const base = { form_id: 'marketing_diagnosis', form_variant: cfg.variant };
-    // Which hero headline (A/B test "hero_headline") the visitor saw – saved with the lead so the sheet can compare versions
-    const heroVariant = () => (document.querySelector<HTMLElement>('#hero-title [data-variant]:not([hidden])')?.dataset.variant || '').toUpperCase();
+    // Which homepage version the lead filled the quiz on (A/B test "home": A = the regular page at /, B = the VSL page at /vsl/).
+    // Sent as hero_variant (the Make scenario maps that field to sheet column U); empty on other pages.
+    const homeVersion = () => (document.documentElement.dataset.homeVersion || '').toUpperCase();
     const renderedAt = Date.now();
     const leadId = (() => { try { return crypto.randomUUID(); } catch { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; } })();
     let current = 1;
@@ -263,7 +264,7 @@ const total = 6;
               lead_id: leadId, hp: val('company_url'), elapsed_ms: Date.now() - renderedAt,
               utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign, utm_content: a.utm_content, utm_term: a.utm_term,
               landing_page: a.landing_page,
-              hero_variant: heroVariant(),
+              hero_variant: homeVersion(),
             }),
             signal: AbortSignal.timeout(12000),
           });
@@ -275,7 +276,7 @@ const total = 6;
       try {
         if (saved && !localStorage.getItem(`br_lead_sent_${leadId}`)) {
           localStorage.setItem(`br_lead_sent_${leadId}`, '1');
-          track('generate_lead', { ...base, lead_id: leadId, lead_budget_range: data.budget_planned, currency: 'ILS', hero_headline_variant: heroVariant() });
+          track('generate_lead', { ...base, lead_id: leadId, lead_budget_range: data.budget_planned, currency: 'ILS', home_version: homeVersion() });
         }
       } catch { /* storage blocked */ }
       track('whatsapp_click', { click_location: 'quiz_submit' });
