@@ -12,8 +12,9 @@ const h = (id: string) => (home ? `#${id}` : `${withBase('/')}#${id}`);
 const howWeWork = { label: 'איך עובדים', href: h('process') };
 const whoFor = { label: 'למי זה מתאים', href: h('fit') };
 const links = [
-  { label: 'שירותים', href: h('services') },
-  ...(vsl ? [whoFor, howWeWork] : [howWeWork, whoFor]),
+  howWeWork,
+  whoFor,
+  ...(vsl ? [] : [{ label: 'שירותים', href: h('services') }]),
   { label: 'אודות', href: h('about') },
   { label: 'שאלות', href: h('faq') },
 ];
@@ -31,7 +32,7 @@ const cta = whatsappUrl
     </nav>
     <div class="hdr__actions">
       <a class:list={['btn hdr__cta', cta.ext ? 'btn--whatsapp' : 'btn--black']} href={cta.href} target={cta.ext ? '_blank' : undefined} rel={cta.ext ? 'noopener' : undefined} data-cta="header" data-cta-location="header">
-        {cta.ext && <Icon name="whatsapp" size={18} />}{cta.label}
+        {cta.ext && <Icon name="whatsapp" size={18} />}<span class="hdr__cta-txt">{cta.label}</span>
       </a>
       <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="פתיחת תפריט" data-menu-toggle>
         <span></span><span></span>
@@ -69,6 +70,11 @@ const cta = whatsappUrl
   .mmenu { position: fixed; inset: var(--header-h) 0 0; background: var(--white); overflow-y: auto; padding-block: 1rem 2rem; }
   .mmenu ul { margin-bottom: 2rem; }
   .mmenu li a { display: block; padding: 0.7rem 0; font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1.2; text-decoration: none; }
+  @media (max-width: 379px) {
+    .hdr__actions { gap: 0.4rem; }
+    .hdr__cta { width: 44px; padding: 0; justify-content: center; }
+    .hdr__cta-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
   @media (min-width: 1024px) {
     .hdr__nav { display: block; }
     .hdr__burger, .mmenu { display: none; }

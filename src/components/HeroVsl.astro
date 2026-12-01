@@ -6,7 +6,7 @@
  * Mobile order: headline → video → quiz CTA → audience → platforms. Desktop: copy on the right, video on the left.
  */
 import Icon from './Icon.astro';
-import { hero, heroVsl, platforms } from '../content/home';
+import { hero, heroVsl, platforms, cta } from '../content/home';
 import { withBase, plain } from '../lib/text';
 import { slot, previewMedia } from '../content/media';
 interface Props { preview?: boolean }
@@ -33,10 +33,11 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
 <section class="hero" id="top" data-hero data-section="hero" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
     <div class="hero__head">
+      <p class="hero__callout">{heroVsl.callout}</p>
       <h1 id="hero-title" class="hero__title display">
         <span style={`--s-fit:${setupFit};--p-fit:${punchFit}`}>
           {lines.map((line, j) => (
-            <span class:list={['hero__line', { 'hero__line--punch': j === lines.length - 1 }]} style={`--d:${j * 110}ms`}>
+            <span class:list={['hero__line', { 'hero__line--punch': j === lines.length - 1 }]} style={`--d:${j * 60}ms`}>
               {parseLine(line).map((p) => (p.em ? <em class="hero__em">{p.t}</em> : p.t))}
             </span>
           ))}
@@ -57,8 +58,8 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
           <span class="vsl__label">צפו בסרטון{dur && ` (${dur})`}</span>
         </button>
         <div class="vsl__end" data-vsl-end hidden>
-          <p class="vsl__end-title">השלב הבא: שאלון של פחות מדקה</p>
-          <a class="btn btn--action btn--lg" href="#contact" data-cta="vsl-end-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+          <p class="vsl__end-title">השלב הבא: 4 שאלות, ואבחון חינם</p>
+          <a class="btn btn--action btn--lg" href="#contact" data-cta="vsl-end-quiz">{cta.label}</a>
           <button type="button" class="vsl__replay" data-vsl-replay>צפייה חוזרת</button>
         </div>
         {preview && !v.file && <p class="vsl__tag"><b>#{v.n}</b> {v.label}</p>}
@@ -73,7 +74,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
     )}
 
     <div class="hero__cta">
-      <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+      <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">{cta.label}</a>
       <p class="hero__micro">{heroVsl.quizMicro}</p>
     </div>
 
@@ -141,12 +142,14 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
      punchline = 1.5 × --s in the carbon label, never wider than the column. Desktop caps --s with --s-max. */
   .hero__title { --s-max: 4rem; --ratio: 1.5; font-size: clamp(1.85rem, 1.1rem + 2.7vw, 3.4rem); line-height: 1.04; }
   .hero__title > span { display: block; --s: min(calc(var(--s-fit) * 1cqi), var(--s-max)); }
-  .hero__line { display: block; white-space: nowrap; font-size: var(--s); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
+  .hero__line { display: block; white-space: nowrap; font-size: var(--s); animation: lineIn 420ms var(--ease) both; animation-delay: var(--d); }
   .hero__line--punch { font-size: min(calc(var(--s) * var(--ratio)), calc(var(--p-fit) * 1cqi)); margin-top: 0.35rem; }
   @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } .hero__line--punch { font-size: 1.5em; } }
   /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
   .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
+  .hero__callout { font-weight: 700; font-size: var(--t-sm); margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .hero__callout::before { content: ''; width: 1.5rem; height: 3px; border-radius: 2px; background: var(--color-brand); }
   .hero__sub { margin-top: 1.4rem; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem); font-weight: 600; line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
 
   /* The VSL: the biggest thing on the first screen */

@@ -2,9 +2,10 @@
 /** Sticky CTA במובייל – מוביל לשאלון; אייקון וואטסאפ לפנייה ישירה. נעלם כשהשאלון על המסך */
 import Icon from './Icon.astro';
 import { whatsappUrl } from '../config/site';
+import { cta } from '../content/home';
 ---
 <div class="mcta" data-mobile-cta aria-hidden="true">
-  <a class="btn btn--action mcta__main" href="#contact" data-cta="mobile-sticky-quiz" tabindex="-1">בדיקה בדקה: איפה השיווק נתקע?</a>
+  <a class="btn btn--action mcta__main" href="#contact" data-cta="mobile-sticky-quiz" tabindex="-1">{cta.label}</a>
   {whatsappUrl && (
     <a class="mcta__icon" href={whatsappUrl} target="_blank" rel="noopener" aria-label="וואטסאפ" data-cta-location="mobile-sticky" tabindex="-1"><Icon name="whatsapp" size={24} /></a>
   )}
@@ -20,5 +21,6 @@ import { whatsappUrl } from '../config/site';
   .mcta__main { flex: 1; min-height: 52px; font-size: var(--t-base); }
   .mcta__icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-whatsapp); color: var(--color-on-whatsapp); transition: transform 160ms var(--ease); }
   .mcta__icon:active { transform: scale(0.94); }
+  @media (max-width: 359px) { .mcta__main { font-size: var(--t-sm); padding-inline: 0.75rem; } }
   @media (min-width: 900px) { .mcta { display: none; } }
 </style>

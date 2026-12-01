@@ -1,0 +1,33 @@
+---
+/**
+ * Mid-page CTA (CRO rebuild, 2026-12-01): the same main action as the hero, repeated right after the
+ * proof/method sections so a convinced reader never has to scroll to the end to act.
+ * Blue = a link straight to the quiz (#contact), allowed by the color rules.
+ */
+import { cta } from '../content/home';
+interface Props { title: string; text?: string; id: string }
+const { title, text, id } = Astro.props;
+---
+<aside class="ctas" aria-label={title} data-section={`cta-${id}`}>
+  <div class="wrap ctas__inner">
+    <div>
+      <p class="ctas__title">{title}</p>
+      {text && <p class="ctas__text">{text}</p>}
+    </div>
+    <div class="ctas__act">
+      <a class="btn btn--action btn--lg" href="#contact" data-cta={`mid-${id}`}>{cta.label}</a>
+      <p class="ctas__micro">{cta.micro}</p>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .ctas { padding-block: clamp(1.75rem, 1.25rem + 2vw, 2.75rem); border-block: 2px solid var(--color-foreground); background: var(--color-background); }
+  .ctas__inner { display: grid; gap: 1.25rem; align-items: center; }
+  .ctas__title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; text-wrap: balance; }
+  .ctas__text { margin-top: 0.4rem; max-width: 46ch; }
+  .ctas__act { display: grid; gap: 0.5rem; justify-items: start; }
+  .ctas__micro { font-size: var(--t-sm); }
+  @media (max-width: 600px) { .ctas__act { justify-items: stretch; } .ctas__act .btn { width: 100%; } }
+  @media (min-width: 900px) { .ctas__inner { grid-template-columns: 1fr auto; gap: 3rem; } }
+</style>

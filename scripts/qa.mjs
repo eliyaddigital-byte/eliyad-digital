@@ -111,8 +111,13 @@ for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   await page.screenshot({ path: `${OUT}/mobile-menu-open-${ver}.png` });
   await page.keyboard.press('Escape');
   checks.menuClosesOnEsc = !(await page.isVisible('#mobile-menu'));
-  await page.click('.svc-list summary >> nth=0');
-  checks.serviceOpens = await page.evaluate(() => document.querySelector('.svc-list details')?.hasAttribute('open'));
+  // B (VSL) has no services list and no calculator since the CRO rebuild (2026-12-01): only A runs those checks
+  const hasCalc = (await page.locator('[data-calc-wa]').count()) > 0;
+  if (await page.locator('.svc-list summary').count()) {
+    await page.click('.svc-list summary >> nth=0');
+    checks.serviceOpens = await page.evaluate(() => document.querySelector('.svc-list details')?.hasAttribute('open'));
+  }
+  if (hasCalc) {
   await page.locator('#calc-close').fill('20');
   // The calculator's WhatsApp button needs a name and a phone (CalcLead.astro). The save goes to a fake endpoint and the
   // WhatsApp window is caught, so QA never adds a row to the real sheet.
@@ -125,6 +130,7 @@ for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   await page.click('[data-calc-wa]');
   await page.waitForTimeout(400);
   checks.calculator = await page.evaluate((needsNameAndPhone) => ({ cpa: document.querySelector('[data-res="cpa"]')?.textContent, needsNameAndPhone, waHasNumbers: (window.__opened[0] || '').includes('20%25'), status: document.querySelector('[data-calc-status]')?.textContent }), emptyBlocked);
+  }
   await page.click('.qa summary');
   checks.faqOpens = await page.evaluate(() => document.querySelector('.qa')?.hasAttribute('open'));
   // mid-page, away from the quiz (the sticky bar hides while the quiz is on screen: B has it right under the hero)

@@ -1,8 +1,10 @@
 ---
 /**
- * כל סקשני עמוד הבית, גרסה A: העמוד הרגיל בכתובת הראשית /, כמו שהיה לפני עמוד ה-VSL.
+ * כל סקשני עמוד הבית, גרסה A: העמוד הרגיל בכתובת הראשית /.
  * ניסוי A/B "home" (בקשת הלקוח, 30.11.2026): A = העמוד הזה, B = עמוד ה-VSL בכתובת /vsl/ (HomeSectionsVsl.astro).
- * סדר: כותרת + מחשבון → בעיות → סרטון → שירותים → השוואה → תהליך → התאמה → אודות → המלצות → שאלות → שאלון.
+ * שדרוג המרה 1.12.2026 (אודיט + מחקר 25 מתחרים): הוכחה ושיטה לפני קטלוג השירותים, קריאה לפעולה באמצע העמוד.
+ * סדר: כותרת + מחשבון → בעיות → "אותם 6,000 ₪" (הוכחה) → קריאה לפעולה → השיטה → סרטון → מה מקבלים + התאמה
+ *      → שירותים → אודות → המלצות (רק מאומתות) → שאלות → שאלון.
  * preview=true מציג את כל מקומות המדיה עם סרטון הדוגמה ותוויות (עמוד /media-preview/)
  */
 import Hero from './Hero.astro';
@@ -10,6 +12,7 @@ import Pains from './Pains.astro';
 import Vsl from './Vsl.astro';
 import Services from './Services.astro';
 import Results from './Results.astro';
+import CtaStrip from './CtaStrip.astro';
 import Process from './Process.astro';
 import Benefits from './Benefits.astro';
 import About from './About.astro';
@@ -21,11 +24,12 @@ const { preview = false } = Astro.props;
 ---
 <Hero preview={preview} />
 <Pains />
-<Vsl preview={preview} />
-<Services />
 <Results preview={preview} />
+<CtaStrip id="results" title="רוצים לדעת כמה באמת עולה לכם לקוח?" text="נעבור על המספרים שלכם ונראה איפה התקציב נוזל. האבחון חינם ולא מחייב." />
 <Process preview={preview} />
+<Vsl preview={preview} />
 <Benefits />
+<Services />
 <About preview={preview} />
 <Testimonials preview={preview} />
 <Faq />

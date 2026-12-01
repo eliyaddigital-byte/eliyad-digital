@@ -2,6 +2,7 @@
 import MediaSlot from './MediaSlot.astro';
 import Icon from './Icon.astro';
 import { aboutSection, platforms, platformsSection } from '../content/home';
+import { site } from '../config/site';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 
@@ -15,6 +16,7 @@ const f = aboutSection.founder;
       <div class="about__text">
         {aboutSection.paragraphs.map((p) => <p>{p}</p>)}
       </div>
+      {!f.image && <p class="about__sign"><strong>{f.name || site.brand.legalName}</strong><span>{f.role || 'מייסד BoostRize'}</span></p>}
       <dl class="about__values">
         {aboutSection.values.map((v) => <div><dt><span class="about__ic" aria-hidden="true"><Icon name={v.icon} size={20} /></span>{v.title}</dt><dd>{v.text}</dd></div>)}
       </dl>
@@ -38,6 +40,8 @@ const f = aboutSection.founder;
 
 <style>
   .about__layout { display: grid; gap: 3.5rem; }
+  .about__sign { display: grid; padding-inline-start: 0.9rem; border-inline-start: 3px solid var(--color-brand); }
+  .about__sign span { font-size: var(--t-sm); }
   .about__main { display: grid; gap: 2rem; align-content: start; }
   .about__text { display: grid; gap: 1rem; font-size: var(--t-md); max-width: 58ch; }
   .about__text p:not(:first-child) { color: var(--slate); }

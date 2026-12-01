@@ -1,14 +1,14 @@
 ---
 /**
  * כל סקשני עמוד הבית, גרסה B: עמוד ה-VSL בכתובת /vsl/ (ניסוי A/B "home", בקשת הלקוח 30.11.2026; A = HomeSections.astro).
- * סדר VSL-first (החלטת הלקוח, 29.11.2026): סרטון → שאלון → מה אנחנו עושים → למה אנחנו שונים → יתרונות → שאר הרבדים
+ * הסרטון ראשון והשאלון מיד אחריו (החלטת הלקוח, 29.11.2026).
+ * שדרוג המרה 1.12.2026: משפך VSL הדוק – סרטון → שאלון → הוכחה → השיטה → התאמה → אודות → שאלות → קריאה לפעולה.
+ * הוסרו מגרסה B: שירותים, בעיות (נמצאות בסרטון) והמחשבון – גרסה A ממשיכה להציג אותם.
  */
 import Hero from './HeroVsl.astro';
 import LeadForm from './LeadForm.astro';
-import Services from './Services.astro';
-import Pains from './Pains.astro';
 import Results from './Results.astro';
-import Calculator from './Calculator.astro';
+import CtaStrip from './CtaStrip.astro';
 import Benefits from './Benefits.astro';
 import Process from './Process.astro';
 import About from './About.astro';
@@ -20,12 +20,10 @@ const { preview = false } = Astro.props;
 ---
 <Hero preview={preview} />
 <LeadForm preview={preview} />
-<Services />
-<Pains />
 <Results preview={preview} />
-<Calculator />
-<Benefits />
+<CtaStrip id="results" title="רוצים לדעת כמה באמת עולה לכם לקוח?" text="נעבור על המספרים שלכם ונראה איפה התקציב נוזל. האבחון חינם ולא מחייב." />
 <Process preview={preview} />
+<Benefits />
 <About preview={preview} />
 <Testimonials preview={preview} />
 <Faq />

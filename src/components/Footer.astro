@@ -12,8 +12,9 @@ const h = (id: string) => (home ? `#${id}` : `${withBase('/')}#${id}`);
 const howWeWork = { label: 'איך עובדים', href: h('process') };
 const whoFor = { label: 'למי זה מתאים', href: h('fit') };
 const nav = [
-  { label: 'שירותים', href: h('services') },
-  ...(vsl ? [whoFor, howWeWork] : [howWeWork, whoFor]),
+  howWeWork,
+  whoFor,
+  ...(vsl ? [] : [{ label: 'שירותים', href: h('services') }]),
   { label: 'אודות', href: h('about') },
   { label: 'שאלות נפוצות', href: h('faq') },
   { label: 'יצירת קשר', href: h('contact') },

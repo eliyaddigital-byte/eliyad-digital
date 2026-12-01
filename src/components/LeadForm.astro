@@ -24,13 +24,14 @@ const s = quiz.steps;
 const worker = site.leads.endpoint;
 const endpoint = worker ? new URL('quiz', worker.endsWith('/') ? worker : `${worker}/`).toString() : site.leads.sheetEndpoint;
 const cfg = { endpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion };
-const total = 6;
+const total = 4;
 ---
 <section class="band band--black lead" id="contact" aria-labelledby="lead-title" data-section="contact">
   <div class="wrap lead__layout">
     <div class="lead__copy">
       <h2 id="lead-title" class="h-section">{quiz.title}</h2>
       <p class="lead__sub">{quiz.subtitle}</p>
+      <ul class="lead__gets" role="list">{quiz.gets.map((g) => <li><Icon name="check" size={18} stroke={3} />{g}</li>)}</ul>
       <MediaSlot id="contact" preview={preview} class="lead__face" alt="מי שיחזור אליכם" />
     </div>
 
@@ -55,18 +56,6 @@ const total = 6;
         </fieldset>
 
         <fieldset class="qz__step" data-step="2" hidden>
-          <legend class="qz__q">{s.improve.q}</legend>
-          <p class="qz__hint">{s.improve.hint}</p>
-          <div class="qz__opts">
-            {s.improve.options.map((o) => (
-              <label class="opt opt--rich"><input type="checkbox" name="improve" value={o.title} /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span><span><strong>{o.title}</strong><small>{o.text}</small></span></span></label>
-            ))}
-          </div>
-          <p class="qz__err" data-err aria-live="polite"></p>
-          <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
-        </fieldset>
-
-        <fieldset class="qz__step" data-step="3" hidden>
           <legend class="qz__q">{s.budgetPlanned.q}</legend>
           <p class="qz__hint">{s.budgetPlanned.hint}</p>
           <div class="qz__opts">
@@ -78,29 +67,19 @@ const total = 6;
           <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
         </fieldset>
 
-        <fieldset class="qz__step" data-step="4" hidden>
-          <legend class="qz__q">{s.budgetNow.q}</legend>
-          <p class="qz__hint">{s.budgetNow.hint}</p>
+        <fieldset class="qz__step" data-step="3" hidden>
+          <legend class="qz__q">{s.dealValue.q}</legend>
+          <p class="qz__hint">{s.dealValue.hint}</p>
           <div class="qz__opts">
-            {s.budgetNow.options.map((o) => (
-              <label class="opt opt--radio"><input type="radio" name="budget_now" value={o} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{o}</span></label>
+            {s.dealValue.options.map((o) => (
+              <label class="opt opt--radio"><input type="radio" name="deal_value" value={o} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{o}</span></label>
             ))}
           </div>
           <p class="qz__err" data-err aria-live="polite"></p>
           <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
         </fieldset>
 
-        <fieldset class="qz__step" data-step="5" hidden>
-          <legend class="qz__q">{s.assets.q}</legend>
-          <p class="qz__hint">{s.assets.hint}</p>
-          <div class="field"><label for="qz-ig">אינסטגרם</label><input class="input" id="qz-ig" name="instagram" type="text" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" placeholder="instagram.com/…" maxlength="300" /></div>
-          <div class="field"><label for="qz-fb">פייסבוק</label><input class="input" id="qz-fb" name="facebook" type="text" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" placeholder="facebook.com/…" maxlength="300" /></div>
-          <div class="field"><label for="qz-web">אתר</label><input class="input" id="qz-web" name="website" type="text" inputmode="url" autocomplete="url" spellcheck="false" dir="ltr" placeholder="www.…" maxlength="300" /></div>
-          <div class="field"><label for="qz-other">נכסים נוספים <span class="opt-l">(טיקטוק, יוטיוב, דף נחיתה…)</span></label><input class="input" id="qz-other" name="other_assets" type="text" autocomplete="off" spellcheck="false" maxlength="500" /></div>
-          <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
-        </fieldset>
-
-        <fieldset class="qz__step" data-step="6" hidden>
+        <fieldset class="qz__step" data-step="4" hidden>
           <legend class="qz__q">{s.contact.q}</legend>
           <p class="qz__hint">{s.contact.hint}</p>
           <div class="field">
@@ -113,9 +92,10 @@ const total = 6;
             <input class="input" id="qz-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" dir="ltr" aria-describedby="qz-phone-err" />
             <p class="field-error" id="qz-phone-err" aria-live="polite"></p>
           </div>
+          <div class="field"><label for="qz-web">קישור לאתר או לאינסטגרם <span class="opt-l">(לא חובה)</span></label><input class="input" id="qz-web" name="website" type="text" inputmode="url" autocomplete="url" spellcheck="false" dir="ltr" placeholder="www.…" maxlength="300" /></div>
           <div class="qz__consent"><MarketingConsent /></div>
           <div class="qz__hp" aria-hidden="true"><label for="qz-company-url">השאירו ריק</label><input id="qz-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
-          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit><Icon name="whatsapp" size={22} /><span data-submit-label>שליחה בוואטסאפ</span></button>
+          <button type="submit" class="btn btn--whatsapp btn--lg btn--block" data-submit><Icon name="whatsapp" size={22} /><span data-submit-label>שלחו לי את האבחון</span></button>
         </fieldset>
 
         <div class="qz__done" data-done hidden tabindex="-1">
@@ -181,21 +161,25 @@ const total = 6;
 
     function validStep(n: number): boolean {
       if (n === 1 && !values('stuck').length) { stepError(1, 'בחרו לפחות תשובה אחת'); return false; }
-      if (n === 2 && !values('improve').length) { stepError(2, 'בחרו לפחות תחום אחד'); return false; }
-      if (n === 3 && !values('budget_planned').length) { stepError(3, 'בחרו תקציב'); return false; }
-      if (n === 4 && !values('budget_now').length) { stepError(4, 'בחרו תשובה'); return false; }
+      if (n === 2 && !values('budget_planned').length) { stepError(2, 'בחרו תקציב, גם הערכה מספיקה'); return false; }
+      if (n === 3 && !values('deal_value').length) { stepError(3, 'בחרו תשובה, גם הערכה מספיקה'); return false; }
       stepError(n, '');
       return true;
     }
 
     function next() {
-      if (!validStep(current)) { steps[current - 1].querySelector<HTMLElement>('input')?.focus(); return; }
+      if (!validStep(current)) {
+        const st = steps[current - 1];
+        st.querySelector<HTMLElement>('input')?.focus({ preventScroll: true });
+        st.querySelector<HTMLElement>('[data-err]')?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      }
       track('form_step_completed', { ...base, form_step: current });
       go(current + 1);
     }
 
     const start = () => { if (!started) { started = true; track('form_start', base); } };
-    // Auto-advance (radio steps 3–4) only when the answer was picked with a mouse or a finger. With the keyboard, arrow keys
+    // Auto-advance (radio steps 2–3) only when the answer was picked with a mouse or a finger. With the keyboard, arrow keys
     // change the selection on every press, so keyboard users move on with Enter or the "המשך" button (WCAG 3.2.2).
     let lastPointer = 0;
     let autoTimer = 0;
@@ -219,22 +203,18 @@ const total = 6;
 
     // The WhatsApp message: a blank line between the details so it is easy to read (owner's request, 2026-12-01).
     // A question with several answers gets one answer per line.
-    function waMessage(d: Record<string, string>, many: { stuck: string[]; improve: string[] }) {
+    function waMessage(d: Record<string, string>, many: { stuck: string[] }) {
       const answers = (label: string, items: string[]) =>
         items.length > 1 ? [`*${label}:*`, ...items.map((i) => `- ${i}`)].join('\n') : `*${label}:* ${items[0] || ''}`;
       const lines = [
         'היי BoostRize, מילאתי את השאלון באתר:',
         `*שם:* ${d.name}`,
         `*טלפון:* ${d.phone}`,
-        answers('איפה השיווק נתקע', many.stuck),
-        answers('מה רוצים לשפר', many.improve),
+        answers('מה מתסכל בפרסום היום', many.stuck),
         `*תקציב פרסום חודשי:* ${d.budget_planned}`,
-        `*מוציאים היום על פרסום:* ${d.budget_now}`,
+        `*שווי עסקה ממוצעת:* ${d.deal_value}`,
       ];
-      if (d.instagram) lines.push(`*אינסטגרם:* ${d.instagram}`);
-      if (d.facebook) lines.push(`*פייסבוק:* ${d.facebook}`);
-      if (d.website) lines.push(`*אתר:* ${d.website}`);
-      if (d.other_assets) lines.push(`*נכסים נוספים:* ${d.other_assets}`);
+      if (d.website) lines.push(`*אתר / אינסטגרם:* ${d.website}`);
       return lines.join('\n\n');
     }
 
@@ -250,7 +230,7 @@ const total = 6;
       (form.elements.namedItem('name') as HTMLInputElement).setAttribute('aria-invalid', nameErr.textContent ? 'true' : 'false');
       (form.elements.namedItem('phone') as HTMLInputElement).setAttribute('aria-invalid', phoneErr.textContent ? 'true' : 'false');
       if (nameErr.textContent || phoneErr.textContent) {
-        track('form_error', { ...base, form_step: 6, error_type: 'validation' });
+        track('form_error', { ...base, form_step: steps.length, error_type: 'validation' });
         (form.elements.namedItem(nameErr.textContent ? 'name' : 'phone') as HTMLInputElement).focus();
         return;
       }
@@ -259,12 +239,14 @@ const total = 6;
       const data: Record<string, string> = {
         name, phone,
         stuck: values('stuck').join(', '),
-        improve: values('improve').join(', '),
+        // improve / budget_now / instagram / facebook / other_assets: steps removed 2026-12-01, still sent (empty) so the Make mapping keeps working
+        improve: '',
         budget_planned: values('budget_planned')[0] || '',
-        budget_now: values('budget_now')[0] || '',
-        instagram: val('instagram'), facebook: val('facebook'), website: val('website'), other_assets: val('other_assets'),
+        budget_now: '',
+        deal_value: values('deal_value')[0] || '',
+        instagram: '', facebook: '', website: val('website'), other_assets: '',
       };
-      const waUrl = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waMessage(data, { stuck: values('stuck'), improve: values('improve') }))}`;
+      const waUrl = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waMessage(data, { stuck: values('stuck') }))}`;
       form.querySelector<HTMLAnchorElement>('[data-wa-link]')!.href = waUrl;
 
       sending = true;
@@ -285,7 +267,7 @@ const total = 6;
             headers: { 'Content-Type': contentType },
             body: JSON.stringify({
               ...data,
-              stuck: values('stuck'), improve: values('improve'),
+              stuck: values('stuck'), improve: [],
               lead_id: leadId, hp: val('company_url'), elapsed_ms: Date.now() - renderedAt,
               utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign, utm_content: a.utm_content, utm_term: a.utm_term,
               landing_page: a.landing_page,
@@ -299,7 +281,7 @@ const total = 6;
           const j = (await res.json().catch(() => ({}))) as { ok?: boolean };
           saved = res.ok && Boolean(j.ok);
         } catch { saved = false; }
-        if (!saved) track('form_error', { ...base, form_step: 6, error_type: 'sheet_save_failed' });
+        if (!saved) track('form_error', { ...base, form_step: steps.length, error_type: 'sheet_save_failed' });
       }
       try {
         if (saved && !localStorage.getItem(`br_lead_sent_${leadId}`)) {
@@ -310,14 +292,17 @@ const total = 6;
       track('whatsapp_click', { click_location: 'quiz_submit' });
 
       steps.forEach((st) => (st.hidden = true));
-      if (cfg.endpoint && !saved) {
+      if (saved) {
+        form.querySelector<HTMLElement>('[data-done-title]')!.textContent = 'קיבלנו. הפרטים אצלנו';
+        form.querySelector<HTMLElement>('[data-done-text]')!.textContent = 'נחזור אליכם עם האבחון בהקדם. רוצים מענה מהיר יותר? שלחו גם את ההודעה שנפתחה בוואטסאפ.';
+      } else if (cfg.endpoint) {
         form.querySelector<HTMLElement>('[data-done-text]')!.textContent = 'השמירה במערכת הפניות לא הצליחה, ולכן חשוב לשלוח את ההודעה בוואטסאפ: כך הפרטים יגיעו אלינו.';
       }
       done.hidden = false;
       bar.style.width = '100%';
       back.hidden = true;
       done.focus();
-      sending = false; btn.disabled = false; label.textContent = 'שליחה בוואטסאפ';
+      sending = false; btn.disabled = false; label.textContent = 'שלחו לי את האבחון';
       if (win) win.location.href = waUrl; else location.assign(waUrl);
     });
 
@@ -329,6 +314,9 @@ const total = 6;
   .lead__layout { display: grid; gap: 2.5rem; align-items: start; }
   .lead__copy { display: grid; gap: 1.25rem; align-content: start; }
   .lead__sub { font-size: var(--t-md); max-width: 40ch; }
+  .lead__gets { display: grid; gap: 0.6rem; }
+  .lead__gets li { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 600; }
+  .lead__gets :global(svg) { flex: none; color: var(--orange); margin-top: 0.2rem; }
   .lead__copy :global(.lead__face) { width: 120px; border-radius: 50%; }
   .lead__copy :global(.lead__face.mslot--preview) { width: min(100%, 320px); border-radius: var(--r-panel); }
 
@@ -338,7 +326,7 @@ const total = 6;
   .qz__back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--color-border); border-radius: 50%; background: var(--color-background); }
   .qz__back :global(.qz__back-ic) { transform: scaleX(-1); }
   .qz__progress { flex: 1; height: 8px; background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); border-radius: 6px; overflow: hidden; }
-  .qz__progress span { display: block; height: 100%; width: 16%; background: var(--orange); transition: width 300ms var(--ease); }
+  .qz__progress span { display: block; height: 100%; width: 25%; background: var(--orange); transition: width 300ms var(--ease); }
   .qz__count { font-size: var(--t-sm); color: var(--slate); font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: end; }
   .qz__step { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
   .qz__step[hidden], .qz__done[hidden], .qz__back[hidden] { display: none; }
