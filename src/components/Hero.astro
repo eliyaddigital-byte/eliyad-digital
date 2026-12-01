@@ -1,75 +1,74 @@
 ---
 /**
  * Hero of version A – the regular homepage at / (A/B test "home", client request 2026-11-30).
- * Restored exactly as it was before the VSL page: "billboard" headline + an interactive
- * cost-per-customer calculator (the number performance marketing is really about).
+ * Since 2026-12-01 (the 14-day trial offer): a headline that calls out businesses spending 5,000 ₪+ a month,
+ * the offer in one sentence, the main CTA, the terms strip, and the interactive cost-per-customer calculator.
  * The calculator only computes from the visitor's own inputs – no claims, no invented data.
  * Version B (the VSL page at /vsl/) uses HeroVsl.astro and the calculator section Calculator.astro.
  */
-import Icon from './Icon.astro';
 import MediaSlot from './MediaSlot.astro';
 import CalcLead from './CalcLead.astro';
+import TrialCta from './TrialCta.astro';
+import OfferTerms from './OfferTerms.astro';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 
 import { hero, platforms } from '../content/home';
 import { withBase } from '../lib/text';
 const adIcons = platforms.filter((p) => p.group === 'ads' && p.icon);
-import { plain } from '../lib/text';
-// One line per sentence: 'לא עוד לידים. יותר לקוחות.' → two lines
-const lines = plain(hero.headline).split(/(?<=\.)\s+/);
+// '|' in the headline = a new line
+const lines = hero.headline.split('|');
 ---
 <section class="hero" id="top" data-hero data-section="hero" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
     <div class="hero__copy">
-    <h1 id="hero-title" class="hero__title display">
-      <span>{lines.map((l, j) => <span class="hero__line" style={`--d:${j * 110}ms`}>{l}</span>)}</span>
-    </h1>
-        <p class="hero__sub">{hero.subheadline}</p>
-        <div class="hero__fit">
-          <p>{hero.audienceLabel}:</p>
-          <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
-          <p class="hero__fit-note">{hero.audienceNote}</p>
-        </div>
-        <div class="hero__ctas">
-          <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
-        </div>
-        <MediaSlot id="hero" preview={preview} class="hero__media" />
-        <div class="hero__tools">
-          <p>מנהלים קמפיינים ב-</p>
-          <ul role="list">
-            {adIcons.map((p) => <li><img src={withBase(`icons/${p.icon}.svg`)} alt={p.name} width="28" height="28" loading="eager" decoding="async" /></li>)}
-          </ul>
-        </div>
+      <h1 id="hero-title" class="hero__title display">
+        <span>{lines.map((l, j) => <span class="hero__line" style={`--d:${j * 110}ms`}>{l}</span>)}</span>
+      </h1>
+      <p class="hero__sub">{hero.subheadline}</p>
+      <div class="hero__ctas">
+        <TrialCta cta="hero-quiz" />
+      </div>
+      <p class="hero__micro">{hero.ctaMicro}</p>
+      <OfferTerms class="hero__terms" />
+      <MediaSlot id="hero" preview={preview} class="hero__media" />
+      <div class="hero__tools">
+        <p>מנהלים קמפיינים ב-</p>
+        <ul role="list">
+          {adIcons.map((p) => <li><img src={withBase(`icons/${p.icon}.svg`)} alt={p.name} width="28" height="28" loading="eager" decoding="async" /></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="calc" role="group" data-calc aria-labelledby="calc-title">
+      <p id="calc-title" class="calc__title">כמה עולה לכם לקוח חדש?</p>
+      <p class="calc__demo">המספרים ההתחלתיים הם דוגמה להמחשה. הזיזו אותם למספרים שלכם.</p>
+
+      <div class="calc__row">
+        <label for="calc-budget">תקציב פרסום בחודש (לפלטפורמות)</label>
+        <output for="calc-budget" data-out="budget" aria-live="off">10,000&nbsp;₪</output>
+        <input id="calc-budget" type="range" min="5000" max="100000" step="500" value="10000" data-in="budget" />
+      </div>
+      <div class="calc__row">
+        <label for="calc-leads">פניות (לידים) בחודש</label>
+        <output for="calc-leads" data-out="leads" aria-live="off">80</output>
+        <input id="calc-leads" type="range" min="5" max="1000" step="5" value="80" data-in="leads" />
+      </div>
+      <div class="calc__row">
+        <label for="calc-close">מתוכן הופכות ללקוחות</label>
+        <output for="calc-close" data-out="close" aria-live="off">10%</output>
+        <input id="calc-close" type="range" min="1" max="60" step="1" value="10" data-in="close" />
       </div>
 
-      <div class="calc" role="group" data-calc aria-labelledby="calc-title">
-        <p id="calc-title" class="calc__title">כמה עולה לך לקוח חדש?</p>
-
-        <div class="calc__row">
-          <label for="calc-budget">תקציב פרסום בחודש (לפלטפורמות)</label>
-          <output for="calc-budget" data-out="budget">10,000 ₪</output>
-          <input id="calc-budget" type="range" min="3000" max="100000" step="500" value="10000" data-in="budget" />
-        </div>
-        <div class="calc__row">
-          <label for="calc-leads">פניות (לידים) בחודש</label>
-          <output for="calc-leads" data-out="leads">80</output>
-          <input id="calc-leads" type="range" min="5" max="1000" step="5" value="80" data-in="leads" />
-        </div>
-        <div class="calc__row">
-          <label for="calc-close">מתוכן הופכות ללקוחות</label>
-          <output for="calc-close" data-out="close">10%</output>
-          <input id="calc-close" type="range" min="1" max="60" step="1" value="10" data-in="close" />
-        </div>
-
-        <dl class="calc__results" aria-live="polite">
-          <div><dt>עלות לליד</dt><dd data-res="cpl">125 ₪</dd></div>
-          <div><dt>לקוחות בחודש</dt><dd data-res="customers">8</dd></div>
-          <div class="calc__main"><dt>עלות ללקוח</dt><dd data-res="cpa">1,250 ₪</dd></div>
-        </dl>
-        <p class="calc__insight" data-res="insight">אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-1,042 ₪ באותו תקציב.</p>
-        <CalcLead />
-      </div>
+      <dl class="calc__results">
+        <div><dt>עלות לליד</dt><dd data-res="cpl">125&nbsp;₪</dd></div>
+        <div><dt>לקוחות בחודש</dt><dd data-res="customers">8</dd></div>
+        <div class="calc__main"><dt>עלות ללקוח</dt><dd data-res="cpa">1,250&nbsp;₪</dd></div>
+      </dl>
+      <p class="calc__insight" data-res="insight">אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-1,042&nbsp;₪ באותו תקציב.</p>
+      <p class="sr-only" role="status" data-calc-sr></p>
+      <CalcLead />
+    </div>
   </div>
 </section>
 
@@ -78,14 +77,16 @@ const lines = plain(hero.headline).split(/(?<=\.)\s+/);
   const form = document.querySelector<HTMLElement>('[data-calc]');
   if (form) {
     const nf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
-    const ils = (n: number) => `${nf.format(Math.round(n))} ₪`;
+    const ils = (n: number) => `${nf.format(Math.round(n))}\u00A0₪`;
     const get = (k: string) => Number(form.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
     const out = (k: string, v: string) => { form.querySelector(`[data-out="${k}"]`)!.textContent = v; };
     const res = (k: string) => form.querySelector<HTMLElement>(`[data-res="${k}"]`)!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     let shown = 1250;
     let raf = 0;
     let interacted = false;
+    const sr = form.querySelector<HTMLElement>('[data-calc-sr]')!;
+    let srTimer = 0;
     let last = {} as CalcValues; // the numbers on screen: they go into the WhatsApp message and the sheet (CalcLead.astro)
 
     const tween = (to: number) => {
@@ -109,6 +110,9 @@ const lines = plain(hero.headline).split(/(?<=\.)\s+/);
     const update = () => {
       const budget = get('budget'), leads = get('leads'), close = get('close');
       out('budget', ils(budget)); out('leads', nf.format(leads)); out('close', `${close}%`);
+      form.querySelector('[data-in="budget"]')!.setAttribute('aria-valuetext', ils(budget));
+      form.querySelector('[data-in="leads"]')!.setAttribute('aria-valuetext', `${nf.format(leads)} פניות`);
+      form.querySelector('[data-in="close"]')!.setAttribute('aria-valuetext', `${close}%`);
       const customers = (leads * close) / 100;
       const cpl = budget / leads;
       const cpa = customers > 0 ? budget / customers : 0;
@@ -125,6 +129,8 @@ const lines = plain(hero.headline).split(/(?<=\.)\s+/);
     form.addEventListener('input', (e) => {
       if (!(e.target as HTMLElement).matches('input[type=range]')) return; // typing a name or phone changes no number
       update();
+      clearTimeout(srTimer);
+      srTimer = window.setTimeout(() => { sr.textContent = `עלות ללקוח: ${last.cpa}. עלות לליד: ${last.cpl}.`; }, 800);
       if (!interacted) { interacted = true; window.__brTrack?.('calculator_use', { form_id: 'cpa_calculator' }); }
     });
     update();
@@ -135,31 +141,31 @@ const lines = plain(hero.headline).split(/(?<=\.)\s+/);
 <style>
   .hero { background: var(--color-background); padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(3rem, 2rem + 3vw, 4.5rem); }
   @media (min-width: 960px) { .hero { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
-  .hero__title { font-size: var(--d-xl); max-width: 12ch; }
+  .hero__title { font-size: clamp(2.05rem, 1.25rem + 3.3vw, 4.1rem); max-width: 15ch; text-wrap: balance; }
   .hero__title > span { display: block; }
   .hero__line { display: block; animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
 
   .hero__grid { display: grid; gap: clamp(2.5rem, 4vw, 4.5rem); align-items: center; }
   .hero__copy { display: grid; align-content: center; }
-  .hero__sub { margin-top: 1.75rem; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.5; max-width: 34ch; }
-  .hero__fit { margin-top: 1.5rem; display: grid; gap: 0.5rem; }
-  .hero__fit p { font-weight: 600; font-size: var(--t-sm); }
-  .hero__fit ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .hero__fit li { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--black); color: var(--white); border-radius: var(--r-pill); padding: 0.35rem 0.8rem; font-size: var(--t-sm); font-weight: 500; }
-  .hero__fit li :global(svg) { color: var(--orange); }
-  .hero__fit p.hero__fit-note { font-weight: 400; font-size: 0.8125rem; }
-  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .hero__sub { margin-top: 1.4rem; font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); line-height: 1.5; max-width: 36ch; text-wrap: pretty; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+  .hero__micro { margin-top: 0.6rem; font-size: var(--t-sm); }
+  .hero__copy :global(.hero__terms) { margin-top: 1.1rem; max-width: 30rem; }
   .hero__copy :global(.hero__media) { margin-top: 1.75rem; width: min(100%, 300px); }
-  .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2.25rem; font-weight: 500; }
+  .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; font-weight: 500; }
   .hero__tools ul { display: flex; gap: 0.5rem; }
   .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; }
   .hero__tools img { width: 26px; height: 26px; object-fit: contain; }
+  @media (max-width: 359px) { .hero__grid .hero__tools { column-gap: 0.4rem; } .hero__grid .hero__tools ul { gap: 0.35rem; } .hero__grid .hero__tools li { width: 36px; height: 36px; } .hero__grid .hero__tools img { width: 22px; height: 22px; } }
+  @media (prefers-reduced-motion: reduce) { .hero__line { animation: none; } }
 
   /* Calculator panel */
   .calc { background: var(--black); color: var(--white); border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); display: grid; gap: 0.9rem; animation: panelIn 900ms var(--ease) 280ms both; }
   @keyframes panelIn { from { opacity: 0; transform: translateY(24px); } }
+  @media (prefers-reduced-motion: reduce) { .calc { animation: none; } }
   .calc__title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; }
+  .calc__demo { font-size: var(--t-sm); color: var(--color-on-dark); margin-top: -0.4rem; }
   .calc__row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; align-items: baseline; }
   .calc__row label { font-size: var(--t-sm); color: var(--color-on-dark); }
   .calc__row output { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -167,7 +173,7 @@ const lines = plain(hero.headline).split(/(?<=\.)\s+/);
 
   .calc input[type='range'] {
     --p: 50%;
-    -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0;
+    -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0;
   }
   .calc input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to left, var(--orange) var(--p), var(--color-background) var(--p)); }
   .calc input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: var(--color-background); }
@@ -184,11 +190,13 @@ const lines = plain(hero.headline).split(/(?<=\.)\s+/);
   .calc__main dt { font-size: var(--t-base); color: var(--white); font-weight: 600; }
   .calc__main dd { font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); line-height: 1.1; color: var(--orange); }
   .calc__insight { font-size: var(--t-sm); color: var(--color-on-dark); }
+  .calc__main { flex-wrap: wrap; row-gap: 0.25rem; }
+  .calc__main dd { white-space: nowrap; }
 
   @media (min-width: 960px) {
     .hero__grid { grid-template-columns: 1fr minmax(380px, 470px); }
   }
   @media (max-width: 600px) {
-    .hero__ctas .btn { width: 100%; }
+    .hero__ctas :global(.btn) { width: 100%; }
   }
 </style>

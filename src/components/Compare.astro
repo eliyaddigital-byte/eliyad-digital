@@ -1,0 +1,50 @@
+---
+/**
+ * "קודם רואים עבודה. אחר כך משלמים.": the common model in the market next to the 14-day trial, row by row.
+ * Careful wording ("לרוב", "לפעמים") and a note that it describes no specific agency.
+ * Phones: one card per row, with the column names written in. Desktop: a three-column grid with a header row
+ * (the in-row column names stay for screen readers only).
+ */
+import Icon from './Icon.astro';
+import { compareSection as c } from '../content/home';
+---
+<section class="band band--fog compare" id="compare" aria-labelledby="compare-title" data-section="compare">
+  <div class="wrap">
+    <div class="section-intro">
+      <h2 id="compare-title" class="h-section">{c.title}</h2>
+      <p class="lede">{c.lede}</p>
+    </div>
+    <div class="cmp__head" aria-hidden="true"><span></span><span>{c.cols.common}</span><span>{c.cols.ours}</span></div>
+    <ul class="cmp" role="list">
+      {c.rows.map((r) => (
+        <li class="cmp__row">
+          <p class="cmp__k">{r.k}</p>
+          <p class="cmp__common"><span class="cmp__lbl">{c.cols.common}:</span> {r.common}</p>
+          <p class="cmp__ours"><Icon name="check" size={18} stroke={3} /><span><span class="cmp__lbl">{c.cols.ours}:</span> {r.ours}</span></p>
+        </li>
+      ))}
+    </ul>
+    <p class="cmp__note">{c.note}</p>
+  </div>
+</section>
+
+<style>
+  .cmp__head { display: none; }
+  .cmp { display: grid; gap: 0.75rem; }
+  .cmp__row { display: grid; gap: 0.6rem; padding: 1.1rem 1.15rem 1.2rem; border: 2px solid var(--color-border); border-radius: var(--r-panel); background: var(--color-background); }
+  .cmp__k { font-family: var(--display); font-weight: 800; font-size: var(--t-md); line-height: 1.25; }
+  .cmp__lbl { display: block; font-size: 0.8125rem; font-weight: 700; margin-bottom: 0.1rem; }
+  .cmp__common { line-height: 1.45; }
+  .cmp__ours { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.55rem; align-items: start; background: var(--color-foreground); color: var(--color-on-dark); border-radius: 12px; padding: 0.8rem 0.9rem; font-weight: 600; line-height: 1.45; }
+  .cmp__ours :global(svg) { color: var(--color-brand); margin-top: 0.15em; }
+  .cmp__ours .cmp__lbl { color: var(--color-brand); }
+  .cmp__note { margin-top: 1.1rem; font-size: var(--t-sm); }
+
+  @media (min-width: 900px) {
+    .cmp__head, .cmp__row { grid-template-columns: 0.9fr 1.2fr 1.4fr; column-gap: 1.5rem; }
+    .cmp__head { display: grid; padding: 0 1.25rem 0.85rem; font-weight: 700; }
+    .cmp { gap: 0; border-top: 3px solid var(--color-foreground); }
+    .cmp__row { align-items: center; padding: 0.9rem 1.25rem; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+    .cmp__lbl { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  }
+</style>

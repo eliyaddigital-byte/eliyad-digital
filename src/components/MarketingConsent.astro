@@ -23,5 +23,9 @@ const { tone = 'light' } = Astro.props;
   .mconsent__brand { white-space: nowrap; }
   /* On the dark calculator card: warm-white text, and a warm-white tick box so the checked state stays visible */
   .mconsent--dark { color: var(--color-on-dark); }
-  .mconsent--dark input { accent-color: var(--color-background); }
+  .mconsent--dark input { background: transparent; }
+  .mconsent--dark input:checked {
+    border-color: var(--color-background);
+    background: var(--color-background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 78% no-repeat;
+  }
 </style>

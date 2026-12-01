@@ -1,20 +1,22 @@
 ---
-/** סרטון היכרות / מכירה (מקום מדיה #2). מוצג רק כשיש קובץ, או בעמוד התצוגה. */
+/** סרטון ההצעה בגרסה A (מקום מדיה #2, אותו סרטון כמו בפתיח של גרסה B). מוצג רק כשיש קובץ, או בעמוד התצוגה. */
 import MediaSlot from './MediaSlot.astro';
-import Icon from './Icon.astro';
-import { whatsappUrl } from '../config/site';
+import TrialCta from './TrialCta.astro';
 import { slot } from '../content/media';
+import { vslSection, ctaNote } from '../content/home';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const v = slot('vsl');
 const show = Boolean(v.file) || preview;
+const [arW, arH] = (v.aspect || '16 / 9').split('/').map((n) => Number(n.trim()));
+const portrait = arH > arW;
 ---
 {show && (
   <section class="band band--fog vsl" id="video" aria-labelledby="vsl-title" data-section="video">
-    <div class="wrap vsl__grid">
+    <div class:list={['wrap vsl__grid', { 'vsl__grid--portrait': portrait }]}>
       <div class="vsl__copy">
-        <h2 id="vsl-title" class="h-section">תכירו את מי שינהל לך את הקמפיינים</h2>
-        <p class="lede">חצי דקה לפני שמדברים. אחרי הצפייה אפשר לשלוח הודעה ולקבוע שיחת אבחון.</p>
+        <h2 id="vsl-title" class="h-section">{vslSection.title}</h2>
+        <p class="lede">{vslSection.lede}</p>
       </div>
       <div class="vsl__media-wrap">
         <MediaSlot id="vsl" preview={preview} class="vsl__media" alt="סרטון היכרות עם BoostRize" />
@@ -25,7 +27,7 @@ const show = Boolean(v.file) || preview;
           </details>
         )}
       </div>
-      {whatsappUrl && <a class="btn btn--whatsapp btn--lg vsl__cta" href={whatsappUrl} target="_blank" rel="noopener" data-cta="vsl-whatsapp"><Icon name="whatsapp" size={22} />שליחת הודעה בוואטסאפ</a>}
+      <div class="vsl__cta"><TrialCta cta="vsl-quiz" /><p class="cta-note">{ctaNote}</p></div>
     </div>
   </section>
 )}
@@ -34,12 +36,13 @@ const show = Boolean(v.file) || preview;
   .vsl__grid { display: grid; gap: 1.75rem; grid-template-areas: 'copy' 'media' 'cta'; }
   .vsl__copy { grid-area: copy; display: grid; gap: 1.25rem; }
   .vsl__media-wrap { grid-area: media; display: grid; gap: 0.6rem; }
+  .vsl__grid--portrait .vsl__media-wrap { width: min(100%, 21rem); justify-self: center; }
   .vsl__transcript summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
   .vsl__transcript p { font-size: var(--t-sm); line-height: 1.6; max-width: 60ch; white-space: pre-line; }
-  .vsl__cta { grid-area: cta; width: 100%; }
+  .vsl__cta { grid-area: cta; display: grid; }
   @media (min-width: 1024px) {
     .vsl__grid { grid-template-columns: 0.8fr 1.2fr; grid-template-areas: 'copy media' 'cta media'; column-gap: 4rem; row-gap: 1.75rem; align-content: center; }
     .vsl__copy { align-self: end; }
-    .vsl__cta { align-self: start; justify-self: start; width: auto; }
+    .vsl__cta { align-self: start; justify-self: start; }
   }
 </style>

@@ -19,10 +19,10 @@ const logo = (color, size) => `<span style="display:inline-flex;align-items:flex
 
 const og = `<html dir="rtl"><style>${css}
 body{width:1200px;height:630px;background:#FAF8F5;position:relative;overflow:hidden;padding:64px 80px}
-h1{font-family:D;font-weight:900;font-size:120px;line-height:1.05;letter-spacing:-2px;color:#161616;margin-top:40px}
-p{font-family:T;font-size:34px;color:#161616;margin-top:34px;max-width:900px}
+h1{font-family:D,R;font-weight:900;font-size:92px;line-height:1.08;letter-spacing:-2px;color:#161616;margin-top:64px}
+p{font-family:T,R;font-size:32px;line-height:1.4;color:#161616;margin-top:30px;max-width:940px}
 .logo{position:absolute;left:80px;top:56px;background:#FAF8F5;padding:14px 22px;border-radius:999px}</style>
-<body><div class="logo"><img src="data:image/png;base64,${readFileSync('public/brand/boostrize-logo.png').toString('base64')}" style="height:46px;display:block"></div><h1>לא עוד לידים.<br>יותר לקוחות.</h1><p>קמפיינים ממומנים שנמדדים עד העסקה. לא עד הקליק.</p></body></html>`;
+<body><div class="logo"><img src="data:image/png;base64,${readFileSync('public/brand/boostrize-logo.png').toString('base64')}" style="height:46px;display:block"></div><h1>14 ימי ניהול קמפיינים.<br>בלי לשלם על הניהול.</h1><p>לעסקי שירות שמפרסמים בפייסבוק ובגוגל ב-5,000&nbsp;₪ ומעלה בחודש. תקציב הפרסום נשאר עליכם.</p></body></html>`;
 
 const icon = (size, radius) => `<html><style>${css}body{width:${size}px;height:${size}px;background:transparent}</style><body><div style="width:${size}px;height:${size}px;border-radius:${radius}px;background:#161616;display:grid;place-items:center"><svg viewBox="0 0 100 120" style="height:${Math.round(size * 0.62)}px;overflow:visible">${MARK}</svg></div></body></html>`;
 

@@ -1,28 +1,12 @@
 ---
-import Icon from './Icon.astro';
-import { benefitsSection, fitSection } from '../content/home';
+/** "למי זה מתאים": who the 14-day trial is for (service / lead-gen businesses already spending 5,000 ₪+ a month) and who it is not for. */
+import { fitSection } from '../content/home';
 ---
-<section class="band benefits" id="why" aria-labelledby="why-title" data-section="why">
-  <div class="wrap">
-    <div class="section-intro">
-      <h2 id="why-title" class="h-section">{benefitsSection.title}</h2>
-    </div>
-    <dl class="benefits__list">
-      {benefitsSection.items.map((b) => (
-        <div>
-          <dt><span class="benefits__ic" aria-hidden="true"><Icon name={b.icon} size={26} /></span>{b.title}</dt>
-          <dd>{b.text}</dd>
-        </div>
-      ))}
-    </dl>
-  </div>
-</section>
-
 <section class="band band--fog fit" id="fit" aria-labelledby="fit-title" data-section="fit">
   <div class="wrap">
     <div class="section-intro">
       <h2 id="fit-title" class="h-section">{fitSection.title}</h2>
-      <p class="lede">אנחנו עובדים עם עסקים שכבר פרסמו, שמוכרים עסקאות של 5,000 ₪ ומעלה ומשקיעים לפחות 3,000 ₪ בחודש בפרסום. כך כל שקל עובד, ויש נתונים להתחיל מהם.</p>
+      <p class="lede">{fitSection.lede}</p>
     </div>
     <div class="fit__cols">
       <div class="fit__col fit__col--yes">
@@ -38,19 +22,6 @@ import { benefitsSection, fitSection } from '../content/home';
 </section>
 
 <style>
-  .benefits__list { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
-  .benefits__list > div { display: grid; gap: 0.3rem; align-content: start; }
-  .benefits__list dt { display: grid; gap: 0.75rem; justify-items: start; font-weight: 700; font-size: var(--t-base); line-height: 1.3; }
-  .benefits__ic { width: 3.25rem; height: 3.25rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); }
-  .benefits__list dd { font-size: var(--t-sm); line-height: 1.5; }
-  @media (min-width: 720px) { .benefits__list { gap: 2.5rem 2rem; } }
-  @media (min-width: 1024px) {
-    .benefits__list { grid-template-columns: repeat(4, 1fr); gap: 2.75rem 2rem; }
-    .benefits__list dt { font-size: var(--t-md); }
-    .benefits__list dd { font-size: var(--t-base); }
-    .benefits__ic { width: 3.75rem; height: 3.75rem; }
-  }
-
   .fit__cols { display: grid; gap: 1.25rem; }
   .fit__col { border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .fit__col h3 { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; margin-bottom: 1.25rem; }
@@ -60,7 +31,6 @@ import { benefitsSection, fitSection } from '../content/home';
   .fit__col--yes { background: var(--color-foreground); color: var(--color-on-dark); }
   .fit__col--yes li::before { background: var(--color-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; }
   .fit__col--no { background: var(--color-background); box-shadow: inset 0 0 0 2px var(--color-border); }
-  .fit__col--no li { color: var(--slate); }
   .fit__col--no li::before { border: 2px solid var(--color-foreground); }
   @media (min-width: 900px) { .fit__cols { grid-template-columns: 1.15fr 0.85fr; } }
 </style>

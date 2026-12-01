@@ -2,11 +2,14 @@
 /**
  * Hero of version B – the VSL page at /vsl/ (A/B test "home"; version A = Hero.astro at /).
  * VSL first (client decision, 2026-11-29): a short billboard headline, then the sales video
- * as the biggest thing on the first screen, then the quiz CTA (the quiz is the next section).
- * Mobile order: headline → video → quiz CTA → audience → platforms. Desktop: copy on the right, video on the left.
+ * as the biggest thing on the first screen, then the main CTA (the quiz is the next section) and the terms strip.
+ * Since 2026-12-01 the headline sells the 14-day trial. The player takes the slot's aspect ratio from media.ts,
+ * so a horizontal or a vertical (selfie) VSL both fit: a vertical one is narrower and centered.
+ * Mobile order: headline → video → CTA → terms → platforms. Desktop: copy on the right, video on the left.
  */
-import Icon from './Icon.astro';
-import { hero, heroVsl, platforms } from '../content/home';
+import TrialCta from './TrialCta.astro';
+import OfferTerms from './OfferTerms.astro';
+import { heroVsl, platforms } from '../content/home';
 import { withBase, plain } from '../lib/text';
 import { slot, previewMedia } from '../content/media';
 interface Props { preview?: boolean }
@@ -22,7 +25,10 @@ const file = v.file || (preview ? previewMedia.file : '');
 const poster = v.file ? v.poster : preview ? previewMedia.poster : '';
 const secs = v.file ? v.duration ?? 0 : 0;
 const dur = secs ? (secs < 60 ? `${secs} שניות` : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} דקות`) : '';
-const videoTitle = 'סרטון היכרות עם BoostRize';
+const videoTitle = 'סרטון היכרות עם BoostRize'; // the new VSL about the 14 days: change to its own title
+// '9 / 16' → a vertical (selfie) video: narrower player, centered
+const [arW, arH] = (v.aspect || '16 / 9').split('/').map((n) => Number(n.trim()));
+const portrait = arH > arW;
 /** 'תתחילו לספור *עסקאות*.' → text parts, *…* = emphasis word */
 const parseLine = (l: string) =>
   l.split(/(\*[^*]+\*)/).filter(Boolean).map((t) => (t.startsWith('*') && t.endsWith('*') ? { em: true, t: t.slice(1, -1) } : { em: false, t }));
@@ -47,7 +53,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
 
     {file && (
       <div class="hero__video">
-      <div class:list={['vsl', { 'vsl--preview': preview && !v.file }]} data-vsl data-slot="vsl">
+      <div class:list={['vsl', { 'vsl--preview': preview && !v.file, 'vsl--portrait': portrait }]} style={`--ar:${v.aspect || '16 / 9'}`} data-vsl data-slot="vsl">
         <video class="vsl__video" preload="none" playsinline poster={poster ? withBase(`media/${poster}`) : undefined} aria-label={videoTitle} data-title={videoTitle}>
           <source src={withBase(`media/${file}`)} type="video/mp4" />
           {v.file && v.captions && <track kind="captions" srclang="he" label="עברית" src={withBase(`media/${v.captions}`)} default />}
@@ -57,8 +63,8 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
           <span class="vsl__label">צפו בסרטון{dur && ` (${dur})`}</span>
         </button>
         <div class="vsl__end" data-vsl-end hidden>
-          <p class="vsl__end-title">השלב הבא: שאלון של פחות מדקה</p>
-          <a class="btn btn--action btn--lg" href="#contact" data-cta="vsl-end-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
+          <p class="vsl__end-title">השלב הבא: 4 שאלות קצרות</p>
+          <TrialCta cta="vsl-end-quiz" />
           <button type="button" class="vsl__replay" data-vsl-replay>צפייה חוזרת</button>
         </div>
         {preview && !v.file && <p class="vsl__tag"><b>#{v.n}</b> {v.label}</p>}
@@ -73,15 +79,11 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
     )}
 
     <div class="hero__cta">
-      <a class="btn btn--action btn--lg" href="#contact" data-cta="hero-quiz">בדיקה בדקה: איפה השיווק נתקע?</a>
-      <p class="hero__micro">{heroVsl.quizMicro}</p>
+      <TrialCta cta="hero-quiz" />
+      <p class="hero__micro">{heroVsl.ctaMicro}</p>
     </div>
 
-    <div class="hero__fit">
-      <p>{hero.audienceLabel}:</p>
-      <ul role="list">{hero.audience.map((a) => <li><Icon name="check" size={16} stroke={3} />{a}</li>)}</ul>
-          <p class="hero__fit-note">{hero.audienceNote}</p>
-    </div>
+    <OfferTerms class="hero__fit" />
 
     <div class="hero__tools">
       <p>מנהלים קמפיינים ב-</p>
@@ -105,6 +107,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
       play.hidden = true;
       end.hidden = true;
       video.controls = true;
+      video.focus({ preventScroll: true }); // the play button just hid: keep the keyboard on the player
       video.play().catch(() => { /* blocked: native controls stay visible */ });
     };
     play.addEventListener('click', start);
@@ -133,7 +136,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
   .hero__head { grid-area: head; container-type: inline-size; }
   .hero__grid > .hero__video { grid-area: video; display: grid; gap: 0.6rem; }
   .hero__cta { grid-area: cta; }
-  .hero__fit { grid-area: fit; }
+  .hero__grid > :global(.hero__fit) { grid-area: fit; }
   .hero__tools { grid-area: tools; }
 
   /* Headline type scale – two sizes only, ratio 1 : 1.5:
@@ -147,22 +150,32 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
   /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
   .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
-  .hero__sub { margin-top: 1.4rem; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.35rem); font-weight: 600; line-height: 1.45; max-width: 36ch; text-wrap: pretty; }
+  .hero__sub { margin-top: 1.2rem; font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem); font-weight: 600; line-height: 1.45; max-width: 38ch; text-wrap: pretty; }
 
-  /* The VSL: the biggest thing on the first screen */
-  .vsl { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: var(--color-foreground); border: 3px solid var(--color-foreground); }
+  /* The VSL: the biggest thing on the first screen. Aspect ratio from the media slot (16/9, or 9/16 for a selfie video) */
+  .vsl { position: relative; aspect-ratio: var(--ar, 16 / 9); border-radius: var(--r-panel); overflow: hidden; background: var(--color-foreground); border: 3px solid var(--color-foreground); }
+  .vsl--portrait { width: min(100%, 21rem); justify-self: center; }
   .vsl--preview { outline: 3px dashed var(--orange); outline-offset: 4px; }
   .vsl__video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .vsl__play { position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; color: var(--color-foreground); }
   .vsl__play[hidden], .vsl__end[hidden] { display: none; }
   .vsl__btn { position: relative; display: grid; place-items: center; width: clamp(68px, 5rem + 2vw, 104px); aspect-ratio: 1; border-radius: 50%; background: var(--color-brand); padding-left: 6px; /* optical centering of the right-pointing triangle */ transition: transform 200ms var(--ease); }
-  .vsl__btn::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--color-brand); animation: vslPulse 1800ms var(--ease) 1200ms 3 both; }
+  .vsl__btn::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--color-brand); animation: vslPulse 1800ms var(--ease) 1200ms 2 both; }
   @keyframes vslPulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.55); opacity: 0; } }
   .vsl__play:hover .vsl__btn { transform: scale(1.06); }
-  .vsl__play:focus-visible { outline: 3px solid var(--color-background); outline-offset: -8px; box-shadow: none; }
+  .vsl__play:focus-visible { outline: none; box-shadow: none; }
+  .vsl:has(.vsl__play:focus-visible) { outline: 3px solid var(--color-foreground); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-background); }
   .vsl__label { position: absolute; inset-inline-start: 0.75rem; bottom: 0.75rem; background: var(--color-foreground); color: var(--color-background); font-weight: 700; font-size: var(--t-sm); padding: 0.4rem 0.85rem; border-radius: var(--r-pill); }
   .vsl__end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.9rem; padding: 1rem; background: var(--color-foreground); color: var(--color-background); text-align: center; }
   .vsl__end-title { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; }
+  @media (max-width: 380px) {
+    .vsl__end { gap: 0.4rem; padding: 0.5rem; }
+    .vsl__end-title { font-size: 1.125rem; }
+    .vsl__end :global(.btn) { min-height: 48px; padding-block: 0.35rem; }
+    .vsl__replay { min-height: 36px; }
+  }
+  /* 320px: the platform icons stay on the line with "מנהלים קמפיינים ב-" */
+  @media (max-width: 359px) { .hero__grid .hero__tools { column-gap: 0.4rem; } .hero__grid .hero__tools ul { gap: 0.35rem; } .hero__grid .hero__tools li { width: 36px; height: 36px; } .hero__grid .hero__tools img { width: 22px; height: 22px; } }
   .vsl__replay { background: none; border: 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding-inline: 0.5rem; cursor: pointer; }
   .vsl__end :focus-visible { outline: 3px solid var(--color-background); outline-offset: 3px; box-shadow: none; }
   .vsl__tag { position: absolute; inset-inline: 0.6rem; top: 0.6rem; background: var(--black); color: var(--white); padding: 0.45rem 0.75rem; border-radius: 10px; font-size: var(--t-sm); box-shadow: 0 0 0 2px var(--orange); pointer-events: none; }
@@ -172,21 +185,15 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
 
   .hero__cta { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.25rem; }
   .hero__micro { font-size: var(--t-sm); max-width: 40ch; }
-  .hero__fit { display: grid; gap: 0.5rem; }
-  .hero__fit p { font-weight: 600; font-size: var(--t-sm); }
-  .hero__fit ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .hero__fit li { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--black); color: var(--white); border-radius: var(--r-pill); padding: 0.35rem 0.8rem; font-size: var(--t-sm); font-weight: 500; }
-  .hero__fit li :global(svg) { color: var(--orange); }
-  .hero__fit p.hero__fit-note { font-weight: 400; font-size: 0.8125rem; }
   .hero__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-weight: 500; }
   .hero__tools ul { display: flex; gap: 0.5rem; }
   .hero__tools li { width: 46px; height: 46px; display: grid; place-items: center; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; }
   .hero__tools img { width: 26px; height: 26px; object-fit: contain; }
 
   @media (max-width: 600px) {
-    .hero__cta .btn { width: 100%; }
+    .hero__cta :global(.btn) { width: 100%; }
     .hero__cta { justify-items: stretch; }
-    .vsl__end .btn { min-height: 52px; padding-inline: 1.25rem; font-size: var(--t-base); }
+    .vsl__end :global(.btn) { min-height: 52px; padding-inline: 1.25rem; font-size: var(--t-base); }
   }
   @media (min-width: 960px) {
     .hero__grid {
@@ -198,9 +205,11 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
       align-items: start;
     }
     .hero__grid > .hero__video { align-self: center; }
+    .vsl--portrait { width: auto; height: min(76svh, 44rem); }
     .hero__title { --s-max: 3.1rem; font-size: clamp(2.3rem, 0.9rem + 2.1vw, 2.9rem); }
   }
   @media (prefers-reduced-motion: reduce) {
     .vsl__btn::after { animation: none; opacity: 0; }
+    .hero__line { animation: none; }
   }
 </style>

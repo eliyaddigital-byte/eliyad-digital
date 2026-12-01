@@ -5,16 +5,16 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import { withBase } from '../lib/text';
 ---
-<Base title="העמוד לא נמצא" description="העמוד שחיפשת לא נמצא." path="/404/" noindex>
+<Base title="העמוד לא נמצא" description="העמוד שחיפשתם לא נמצא." path="/404/" noindex>
   <Header slot="header" home={false} />
   <section class="nf">
     <div class="wrap nf__wrap">
       <p class="nf__code" aria-hidden="true">404</p>
       <h1>הקמפיין הזה לא מוביל לשום מקום</h1>
-      <p>העמוד שחיפשת לא קיים או שהועבר. בוא נחזיר אותך למסלול.</p>
+      <p>העמוד שחיפשתם לא קיים או שהועבר. בואו נחזיר אתכם למסלול.</p>
       <div class="nf__actions">
         <a class="btn btn--black" href={withBase('/')}>לעמוד הבית</a>
-        <a class="btn btn--outline" href={`${withBase('/')}#contact`}>לתיאום שיחה</a>
+        <a class="btn btn--outline" href={`${withBase('/')}#contact`}>לשאלון הקצר</a>
       </div>
     </div>
   </section>

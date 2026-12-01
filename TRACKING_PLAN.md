@@ -23,22 +23,21 @@
 | `experiment_impression` | הצגת וריאנט A/B | `experiment_id`, `variant_id` | לא |
 | `cta_click` | לחיצה על כפתור עם `data-cta` | `cta_id`, `cta_text`, `click_location` | לא (מיקרו) |
 | `form_start` | פוקוס ראשון בטופס | `form_id`, `form_variant` | לא (מיקרו) |
-| `form_step_completed` | מעבר משלב 1 לשלב 2 | `form_id`, `form_variant`, `form_step` | לא (מיקרו) |
+| `form_step_completed` | מעבר לשלב הבא בשאלון (4 שלבים מ-1.12.2026) | `form_id`, `form_variant`, `form_step` | לא (מיקרו) |
 | `form_error` | שגיאת ולידציה, שרת או רשת | `form_id`, `form_step`, `error_field`, `error_type` (`validation` / `server_validation` / `rate_limited` / `network`) | לא |
-| `generate_lead` | **בעמוד התודה**, רק אם השרת החזיר `ok:true`. פעם אחת לכל `lead_id` (נשמר ב-localStorage) | `lead_id`, `form_id`, `form_variant`, `lead_budget_range`, `lead_industry`, `currency` | **כן, ההמרה הראשית** |
+| `generate_lead` | **בשאלון עצמו, מיד אחרי ש-Make החזיר `ok:true`** (לפני המעבר לעמוד התודה). פעם אחת לכל `lead_id` (נשמר ב-localStorage) | `lead_id`, `form_id` (`marketing_diagnosis`), `form_variant` (`offer14-v1` מ-1.12.2026), `home_version`, `currency` | **כן, ההמרה הראשית** |
 | `whatsapp_click` | לחיצה על קישור wa.me | `click_location` | כן (משני) |
 | `phone_click` | לחיצה על `tel:` | `click_location` | כן (משני) |
 | `email_click` | לחיצה על `mailto:` | `click_location` | לא |
 | `video_start` / `video_complete` | הפעלת VSL / סיום (complete נמדד בקובץ עצמי בלבד; ל-YouTube יש להפעיל את טריגר YouTube של GTM) | `video_title`, `video_provider` | לא |
 | `scroll_depth` | 25/50/75/90% | `percent_scrolled` | לא |
-| `service_tab` | החלפת טאב שירותים | `tab_id` | לא |
 | `faq_open` | פתיחת שאלה | `faq_question` | לא |
 | `consent_update` | בחירה בבאנר | `consent_analytics`, `consent_marketing` | לא |
 
 **המחשבון (מ-1.12.2026):** `calculator_use` בהזזה הראשונה של מחוון. `form_start` ו-`form_error` עם `form_id=cpa_calculator`. `whatsapp_click` נשלח מהקוד רק אחרי שם וטלפון תקינים (`click_location` = `hero` בגרסה A, `calculator` בגרסה B). `generate_lead` עם `form_id=cpa_calculator` נשלח רק אחרי ש-Make החזיר `ok:true`.
 
 ## מניעת ספירה כפולה
-1. `generate_lead` נשלח בעמוד התודה, ולא בעת הלחיצה. רענון העמוד לא שולח שוב (הנתון נמחק מ-sessionStorage, ו-`lead_id` מסומן ב-localStorage).
+1. `generate_lead` נשלח רק אחרי שהשמירה אושרה (`ok:true` מ-Make), ולא בעצם הלחיצה. `lead_id` מסומן ב-localStorage, אז שליחה כפולה לא נספרת פעמיים. עמוד התודה (`/thank-you/`) לא שולח `generate_lead`: כניסה ישירה אליו או רענון לא נספרים כליד.
 2. השרת מזהה שליחה כפולה (אותו `lead_id` או אותו טלפון+מייל בחלון של 24 שעות) ולא מפיץ שוב.
 3. ב-GTM: להשתמש ב-`lead_id` כ-**Transaction ID** בהמרת Google Ads וכ-**event_id** ב-Meta Pixel. אותו `event_id` נשלח גם ב-Conversions API, ו-Meta מבצע deduplication.
 

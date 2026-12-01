@@ -1,17 +1,18 @@
 ---
 /**
- * כל סקשני עמוד הבית, גרסה A: העמוד הרגיל בכתובת הראשית /, כמו שהיה לפני עמוד ה-VSL.
+ * כל סקשני עמוד הבית, גרסה A: העמוד הרגיל בכתובת הראשית /.
  * ניסוי A/B "home" (בקשת הלקוח, 30.11.2026): A = העמוד הזה, B = עמוד ה-VSL בכתובת /vsl/ (HomeSectionsVsl.astro).
- * סדר: כותרת + מחשבון → בעיות → סרטון → שירותים → השוואה → תהליך → התאמה → אודות → המלצות → שאלות → שאלון.
+ * מ-1.12.2026 שתי הגרסאות מוכרות את 14 ימי הניסיון. ההבדל ביניהן הוא הפתיחה והמקום של השאלון:
+ * סדר A: כותרת + ההצעה + מחשבון → בעיות → מה אנחנו עושים → 14 הימים → סרטון → השוואה → התאמה → אודות → המלצות → שאלות → שאלון.
  * preview=true מציג את כל מקומות המדיה עם סרטון הדוגמה ותוויות (עמוד /media-preview/)
  */
 import Hero from './Hero.astro';
 import Pains from './Pains.astro';
-import Vsl from './Vsl.astro';
-import Services from './Services.astro';
-import Results from './Results.astro';
+import Offer from './Offer.astro';
 import Process from './Process.astro';
-import Benefits from './Benefits.astro';
+import Vsl from './Vsl.astro';
+import Compare from './Compare.astro';
+import Fit from './Fit.astro';
 import About from './About.astro';
 import Testimonials from './Testimonials.astro';
 import Faq from './Faq.astro';
@@ -21,11 +22,11 @@ const { preview = false } = Astro.props;
 ---
 <Hero preview={preview} />
 <Pains />
-<Vsl preview={preview} />
-<Services />
-<Results preview={preview} />
+<Offer />
 <Process preview={preview} />
-<Benefits />
+<Vsl preview={preview} />
+<Compare />
+<Fit />
 <About preview={preview} />
 <Testimonials preview={preview} />
 <Faq />

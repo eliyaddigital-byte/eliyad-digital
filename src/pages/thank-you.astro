@@ -1,63 +1,108 @@
 ---
+/**
+ * עמוד התודה אחרי השאלון של 14 ימי הניסיון (1.12.2026).
+ * השאלון פותח את הוואטסאפ בלשונית חדשה עם הפרטים, ומעביר את הלשונית הזו לכאן. מה שעובר מהשאלון (sessionStorage br_ty,
+ * של הלשונית הזו בלבד, שום דבר אישי בכתובת): קישור הוואטסאפ עם הפרטים, האם השמירה נכשלה, והשם הפרטי לברכה.
+ * כניסה ישירה (לא מהשאלון): קישור וואטסאפ כללי.
+ * סרטון התודה של בעל האתר: מקום מדיה #11 'thankyou' (ריק = לא מוצג). הרשתות החברתיות: site.social (ריק = לא מוצג).
+ * generate_lead לא נשלח מכאן: השאלון שולח אותו מיד כש-Make מאשר את השמירה (src/components/LeadForm.astro).
+ */
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
+import MediaSlot from '../components/MediaSlot.astro';
 import { site, whatsappUrl } from '../config/site';
 import { withBase } from '../lib/text';
+const socials = (Object.entries(site.social) as [string, string][]).filter(([, url]) => Boolean(url));
+const socialLabel: Record<string, string> = { facebook: 'פייסבוק', instagram: 'אינסטגרם', linkedin: 'לינקדאין', tiktok: 'טיקטוק', youtube: 'יוטיוב' };
+const D = site.offer.trialDays;
 ---
-<Base title="תודה, הפרטים התקבלו" description="הפרטים התקבלו בהצלחה. נחזור אליך בהקדם." path="/thank-you/" noindex>
+<Base title="תודה, הפרטים התקבלו" description="הפרטים התקבלו. נחזור אליכם בקרוב לשיחת אסטרטגיה קצרה." path="/thank-you/" noindex>
   <Header slot="header" home={false} />
-  <section class="ty">
+  <section class="ty" data-section="thank-you" aria-labelledby="ty-title">
     <div class="wrap ty__wrap">
-      <span class="ty__badge"><Icon name="check" size={40} stroke={3} /></span>
-      <h1>הפרטים התקבלו. תודה!</h1>
-      <p class="ty__lead">נחזור אליך בהקדם כדי לתאם את שיחת האסטרטגיה.</p>
-      <ol class="ty__next" role="list">
-        <li><b>1</b><span><strong>נעבור על הפרטים</strong> ונכין כמה שאלות על העסק שלך.</span></li>
-        <li><b>2</b><span><strong>ניצור קשר</strong> לתיאום מועד נוח לשיחה.</span></li>
-        <li><b>3</b><span><strong>בשיחה עצמה</strong> נבדוק יחד איפה נמצאות ההזדמנויות הגדולות.</span></li>
-      </ol>
-      <div class="ty__actions">
-        {whatsappUrl && <a class="btn btn--whatsapp" href={whatsappUrl} target="_blank" rel="noopener" data-cta-location="thank-you"><Icon name="whatsapp" size={20} /> רוצה לזרז? כתבו לנו</a>}
-        <a class="btn btn--outline" href={withBase('/')}>חזרה לעמוד הבית</a>
+      <span class="ty__badge" aria-hidden="true"><Icon name="check" size={36} stroke={3} /></span>
+      <h1 id="ty-title" class="ty__title"><span data-ty-hello hidden></span>תודה שהשארתם פרטים.</h1>
+      <p class="ty__lead" data-ty-lead>נחזור אליכם בקרוב לשיחת אסטרטגיה קצרה.</p>
+
+      <div class="ty__wa" data-ty-wa>
+        <p data-ty-wa-text>נפתחה לכם הודעת וואטסאפ עם הפרטים. אם עוד לא שלחתם אותה, זה הזמן: כך היא מגיעה ישר אלינו.</p>
+        {whatsappUrl && <a class="btn btn--whatsapp btn--lg" href={whatsappUrl} target="_blank" rel="noopener" data-ty-wa-link data-cta="thank-you-whatsapp"><Icon name="whatsapp" size={22} /><span data-ty-wa-label>לא נפתח וואטסאפ? לחצו כאן</span></a>}
       </div>
+
+      <MediaSlot id="thankyou" class="ty__video" alt="סרטון תודה קצר" />
+
+      <h2 class="ty__h2">מה קורה עכשיו</h2>
+      <ol class="ty__next" role="list">
+        <li><b>1</b><span><strong>שולחים את ההודעה בוואטסאפ.</strong> היא כבר מוכנה עם הפרטים שמילאתם.</span></li>
+        <li><b>2</b><span><strong>אנחנו חוזרים אליכם</strong> לשיחת אסטרטגיה קצרה: מה רץ היום, מה לא עובד, ומה היעד.</span></li>
+        <li><b>3</b><span><strong>אם זה מתאים לשני הצדדים,</strong> פותחים קבוצת וואטסאפ ומתחילים את {D}&nbsp;הימים.</span></li>
+      </ol>
+
+      {socials.length > 0 && (
+        <div class="ty__social">
+          <h2 class="ty__h2">בינתיים, אפשר להכיר אותנו גם כאן</h2>
+          <ul role="list">
+            {socials.map(([k, url]) => <li><a class="btn btn--outline" href={url} target="_blank" rel="noopener" data-cta={`thank-you-${k}`}><Icon name={k} size={20} />{socialLabel[k] || k}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      <a class="text-link ty__home" href={withBase('/')}>חזרה לעמוד הבית</a>
     </div>
   </section>
   <Footer slot="footer" home={false} />
 </Base>
 
 <script>
-  // generate_lead – נשלח רק אם השרת אישר את הליד (נשמר ב-sessionStorage לפני המעבר), ורק פעם אחת לכל lead_id
-  import { track } from '../scripts/tracking';
+  // The details from the form (this tab's sessionStorage only), saved right before the form moved this tab here
   try {
-    const raw = sessionStorage.getItem('br_pending_lead');
+    const raw = sessionStorage.getItem('br_ty');
+    const text = document.querySelector<HTMLElement>('[data-ty-wa-text]');
+    const label = document.querySelector<HTMLElement>('[data-ty-wa-label]');
     if (raw) {
-      const lead = JSON.parse(raw) as Record<string, string>;
-      sessionStorage.removeItem('br_pending_lead');
-      const sentKey = `br_lead_sent_${lead.lead_id}`;
-      if (lead.lead_id && !localStorage.getItem(sentKey)) {
-        localStorage.setItem(sentKey, '1');
-        track('generate_lead', {
-          lead_id: lead.lead_id, // מזהה אקראי לא-מזהה – משמש ל-deduplication (transaction_id / event_id)
-          form_id: lead.form_id,
-          form_variant: lead.form_variant,
-          currency: 'ILS',
-        });
+      const d = JSON.parse(raw) as { wa?: string; failed?: boolean; first?: string };
+      const link = document.querySelector<HTMLAnchorElement>('[data-ty-wa-link]');
+      if (link && d.wa && /^https:\/\/wa\.me\/\d+\?text=/.test(d.wa)) link.href = d.wa;
+      const hello = document.querySelector<HTMLElement>('[data-ty-hello]');
+      if (hello && d.first) { hello.textContent = `${d.first}, `; hello.hidden = false; }
+      if (d.failed) {
+        document.title = 'שלחו לנו את הפרטים בוואטסאפ';
+        const lead = document.querySelector<HTMLElement>('[data-ty-lead]');
+        if (lead) lead.textContent = 'כדי שנוכל לחזור אליכם, שלחו את הודעת הוואטסאפ.';
+        document.querySelector('[data-ty-wa]')?.classList.add('ty__wa--alert');
+        if (text) text.textContent = 'השמירה אצלנו לא הצליחה. כדי שהפרטים יגיעו, חשוב לשלוח את הודעת הוואטסאפ.';
+        if (label) label.textContent = 'פתיחת וואטסאפ עם הפרטים';
       }
+    } else {
+      // Visited directly, not from the form
+      if (text) text.textContent = 'רוצים לזרז? כתבו לנו בוואטסאפ.';
+      if (label) label.textContent = 'כתבו לנו בוואטסאפ';
     }
-  } catch { /* storage unavailable */ }
+  } catch { /* storage blocked: the generic WhatsApp link stays */ }
 </script>
 
 <style>
-  .ty { padding-block: clamp(3rem, 8vw, 7rem); }
-  .ty__wrap { max-width: 720px; text-align: center; display: grid; justify-items: center; gap: 1.25rem; }
-  .ty__badge { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: var(--orange); border: 2px solid var(--black); box-shadow: none; animation: pop 600ms var(--ease) both; }
-  @keyframes pop { from { transform: scale(0.4) rotate(-20deg); opacity: 0; } }
-  .ty h1 { font-size: var(--d-md); }
-  .ty__lead { font-size: var(--t-lg); color: var(--slate); }
-  .ty__next { text-align: start; display: grid; gap: 0.75rem; width: 100%; margin-top: 1rem; }
-  .ty__next li { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; background: var(--white); border: 2px solid var(--black); border-radius: var(--r-field); }
-  .ty__next b { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--black); color: var(--orange); }
-  .ty__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
+  .ty { padding-block: clamp(2.5rem, 6vw, 6rem); }
+  .ty__wrap { max-width: 720px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.25rem; text-align: center; }
+  .ty__badge { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--color-brand); color: var(--color-foreground); animation: pop 600ms var(--ease) both; }
+  @keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+  .ty__title { font-family: var(--display); font-weight: 900; font-size: var(--d-md); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  .ty__lead { font-size: var(--t-lg); line-height: 1.4; }
+  .ty__wa { display: grid; gap: 0.9rem; justify-items: center; width: 100%; padding: 1.25rem; border: 2px solid var(--color-border); border-radius: var(--r-panel); }
+  .ty__wa p { font-weight: 600; line-height: 1.5; max-width: 44ch; }
+  /* When the save failed: a heavier dashed edge and the words say why (no extra color) */
+  .ty__wa--alert { border-width: 3px; border-style: dashed; }
+  .ty__wrap :global(.ty__video) { width: min(100%, 22rem); }
+  .ty__h2 { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; margin-top: 1rem; }
+  .ty__next { text-align: start; display: grid; gap: 0.75rem; width: 100%; }
+  .ty__next li { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; background: var(--color-background); border: 2px solid var(--color-border); border-radius: var(--r-field); line-height: 1.45; }
+  .ty__next b { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); }
+  .ty__social { display: grid; gap: 1rem; justify-items: center; }
+  .ty__social ul { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .ty__home { margin-top: 1rem; display: inline-flex; align-items: center; min-height: 44px; }
+  .ty__title { overflow-wrap: anywhere; } /* a very long name never runs off the screen */
+  @media (max-width: 600px) { .ty__wa :global(.btn) { width: 100%; white-space: normal; font-size: var(--t-base); padding-inline: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .ty__badge { animation: none; } }
 </style>

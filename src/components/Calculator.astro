@@ -1,6 +1,6 @@
 ---
 /**
- * Calculator – "כמה עולה לך לקוח חדש?" (moved out of the hero when the page became VSL-first, 2026-11-29).
+ * Calculator – "כמה עולה לכם לקוח חדש?" (moved out of the hero when the page became VSL-first, 2026-11-29).
  * It only computes from the visitor's own inputs – no claims, no invented data.
  * Under the numbers: name + phone and the WhatsApp button (CalcLead.astro, owner's request 2026-12-01).
  */
@@ -9,34 +9,35 @@ import CalcLead from './CalcLead.astro';
 <section class="band band--fog calcsec" id="calculator" aria-labelledby="calc-title" data-section="calculator">
   <div class="wrap calcsec__grid">
     <div class="calcsec__copy">
-      <h2 id="calc-title" class="h-section">כמה עולה לך לקוח חדש?</h2>
+      <h2 id="calc-title" class="h-section">כמה עולה לכם לקוח חדש?</h2>
       <p class="lede">שלושה מספרים מהחודש האחרון, והמחשבון מראה את המספר שקובע אם הפרסום משתלם.</p>
-      <p class="calcsec__note">החישוב נעשה רק מהמספרים שאתם מזינים. תקציב הפרסום הוא הסכום שמשולם לפלטפורמות, בלי דמי ניהול.</p>
+      <p class="calcsec__note">החישוב נעשה רק מהמספרים שאתם מזינים, והמספרים ההתחלתיים הם דוגמה להמחשה. תקציב הפרסום הוא הסכום שמשולם לפלטפורמות, בלי דמי ניהול.</p>
     </div>
 
     <div class="calc" role="group" data-calc aria-labelledby="calc-title">
       <div class="calc__row">
         <label for="calc-budget">תקציב פרסום בחודש (לפלטפורמות)</label>
-        <output for="calc-budget" data-out="budget">10,000 ₪</output>
-        <input id="calc-budget" type="range" min="3000" max="100000" step="500" value="10000" data-in="budget" />
+        <output for="calc-budget" data-out="budget" aria-live="off">10,000&nbsp;₪</output>
+        <input id="calc-budget" type="range" min="5000" max="100000" step="500" value="10000" data-in="budget" />
       </div>
       <div class="calc__row">
         <label for="calc-leads">פניות (לידים) בחודש</label>
-        <output for="calc-leads" data-out="leads">80</output>
+        <output for="calc-leads" data-out="leads" aria-live="off">80</output>
         <input id="calc-leads" type="range" min="5" max="1000" step="5" value="80" data-in="leads" />
       </div>
       <div class="calc__row">
         <label for="calc-close">מתוכן הופכות ללקוחות</label>
-        <output for="calc-close" data-out="close">10%</output>
+        <output for="calc-close" data-out="close" aria-live="off">10%</output>
         <input id="calc-close" type="range" min="1" max="60" step="1" value="10" data-in="close" />
       </div>
 
-      <dl class="calc__results" aria-live="polite">
-        <div><dt>עלות לליד</dt><dd data-res="cpl">125 ₪</dd></div>
+      <dl class="calc__results">
+        <div><dt>עלות לליד</dt><dd data-res="cpl">125&nbsp;₪</dd></div>
         <div><dt>לקוחות בחודש</dt><dd data-res="customers">8</dd></div>
-        <div class="calc__main"><dt>עלות ללקוח</dt><dd data-res="cpa">1,250 ₪</dd></div>
+        <div class="calc__main"><dt>עלות ללקוח</dt><dd data-res="cpa">1,250&nbsp;₪</dd></div>
       </dl>
-      <p class="calc__insight" data-res="insight">אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-1,042 ₪ באותו תקציב.</p>
+      <p class="calc__insight" data-res="insight">אם עוד 2% מהפניות ייסגרו, העלות ללקוח תרד ל-1,042&nbsp;₪ באותו תקציב.</p>
+        <p class="sr-only" role="status" data-calc-sr></p>
       <CalcLead />
     </div>
   </div>
@@ -47,14 +48,16 @@ import CalcLead from './CalcLead.astro';
   const form = document.querySelector<HTMLElement>('[data-calc]');
   if (form) {
     const nf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
-    const ils = (n: number) => `${nf.format(Math.round(n))} ₪`;
+    const ils = (n: number) => `${nf.format(Math.round(n))}\u00A0₪`;
     const get = (k: string) => Number(form.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
     const out = (k: string, v: string) => { form.querySelector(`[data-out="${k}"]`)!.textContent = v; };
     const res = (k: string) => form.querySelector<HTMLElement>(`[data-res="${k}"]`)!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     let shown = 1250;
     let raf = 0;
     let interacted = false;
+    const sr = form.querySelector<HTMLElement>('[data-calc-sr]')!;
+    let srTimer = 0;
     let last = {} as CalcValues; // the numbers on screen: they go into the WhatsApp message and the sheet (CalcLead.astro)
 
     const tween = (to: number) => {
@@ -78,6 +81,9 @@ import CalcLead from './CalcLead.astro';
     const update = () => {
       const budget = get('budget'), leads = get('leads'), close = get('close');
       out('budget', ils(budget)); out('leads', nf.format(leads)); out('close', `${close}%`);
+      form.querySelector('[data-in="budget"]')!.setAttribute('aria-valuetext', ils(budget));
+      form.querySelector('[data-in="leads"]')!.setAttribute('aria-valuetext', `${nf.format(leads)} פניות`);
+      form.querySelector('[data-in="close"]')!.setAttribute('aria-valuetext', `${close}%`);
       const customers = (leads * close) / 100;
       const cpl = budget / leads;
       const cpa = customers > 0 ? budget / customers : 0;
@@ -94,6 +100,8 @@ import CalcLead from './CalcLead.astro';
     form.addEventListener('input', (e) => {
       if (!(e.target as HTMLElement).matches('input[type=range]')) return; // typing a name or phone changes no number
       update();
+      clearTimeout(srTimer);
+      srTimer = window.setTimeout(() => { sr.textContent = `עלות ללקוח: ${last.cpa}. עלות לליד: ${last.cpl}.`; }, 800);
       if (!interacted) { interacted = true; window.__brTrack?.('calculator_use', { form_id: 'cpa_calculator' }); }
     });
     update();
@@ -114,7 +122,7 @@ import CalcLead from './CalcLead.astro';
 
   .calc input[type='range'] {
     --p: 50%;
-    -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0;
+    -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0;
   }
   .calc input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to left, var(--orange) var(--p), var(--color-background) var(--p)); }
   .calc input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: var(--color-background); }
@@ -131,6 +139,8 @@ import CalcLead from './CalcLead.astro';
   .calc__main dt { font-size: var(--t-base); color: var(--white); font-weight: 600; }
   .calc__main dd { font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); line-height: 1.1; color: var(--orange); }
   .calc__insight { font-size: var(--t-sm); color: var(--color-on-dark); }
+  .calc__main { flex-wrap: wrap; row-gap: 0.25rem; }
+  .calc__main dd { white-space: nowrap; }
 
   @media (min-width: 960px) {
     .calcsec__grid { grid-template-columns: 1fr minmax(380px, 470px); gap: 4rem; }

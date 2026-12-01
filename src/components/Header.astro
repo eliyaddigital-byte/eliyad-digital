@@ -6,14 +6,13 @@ import { withBase } from '../lib/text';
 
 /** home = links point to sections on this page; vsl = the VSL page (/vsl/, version B of the homepage A/B test) */
 interface Props { home?: boolean; vsl?: boolean }
-const { home = true, vsl = false } = Astro.props;
+const { home = true } = Astro.props;
 const h = (id: string) => (home ? `#${id}` : `${withBase('/')}#${id}`);
-// The menu follows the page order: version A (/) has "how we work" before "who it's for", the VSL page the other way round
-const howWeWork = { label: 'איך עובדים', href: h('process') };
-const whoFor = { label: 'למי זה מתאים', href: h('fit') };
+// The menu follows the page order, which since 2026-12-01 is the same in both versions: offer → 14 days → who it's for
 const links = [
-  { label: 'שירותים', href: h('services') },
-  ...(vsl ? [whoFor, howWeWork] : [howWeWork, whoFor]),
+  { label: 'ההצעה', href: h('offer') },
+  { label: `${site.offer.trialDays} הימים`, href: h('process') },
+  { label: 'למי זה מתאים', href: h('fit') },
   { label: 'אודות', href: h('about') },
   { label: 'שאלות', href: h('faq') },
 ];
@@ -31,7 +30,7 @@ const cta = whatsappUrl
     </nav>
     <div class="hdr__actions">
       <a class:list={['btn hdr__cta', cta.ext ? 'btn--whatsapp' : 'btn--black']} href={cta.href} target={cta.ext ? '_blank' : undefined} rel={cta.ext ? 'noopener' : undefined} data-cta="header" data-cta-location="header">
-        {cta.ext && <Icon name="whatsapp" size={18} />}{cta.label}
+        {cta.ext && <Icon name="whatsapp" size={18} />}<span class="hdr__cta-label">{cta.label}</span>
       </a>
       <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="פתיחת תפריט" data-menu-toggle>
         <span></span><span></span>
@@ -66,11 +65,20 @@ const cta = whatsappUrl
   .hdr__burger span { width: 18px; height: 2px; background: var(--black); transition: transform 220ms var(--ease); }
   .hdr__burger[aria-expanded='true'] span:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
   .hdr__burger[aria-expanded='true'] span:nth-child(2) { transform: translateY(-4.5px) rotate(-45deg); }
-  .mmenu { position: fixed; inset: var(--header-h) 0 0; background: var(--white); overflow-y: auto; padding-block: 1rem 2rem; }
+  .mmenu { position: fixed; inset: var(--header-h) 0 0; background: var(--white); overflow-y: auto; overscroll-behavior: contain; padding-block: 1rem 2rem; }
+  :global(body.menu-open) { overflow: hidden; }
   .mmenu ul { margin-bottom: 2rem; }
   .mmenu li a { display: block; padding: 0.7rem 0; font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1.2; text-decoration: none; }
   @media (min-width: 1024px) {
     .hdr__nav { display: block; }
     .hdr__burger, .mmenu { display: none; }
+  }
+  /* Small phones (320–379px): the logo, a labelled WhatsApp button and the menu button did not fit (the menu button
+     was pushed off the screen). The WhatsApp button becomes a round icon; its name stays for screen readers. */
+  @media (max-width: 379px) {
+    .hdr__bar { gap: 0.75rem; }
+    .hdr__actions { gap: 0.45rem; }
+    .hdr__cta.btn--whatsapp { width: 44px; min-height: 44px; padding: 0; }
+    .hdr__cta.btn--whatsapp .hdr__cta-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   }
 </style>

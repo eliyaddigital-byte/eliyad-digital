@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import HomeSections from '../components/HomeSections.astro';
 import Footer from '../components/Footer.astro';
+import MediaSlot from '../components/MediaSlot.astro';
 import { mediaSlots } from '../content/media';
 ---
 <Base title="תצוגת מקומות מדיה" description="עמוד פנימי לבחירת תמונות וסרטונים." path="/media-preview/" noindex>
@@ -18,6 +19,13 @@ import { mediaSlots } from '../content/media';
     </div>
   </aside>
   <HomeSections preview />
+  <section class="band mp-ty" aria-labelledby="mp-ty-title">
+    <div class="wrap mp-ty__wrap">
+      <h2 id="mp-ty-title" class="h-section">עמוד התודה (/thank-you/)</h2>
+      <p class="lede">כאן מופיע סרטון התודה, אחרי שמישהו שולח את השאלון.</p>
+      <MediaSlot id="thankyou" preview class="mp-ty__video" />
+    </div>
+  </section>
   <Footer slot="footer" />
 </Base>
 
@@ -26,4 +34,6 @@ import { mediaSlots } from '../content/media';
   .mp-bar summary { cursor: pointer; color: var(--orange); font-weight: 600; margin-top: 0.4rem; }
   .mp-bar ol { margin-top: 0.6rem; padding-inline-start: 0; list-style: none; display: grid; gap: 0.3rem; }
   .mp-bar b { color: var(--orange); }
+  .mp-ty__wrap { display: grid; gap: 1.25rem; justify-items: start; }
+  .mp-ty__wrap :global(.mp-ty__video) { width: min(100%, 22rem); }
 </style>

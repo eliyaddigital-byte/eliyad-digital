@@ -100,10 +100,23 @@ for (const [vpName, vp] of Object.entries(viewports)) {
   await ctx.close();
 }
 
-// Mobile interactions on both homepage versions: menu + services + calculator + FAQ + sticky bar
+// Mobile interactions on both homepage versions: menu + calculator + FAQ + sticky bar + the 4-step quiz to the thank-you page
 for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // dataLayer events are mirrored into this tab's sessionStorage, so generate_lead can be checked after the quiz moves the tab on
+  await ctx.addInitScript(() => {
+    window.dataLayer = window.dataLayer || [];
+    const push = window.dataLayer.push.bind(window.dataLayer);
+    window.dataLayer.push = (...items) => {
+      try { const ev = JSON.parse(sessionStorage.getItem('__qa_ev') || '[]'); items.forEach((x) => x && x.event && ev.push(x)); sessionStorage.setItem('__qa_ev', JSON.stringify(ev)); } catch { /* */ }
+      return push(...items);
+    };
+  });
   const page = await ctx.newPage();
+  // Every save goes to a fake endpoint and every WhatsApp window is caught, so QA never adds a row to the real sheet
+  const posted = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && /hook\.|make\.com|script\.google/.test(r.url())) posted.push(r.postData() || ''); });
+  await page.route(/hook\.|make\.com|script\.google/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   const checks = { version: await page.evaluate(() => document.documentElement.dataset.homeVersion) };
   await page.click('[data-menu-toggle]');
@@ -111,12 +124,8 @@ for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   await page.screenshot({ path: `${OUT}/mobile-menu-open-${ver}.png` });
   await page.keyboard.press('Escape');
   checks.menuClosesOnEsc = !(await page.isVisible('#mobile-menu'));
-  await page.click('.svc-list summary >> nth=0');
-  checks.serviceOpens = await page.evaluate(() => document.querySelector('.svc-list details')?.hasAttribute('open'));
   await page.locator('#calc-close').fill('20');
-  // The calculator's WhatsApp button needs a name and a phone (CalcLead.astro). The save goes to a fake endpoint and the
-  // WhatsApp window is caught, so QA never adds a row to the real sheet.
-  await page.route(/hook\.|make\.com|script\.google/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
+  // The calculator's WhatsApp button needs a name and a phone (CalcLead.astro)
   await page.evaluate(() => { window.__opened = []; window.open = () => ({ opener: null, location: { set href(u) { window.__opened.push(u); } } }); });
   await page.click('[data-calc-wa]');
   const emptyBlocked = await page.evaluate(() => window.__opened.length === 0 && document.getElementById('clead-name')?.getAttribute('aria-invalid') === 'true');
@@ -128,11 +137,43 @@ for (const [ver, path] of [['a', '?ab_home=a'], ['b', 'vsl/']]) {
   await page.click('.qa summary');
   checks.faqOpens = await page.evaluate(() => document.querySelector('.qa')?.hasAttribute('open'));
   // mid-page, away from the quiz (the sticky bar hides while the quiz is on screen: B has it right under the hero)
-  await page.evaluate(() => scrollTo({ top: (document.getElementById('results')?.offsetTop ?? 1600), behavior: 'instant' }));
+  await page.evaluate(() => scrollTo({ top: (document.getElementById('compare')?.offsetTop ?? 1600), behavior: 'instant' }));
   await page.waitForTimeout(500);
   checks.stickyCtaVisible = await page.evaluate(() => document.querySelector('[data-mobile-cta]')?.classList.contains('is-visible'));
-  const dl = await page.evaluate(() => window.dataLayer.filter((e) => e && e.event).map((e) => e.event));
-  checks.dataLayerEvents = [...new Set(dl)];
+
+  // The 4-step quiz (LeadForm.astro): taps move on by themselves, step 4 says what happens with the landing page,
+  // the save carries the new keys, WhatsApp opens with the details, and this tab moves on to /thank-you/
+  const calcPosts = posted.length;
+  await page.evaluate(() => document.getElementById('contact').scrollIntoView());
+  await page.click('[data-step="1"] .opt >> nth=1');
+  await page.waitForSelector('[data-step="2"]:not([hidden])');
+  await page.click('[data-step="2"] .opt >> nth=2');
+  await page.waitForSelector('[data-step="3"]:not([hidden])');
+  await page.click('[data-step="3"] .opt >> nth=1');
+  await page.waitForSelector('[data-step="4"]:not([hidden])');
+  checks.quizPathNote = await page.textContent('[data-path]');
+  await page.click('[data-submit]');
+  checks.quizEmptyBlocked = await page.evaluate(() => document.getElementById('qz-name')?.getAttribute('aria-invalid') === 'true');
+  await page.fill('#qz-name', 'בדיקת QA');
+  await page.fill('#qz-phone', '050-0000000');
+  await page.click('[data-submit]');
+  await page.waitForURL(/thank-you/, { timeout: 8000 }).catch(() => {});
+  const body = (() => { try { return JSON.parse(posted[calcPosts] || '{}'); } catch { return {}; } })();
+  checks.quiz = {
+    keys: ['budget_now', 'deal_value', 'has_website', 'name', 'phone', 'lead_id', 'hero_variant', 'marketing_consent', 'elapsed_ms', 'hp'].filter((k) => !(k in body)).length === 0,
+    values: { budget_now: body.budget_now, deal_value: body.deal_value, has_website: body.has_website, hero_variant: body.hero_variant },
+    oldKeysEmpty: Array.isArray(body.stuck) && body.stuck.length === 0 && body.budget_planned === '' && body.website === '',
+    movedToThankYou: page.url().includes('/thank-you/'),
+  };
+  const ty = await page.evaluate(() => ({
+    waLink: document.querySelector('[data-ty-wa-link]')?.getAttribute('href') || '',
+    hello: document.querySelector('[data-ty-hello]')?.textContent || '',
+    events: JSON.parse(sessionStorage.getItem('__qa_ev') || '[]'),
+  }));
+  checks.quiz.thankYouHasDetails = ty.waLink.startsWith('https://wa.me/') && decodeURIComponent(ty.waLink).includes('*עסקה ממוצעת:*');
+  checks.quiz.greeting = ty.hello;
+  checks.quiz.generateLead = ty.events.some((e) => e.event === 'generate_lead' && e.form_id === 'marketing_diagnosis' && e.home_version === ver.toUpperCase());
+  checks.dataLayerEvents = [...new Set(ty.events.map((e) => e.event))];
   report.interactions[ver] = checks;
   await ctx.close();
 }

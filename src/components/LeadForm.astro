@@ -1,20 +1,25 @@
 ---
 /**
- * שאלון "איפה השיווק נתקע אצלכם" – טופס הלידים הראשי.
- * שלב אחר שלב (בנוי קודם כל למובייל). עד הלחיצה על "שליחה בוואטסאפ" שום תשובה לא יוצאת מהדפדפן. בלחיצה:
+ * השאלון של 14 ימי הניסיון – טופס הלידים הראשי (1.12.2026, במקום שאלון "איפה השיווק נתקע" של 6 שלבים).
+ * 4 שלבים, בנוי קודם כל למובייל: תקציב פרסום → עסקה ממוצעת → יש אתר/דף נחיתה → שם וטלפון.
+ * עד הלחיצה על "שליחה בוואטסאפ" שום תשובה לא יוצאת מהדפדפן. בלחיצה:
  *  1. הפנייה נשלחת ישירות ל-Make (site.leads.sheetEndpoint) ונשמרת בגיליון, עוד לפני שההודעה בוואטסאפ נשלחת.
  *     רק אם יוגדר פעם ה-Worker (site.leads.endpoint) היא תעבור דרכו (POST <endpoint>/quiz). כרגע לא בשימוש.
  *     בלי שום בדיקה שהפונה רואה או מחכה לה (Turnstile, CAPTCHA): החלטת בעל האתר, 30.11.2026
- *  2. נפתחת הודעת וואטסאפ מוכנה עם כל הפרטים אל מספר העסק (טיוטה: הפונה מחליט אם לשלוח)
- * אם השמירה נכשלת, הוואטסאפ עדיין נפתח ומסך הסיום אומר שחשוב לשלוח את ההודעה.
- * מתחת לשדות יש רק את תיבת ההסכמה לדיוור (MarketingConsent.astro) עם קישור למדיניות הפרטיות. בעל האתר ביקש ב-1.12.2026
- * להחליף בה את ההסבר המפורט "מה קורה עם הפרטים". כל שינוי בזרימה, בשדות או בספקים: מעדכנים את מדיניות הפרטיות.
+ *  2. הודעת וואטסאפ מוכנה עם כל הפרטים נפתחת מעצמה בלשונית חדשה, מיד בלחיצה (כמו במחשבון; החלטת בעל האתר 1.12.2026),
+ *     והלשונית הזו מחכה לתשובת השמירה ועוברת לעמוד התודה (/thank-you/) עם סרטון התודה. אם הדפדפן חסם את הלשונית
+ *     החדשה, הלשונית הזו שומרת ואז עוברת ישר לוואטסאפ.
+ * אם השמירה נכשלת, הוואטסאפ עדיין נפתח ועמוד התודה אומר שחשוב לשלוח את ההודעה.
+ * המפתחות שנשלחים: budget_now (עמודה I), deal_value (עמודה Z), has_website (עמודה Y), והמפתחות של השאלון הקודם ריקים,
+ * כדי שהמיפוי ב-Make יישאר כמו שהוא. כל שינוי בזרימה, בשדות או בספקים: מעדכנים את מדיניות הפרטיות.
+ * מתחת לשדות יש רק את תיבת ההסכמה לדיוור (MarketingConsent.astro), בנוסח של בעל האתר.
  */
 import Icon from './Icon.astro';
 import MediaSlot from './MediaSlot.astro';
 import MarketingConsent from './MarketingConsent.astro';
 import { quiz } from '../content/quiz';
 import { site } from '../config/site';
+import { withBase } from '../lib/text';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const s = quiz.steps;
@@ -23,8 +28,13 @@ const s = quiz.steps;
 // No Turnstile, CAPTCHA, "I'm not a robot" or waiting of any kind: owner's decision, 2026-11-30 (nothing may stop a lead).
 const worker = site.leads.endpoint;
 const endpoint = worker ? new URL('quiz', worker.endsWith('/') ? worker : `${worker}/`).toString() : site.leads.sheetEndpoint;
-const cfg = { endpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion };
-const total = 6;
+const cfg = {
+  endpoint, wa: site.contact.whatsapp, variant: site.leads.formVariant, consentVersion: site.leads.marketingConsentVersion,
+  thanks: withBase('/thank-you/'), days: site.offer.trialDays, path: s.contact.path,
+};
+const total = 4;
+/** ₪ never wraps away from its number (display only; the value that is saved stays as it is) */
+const nb = (t: string) => t.replace(/ ₪/g, '\u00A0₪');
 ---
 <section class="band band--black lead" id="contact" aria-labelledby="lead-title" data-section="contact">
   <div class="wrap lead__layout">
@@ -39,39 +49,39 @@ const total = 6;
         <div class="qz__top">
           <button type="button" class="qz__back" data-back hidden aria-label="לשאלה הקודמת"><Icon name="arrow-left" size={20} class="qz__back-ic" /></button>
           <div class="qz__progress" role="progressbar" aria-label="התקדמות בשאלון" aria-valuemin="1" aria-valuemax={total} aria-valuenow="1" aria-valuetext={`שאלה 1 מתוך ${total}`}><span data-bar></span></div>
-          <span class="qz__count" data-count>1/{total}</span>
+          <span class="qz__count" data-count aria-hidden="true">1/{total}</span>
         </div>
 
-        <fieldset class="qz__step" data-step="1">
-          <legend class="qz__q">{s.stuck.q}</legend>
-          <p class="qz__hint">{s.stuck.hint}</p>
+        <fieldset class="qz__step" data-step="1" aria-describedby="qz-h1">
+          <legend class="qz__q">{s.budget.q}</legend>
+          <p class="qz__hint" id="qz-h1">{s.budget.hint}</p>
           <div class="qz__opts">
-            {s.stuck.options.map((o) => (
-              <label class="opt"><input type="checkbox" name="stuck" value={o} /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{o}</span></label>
+            {s.budget.options.map((o) => (
+              <label class="opt opt--radio"><input type="radio" name="budget_now" value={o} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{nb(o)}</span></label>
             ))}
           </div>
           <p class="qz__err" data-err aria-live="polite"></p>
           <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
         </fieldset>
 
-        <fieldset class="qz__step" data-step="2" hidden>
-          <legend class="qz__q">{s.improve.q}</legend>
-          <p class="qz__hint">{s.improve.hint}</p>
+        <fieldset class="qz__step" data-step="2" hidden aria-describedby="qz-h2">
+          <legend class="qz__q">{s.deal.q}</legend>
+          <p class="qz__hint" id="qz-h2">{s.deal.hint}</p>
           <div class="qz__opts">
-            {s.improve.options.map((o) => (
-              <label class="opt opt--rich"><input type="checkbox" name="improve" value={o.title} /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span><span><strong>{o.title}</strong><small>{o.text}</small></span></span></label>
+            {s.deal.options.map((o) => (
+              <label class="opt opt--radio"><input type="radio" name="deal_value" value={o} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{nb(o)}</span></label>
             ))}
           </div>
           <p class="qz__err" data-err aria-live="polite"></p>
           <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
         </fieldset>
 
-        <fieldset class="qz__step" data-step="3" hidden>
-          <legend class="qz__q">{s.budgetPlanned.q}</legend>
-          <p class="qz__hint">{s.budgetPlanned.hint}</p>
+        <fieldset class="qz__step" data-step="3" hidden aria-describedby="qz-h3">
+          <legend class="qz__q">{s.site.q}</legend>
+          <p class="qz__hint" id="qz-h3">{s.site.hint}</p>
           <div class="qz__opts">
-            {s.budgetPlanned.options.map((o) => (
-              <label class="opt opt--radio"><input type="radio" name="budget_planned" value={o} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{o}</span></label>
+            {s.site.options.map((o) => (
+              <label class="opt opt--radio"><input type="radio" name="has_website" value={o.value} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{o.label}</span></label>
             ))}
           </div>
           <p class="qz__err" data-err aria-live="polite"></p>
@@ -79,38 +89,17 @@ const total = 6;
         </fieldset>
 
         <fieldset class="qz__step" data-step="4" hidden>
-          <legend class="qz__q">{s.budgetNow.q}</legend>
-          <p class="qz__hint">{s.budgetNow.hint}</p>
-          <div class="qz__opts">
-            {s.budgetNow.options.map((o) => (
-              <label class="opt opt--radio"><input type="radio" name="budget_now" value={o} data-auto /><span class="opt__box"><span class="opt__tick" aria-hidden="true"></span>{o}</span></label>
-            ))}
-          </div>
-          <p class="qz__err" data-err aria-live="polite"></p>
-          <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
-        </fieldset>
-
-        <fieldset class="qz__step" data-step="5" hidden>
-          <legend class="qz__q">{s.assets.q}</legend>
-          <p class="qz__hint">{s.assets.hint}</p>
-          <div class="field"><label for="qz-ig">אינסטגרם</label><input class="input" id="qz-ig" name="instagram" type="text" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" placeholder="instagram.com/…" maxlength="300" /></div>
-          <div class="field"><label for="qz-fb">פייסבוק</label><input class="input" id="qz-fb" name="facebook" type="text" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" placeholder="facebook.com/…" maxlength="300" /></div>
-          <div class="field"><label for="qz-web">אתר</label><input class="input" id="qz-web" name="website" type="text" inputmode="url" autocomplete="url" spellcheck="false" dir="ltr" placeholder="www.…" maxlength="300" /></div>
-          <div class="field"><label for="qz-other">נכסים נוספים <span class="opt-l">(טיקטוק, יוטיוב, דף נחיתה…)</span></label><input class="input" id="qz-other" name="other_assets" type="text" autocomplete="off" spellcheck="false" maxlength="500" /></div>
-          <button type="button" class="btn btn--black btn--lg btn--block" data-next>המשך</button>
-        </fieldset>
-
-        <fieldset class="qz__step" data-step="6" hidden>
           <legend class="qz__q">{s.contact.q}</legend>
-          <p class="qz__hint">{s.contact.hint}</p>
+          <p class="qz__path" data-path-box hidden><span class="qz__path-ic" aria-hidden="true"><Icon name="layout" size={15} /></span><span id="qz-path" data-path></span></p>
           <div class="field">
             <label for="qz-name">שם מלא</label>
-            <input class="input" id="qz-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="qz-name-err" />
+            <input class="input" id="qz-name" name="name" type="text" autocomplete="name" spellcheck="false" required maxlength="80" aria-describedby="qz-path qz-name-err" />
             <p class="field-error" id="qz-name-err" aria-live="polite"></p>
           </div>
           <div class="field">
             <label for="qz-phone">טלפון</label>
-            <input class="input" id="qz-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" dir="ltr" aria-describedby="qz-phone-err" />
+            <input class="input" id="qz-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" dir="ltr" placeholder="050-1234567" aria-describedby="qz-phone-hint qz-phone-err" />
+            <p class="qz__hint qz__hint--field" id="qz-phone-hint">{s.contact.hint}</p>
             <p class="field-error" id="qz-phone-err" aria-live="polite"></p>
           </div>
           <div class="qz__consent"><MarketingConsent /></div>
@@ -134,14 +123,19 @@ const total = 6;
   const form = document.querySelector<HTMLFormElement>('[data-quiz]');
   if (form) init(form);
 
+  type Cfg = { endpoint: string; wa: string; variant: string; consentVersion: string; thanks: string; days: number; path: { yes: string; no: string } };
+
   function init(form: HTMLFormElement) {
-    const cfg = JSON.parse(form.dataset.config || '{}') as { endpoint: string; wa: string; variant: string; consentVersion: string };
+    const cfg = JSON.parse(form.dataset.config || '{}') as Cfg;
     const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.qz__step')];
+    const last = steps.length;
     const bar = form.querySelector<HTMLElement>('[data-bar]')!;
     const count = form.querySelector<HTMLElement>('[data-count]')!;
     const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
     const done = form.querySelector<HTMLElement>('[data-done]')!;
     const progress = form.querySelector<HTMLElement>('[role=progressbar]')!;
+    const pathNote = form.querySelector<HTMLElement>('[data-path]')!;
+    const pathBox = form.querySelector<HTMLElement>('[data-path-box]')!;
     const base = { form_id: 'marketing_diagnosis', form_variant: cfg.variant };
     // Which homepage version the lead filled the quiz on (A/B test "home": A = the regular page at /, B = the VSL page at /vsl/).
     // Sent as hero_variant (the Make scenario maps that field to sheet column U); empty on other pages.
@@ -152,20 +146,26 @@ const total = 6;
     let started = false;
     let sending = false;
 
-    const values = (n: string) => [...form.querySelectorAll<HTMLInputElement>(`[name="${n}"]:checked`)].map((i) => i.value);
+    const picked = (n: string) => form.querySelector<HTMLInputElement>(`[name="${n}"]:checked`)?.value || '';
     const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value.trim() || '';
     const normPhone = (v: string) => v.replace(/[^\d+]/g, '').replace(/^\+?972/, '0');
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
 
     function go(n: number, focus = true) {
       current = n;
       steps.forEach((st) => (st.hidden = Number(st.dataset.step) !== n));
       done.hidden = true;
-      bar.style.width = `${(n / steps.length) * 100}%`;
-      count.textContent = `${n}/${steps.length}`;
+      bar.style.width = `${(n / last) * 100}%`;
+      count.textContent = `${n}/${last}`;
       progress.setAttribute('aria-valuenow', String(n));
-      progress.setAttribute('aria-valuetext', `שאלה ${n} מתוך ${steps.length}`);
+      progress.setAttribute('aria-valuetext', `שאלה ${n} מתוך ${last}`);
       back.hidden = n === 1;
+      if (n === last) {
+        // What happens with the landing page, from the answer to question 3
+        const site = picked('has_website');
+        pathNote.textContent = site === 'כן' ? cfg.path.yes : site === 'לא' ? cfg.path.no : '';
+        pathBox.hidden = !pathNote.textContent;
+      }
       if (focus) {
         const top = form.getBoundingClientRect().top + scrollY - 90;
         if (Math.abs(scrollY - top) > 40) scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
@@ -180,10 +180,9 @@ const total = 6;
     }
 
     function validStep(n: number): boolean {
-      if (n === 1 && !values('stuck').length) { stepError(1, 'בחרו לפחות תשובה אחת'); return false; }
-      if (n === 2 && !values('improve').length) { stepError(2, 'בחרו לפחות תחום אחד'); return false; }
-      if (n === 3 && !values('budget_planned').length) { stepError(3, 'בחרו תקציב'); return false; }
-      if (n === 4 && !values('budget_now').length) { stepError(4, 'בחרו תשובה'); return false; }
+      if (n === 1 && !picked('budget_now')) { stepError(1, 'בחרו תשובה'); return false; }
+      if (n === 2 && !picked('deal_value')) { stepError(2, 'בחרו תשובה'); return false; }
+      if (n === 3 && !picked('has_website')) { stepError(3, 'בחרו כן או לא'); return false; }
       stepError(n, '');
       return true;
     }
@@ -195,7 +194,7 @@ const total = 6;
     }
 
     const start = () => { if (!started) { started = true; track('form_start', base); } };
-    // Auto-advance (radio steps 3–4) only when the answer was picked with a mouse or a finger. With the keyboard, arrow keys
+    // Auto-advance (radio steps 1–3) only when the answer was picked with a mouse or a finger. With the keyboard, arrow keys
     // change the selection on every press, so keyboard users move on with Enter or the "המשך" button (WCAG 3.2.2).
     let lastPointer = 0;
     let autoTimer = 0;
@@ -208,63 +207,68 @@ const total = 6;
         clearTimeout(autoTimer);
         autoTimer = window.setTimeout(() => { if (current === from) next(); }, 220);
       }
-      if (t.type === 'checkbox' || t.type === 'radio') stepError(current, '');
+      if (t.type === 'radio') stepError(current, '');
     });
     form.addEventListener('focusin', start);
     form.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', next));
     back.addEventListener('click', () => { clearTimeout(autoTimer); go(Math.max(1, current - 1)); });
     form.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && current < steps.length) { e.preventDefault(); next(); }
+      if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && current < last) { e.preventDefault(); next(); }
     });
 
-    // The WhatsApp message: a blank line between the details so it is easy to read (owner's request, 2026-12-01).
-    // A question with several answers gets one answer per line.
-    function waMessage(d: Record<string, string>, many: { stuck: string[]; improve: string[] }) {
-      const answers = (label: string, items: string[]) =>
-        items.length > 1 ? [`*${label}:*`, ...items.map((i) => `- ${i}`)].join('\n') : `*${label}:* ${items[0] || ''}`;
-      const lines = [
-        'היי BoostRize, מילאתי את השאלון באתר:',
+    // The WhatsApp message: a blank line between the details so it is easy to read (owner's request, 2026-12-01)
+    function waMessage(d: Record<string, string>) {
+      return [
+        `היי BoostRize, השארתי פרטים באתר לגבי ${cfg.days} ימי הניסיון:`,
         `*שם:* ${d.name}`,
         `*טלפון:* ${d.phone}`,
-        answers('איפה השיווק נתקע', many.stuck),
-        answers('מה רוצים לשפר', many.improve),
-        `*תקציב פרסום חודשי:* ${d.budget_planned}`,
-        `*מוציאים היום על פרסום:* ${d.budget_now}`,
-      ];
-      if (d.instagram) lines.push(`*אינסטגרם:* ${d.instagram}`);
-      if (d.facebook) lines.push(`*פייסבוק:* ${d.facebook}`);
-      if (d.website) lines.push(`*אתר:* ${d.website}`);
-      if (d.other_assets) lines.push(`*נכסים נוספים:* ${d.other_assets}`);
-      return lines.join('\n\n');
+        `*תקציב פרסום בחודש:* ${d.budget_now}`,
+        `*עסקה ממוצעת:* ${d.deal_value}`,
+        `*יש אתר או דף נחיתה:* ${d.has_website}`,
+      ].join('\n\n');
     }
+
+    const nameErr = document.getElementById('qz-name-err')!;
+    const phoneErr = document.getElementById('qz-phone-err')!;
+    const checkName = () => {
+      nameErr.textContent = val('name').length < 2 ? 'נא להזין שם מלא' : '';
+      (form.elements.namedItem('name') as HTMLInputElement).setAttribute('aria-invalid', nameErr.textContent ? 'true' : 'false');
+      return !nameErr.textContent;
+    };
+    const checkPhone = () => {
+      phoneErr.textContent = /^0(5\d|[23489]|7\d)\d{7}$/.test(normPhone(val('phone'))) ? '' : 'נא להזין מספר טלפון ישראלי תקין, לדוגמה 050-1234567';
+      (form.elements.namedItem('phone') as HTMLInputElement).setAttribute('aria-invalid', phoneErr.textContent ? 'true' : 'false');
+      return !phoneErr.textContent;
+    };
+    // A field marked invalid is checked again while the visitor fixes it, so the error goes away as soon as it is right
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.getAttribute('aria-invalid') !== 'true') return;
+      if (t.name === 'name') checkName();
+      if (t.name === 'phone') checkPhone();
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
       const name = val('name');
       const phone = normPhone(val('phone'));
-      const nameErr = document.getElementById('qz-name-err')!;
-      const phoneErr = document.getElementById('qz-phone-err')!;
-      nameErr.textContent = name.length < 2 ? 'נא להזין שם מלא' : '';
-      phoneErr.textContent = /^0(5\d|[23489]|7\d)\d{7}$/.test(phone) ? '' : 'נא להזין מספר טלפון ישראלי תקין';
-      (form.elements.namedItem('name') as HTMLInputElement).setAttribute('aria-invalid', nameErr.textContent ? 'true' : 'false');
-      (form.elements.namedItem('phone') as HTMLInputElement).setAttribute('aria-invalid', phoneErr.textContent ? 'true' : 'false');
-      if (nameErr.textContent || phoneErr.textContent) {
-        track('form_error', { ...base, form_step: 6, error_type: 'validation' });
-        (form.elements.namedItem(nameErr.textContent ? 'name' : 'phone') as HTMLInputElement).focus();
+      const nameOk = checkName();
+      const phoneOk = checkPhone();
+      if (!nameOk || !phoneOk) {
+        track('form_error', { ...base, form_step: last, error_type: 'validation' });
+        (form.elements.namedItem(nameOk ? 'phone' : 'name') as HTMLInputElement).focus();
         return;
       }
 
       const a = getAttribution() as Record<string, string>;
       const data: Record<string, string> = {
         name, phone,
-        stuck: values('stuck').join(', '),
-        improve: values('improve').join(', '),
-        budget_planned: values('budget_planned')[0] || '',
-        budget_now: values('budget_now')[0] || '',
-        instagram: val('instagram'), facebook: val('facebook'), website: val('website'), other_assets: val('other_assets'),
+        budget_now: picked('budget_now'),
+        deal_value: picked('deal_value'),
+        has_website: picked('has_website'),
       };
-      const waUrl = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waMessage(data, { stuck: values('stuck'), improve: values('improve') }))}`;
+      const waUrl = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waMessage(data))}`;
       form.querySelector<HTMLAnchorElement>('[data-wa-link]')!.href = waUrl;
 
       sending = true;
@@ -273,7 +277,12 @@ const total = 6;
       btn.disabled = true; label.textContent = 'שומר…';
       // פותחים חלון כבר עכשיו (בתוך הלחיצה) כדי שדפדפני מובייל לא יחסמו אותו
       const win = window.open('', '_blank');
-      if (win) win.opener = null; // the new tab (WhatsApp) gets no handle back to this page
+      if (win) {
+        win.opener = null; // the new tab (WhatsApp) gets no handle back to this page
+        // WhatsApp opens right away, so the new tab is never blank while the save runs (up to 12s on a slow line).
+        // This tab waits for the save and then moves on to the thank-you page with the result.
+        win.location.href = waUrl;
+      }
       let saved = false;
       if (cfg.endpoint) {
         try {
@@ -285,7 +294,8 @@ const total = 6;
             headers: { 'Content-Type': contentType },
             body: JSON.stringify({
               ...data,
-              stuck: values('stuck'), improve: values('improve'),
+              // the previous quiz's fields, empty: the Make mapping stays as it is
+              stuck: [], improve: [], budget_planned: '', instagram: '', facebook: '', website: '', other_assets: '',
               lead_id: leadId, hp: val('company_url'), elapsed_ms: Date.now() - renderedAt,
               utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign, utm_content: a.utm_content, utm_term: a.utm_term,
               landing_page: a.landing_page,
@@ -299,7 +309,7 @@ const total = 6;
           const j = (await res.json().catch(() => ({}))) as { ok?: boolean };
           saved = res.ok && Boolean(j.ok);
         } catch { saved = false; }
-        if (!saved) track('form_error', { ...base, form_step: 6, error_type: 'sheet_save_failed' });
+        if (!saved) track('form_error', { ...base, form_step: last, error_type: 'sheet_save_failed' });
       }
       try {
         if (saved && !localStorage.getItem(`br_lead_sent_${leadId}`)) {
@@ -309,8 +319,9 @@ const total = 6;
       } catch { /* storage blocked */ }
       track('whatsapp_click', { click_location: 'quiz_submit' });
 
+      const failed = Boolean(cfg.endpoint) && !saved;
       steps.forEach((st) => (st.hidden = true));
-      if (cfg.endpoint && !saved) {
+      if (failed) {
         form.querySelector<HTMLElement>('[data-done-text]')!.textContent = 'השמירה במערכת הפניות לא הצליחה, ולכן חשוב לשלוח את ההודעה בוואטסאפ: כך הפרטים יגיעו אלינו.';
       }
       done.hidden = false;
@@ -318,7 +329,14 @@ const total = 6;
       back.hidden = true;
       done.focus();
       sending = false; btn.disabled = false; label.textContent = 'שליחה בוואטסאפ';
-      if (win) win.location.href = waUrl; else location.assign(waUrl);
+      if (win) {
+        // This tab moves on to the thank-you page (the owner's warm-up video). It gets the WhatsApp link and the save result
+        // through sessionStorage of this tab only: nothing personal goes into the address.
+        try { sessionStorage.setItem('br_ty', JSON.stringify({ wa: waUrl, failed, first: name.split(/\s+/)[0].slice(0, 40) })); } catch { /* storage blocked */ }
+        window.setTimeout(() => location.assign(cfg.thanks), 350);
+      } else {
+        location.assign(waUrl);
+      }
     });
 
     go(1, false);
@@ -333,37 +351,39 @@ const total = 6;
   .lead__copy :global(.lead__face.mslot--preview) { width: min(100%, 320px); border-radius: var(--r-panel); }
 
   .lead__card { background: var(--color-surface); color: var(--color-foreground); border-radius: var(--r-panel); padding: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
+  /* The light card sits in a dark band: it gets the light-ground focus ring (the band's warm-white ring would vanish on it),
+     and its text fields a carbon ring instead of the orange one (orange on warm white is under 3:1) */
+  .lead__card :global(:focus-visible) { outline: 3px solid var(--color-foreground); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-background); }
+  .lead__card .input:focus { box-shadow: 0 0 0 3px var(--color-foreground); }
   .qz { display: grid; gap: 1.25rem; }
   .qz__top { display: flex; align-items: center; gap: 0.75rem; }
   .qz__back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--color-border); border-radius: 50%; background: var(--color-background); }
   .qz__back :global(.qz__back-ic) { transform: scaleX(-1); }
   .qz__progress { flex: 1; height: 8px; background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); border-radius: 6px; overflow: hidden; }
-  .qz__progress span { display: block; height: 100%; width: 16%; background: var(--orange); transition: width 300ms var(--ease); }
+  .qz__progress span { display: block; height: 100%; width: 25%; background: var(--orange); transition: width 300ms var(--ease); }
   .qz__count { font-size: var(--t-sm); color: var(--slate); font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: end; }
   .qz__step { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
-  .qz__step[hidden], .qz__done[hidden], .qz__back[hidden] { display: none; }
+  .qz__step[hidden], .qz__done[hidden], .qz__back[hidden], .qz__path[hidden] { display: none; }
   .qz__step:not([hidden]) { animation: stepIn 280ms var(--ease); }
   @keyframes stepIn { from { opacity: 0; transform: translateX(-12px); } }
   .qz__q { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem); line-height: 1.2; padding: 0; }
   .qz__q { margin-bottom: 0.35rem; }
   .qz__hint { color: var(--slate); font-size: var(--t-sm); margin-top: -0.4rem; }
+  .qz__hint--field { margin-top: 0; }
+  /* The landing-page path from question 3: a framed note with a leading icon (same icon style as the terms strip), no extra color */
+  .qz__path { display: flex; align-items: flex-start; gap: 0.6rem; border: 1.5px solid var(--color-border); border-radius: 12px; padding: 0.7rem 0.85rem; font-size: var(--t-sm); font-weight: 600; line-height: 1.45; }
+  .qz__path-ic { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); margin-top: -0.1rem; }
   .qz__opts { display: grid; gap: 0.6rem; }
   .opt { position: relative; display: block; cursor: pointer; }
   .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .opt__box { display: flex; align-items: center; gap: 0.8rem; min-height: 60px; padding: 0.85rem 1rem; border: 2px solid var(--color-border); border-radius: 14px; font-weight: 600; font-size: var(--t-md); line-height: 1.3; transition: border-color 160ms, background-color 160ms; }
-  .opt__tick { flex: none; width: 24px; height: 24px; border: 2px solid var(--color-foreground); border-radius: 6px; transition: background-color 160ms, border-color 160ms; }
-  .opt--radio .opt__tick { border-radius: 50%; }
-  .opt:hover .opt__box { border-color: var(--black); }
+  .opt__box { display: flex; align-items: center; gap: 0.8rem; min-height: 60px; padding: 0.85rem 1rem; border: 2px solid var(--color-border); border-radius: 14px; font-weight: 600; font-size: clamp(1.0625rem, 0.85rem + 1.2vw, 1.25rem); line-height: 1.3; transition: border-color 160ms, background-color 160ms; }
+  .opt__tick { flex: none; width: 24px; height: 24px; border: 2px solid var(--color-foreground); border-radius: 50%; transition: background-color 160ms, border-color 160ms; }
+  .opt:hover .opt__box { border-color: var(--black); box-shadow: inset 0 0 0 1px var(--color-border); }
   .opt input:checked + .opt__box { border-color: var(--black); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }
   .opt input:checked + .opt__box .opt__tick { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EE751B' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 70% no-repeat; border-color: var(--black); }
   .opt input:focus-visible + .opt__box { outline: 3px solid var(--color-foreground); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-background); }
-  .opt--rich .opt__box { align-items: flex-start; }
-  .opt--rich .opt__tick { margin-top: 0.15rem; }
-  .opt--rich strong { display: block; font-size: var(--t-md); }
-  .opt--rich small { display: block; font-weight: 400; color: var(--slate); font-size: var(--t-sm); margin-top: 0.2rem; }
   .qz__err { color: var(--danger); font-weight: 600; font-size: var(--t-sm); }
   .qz__err:empty { display: none; }
-  .opt-l { font-weight: 400; color: var(--slate); }
   .qz__hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .qz__hp input { background: var(--color-background); border: 1px solid var(--color-border); }
   .qz__consent { margin-top: 0.25rem; }

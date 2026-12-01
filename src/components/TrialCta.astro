@@ -1,0 +1,21 @@
+---
+/**
+ * The main conversion button (blue, .btn--action): leads to the 4-question form (#contact).
+ * The owner's wording (2026-12-01), on two lines: "לשיחת אסטרטגיה קצרה" + "(14 ימי ניסיון בחינם)".
+ * The same text everywhere, so the action keeps one name from the hero to the sticky bar.
+ */
+import { site } from '../config/site';
+interface Props { cta: string; size?: 'lg' | 'md'; block?: boolean; href?: string; class?: string; tabindex?: string }
+const { cta, size = 'lg', block = false, href = '#contact', class: cls = '', tabindex } = Astro.props;
+const label = `${site.cta.trial} ${site.cta.trialNote}`;
+---
+<a class:list={['btn btn--action tcta', { 'btn--lg': size === 'lg', 'btn--block': block }, cls]} href={href} data-cta={cta} aria-label={label} tabindex={tabindex}>
+  <span class="tcta__main">{site.cta.trial}</span>
+  <span class="tcta__note">{site.cta.trialNote}</span>
+</a>
+
+<style>
+  .tcta { flex-direction: column; gap: 0.15rem; padding-block: 0.65rem; line-height: 1.15; }
+  .tcta__main { font-weight: 800; }
+  .tcta__note { font-weight: 600; font-size: 0.8em; }
+</style>

@@ -1,16 +1,17 @@
 ---
 /**
  * כל סקשני עמוד הבית, גרסה B: עמוד ה-VSL בכתובת /vsl/ (ניסוי A/B "home", בקשת הלקוח 30.11.2026; A = HomeSections.astro).
- * סדר VSL-first (החלטת הלקוח, 29.11.2026): סרטון → שאלון → מה אנחנו עושים → למה אנחנו שונים → יתרונות → שאר הרבדים
+ * VSL-first (החלטת הלקוח, 29.11.2026), ומ-1.12.2026 עם ההצעה של 14 ימי הניסיון:
+ * סדר B: כותרת קצרה + סרטון → שאלון → מה אנחנו עושים → 14 הימים → בעיות → השוואה → מחשבון → התאמה → אודות → המלצות → שאלות → סיום.
  */
 import Hero from './HeroVsl.astro';
 import LeadForm from './LeadForm.astro';
-import Services from './Services.astro';
-import Pains from './Pains.astro';
-import Results from './Results.astro';
-import Calculator from './Calculator.astro';
-import Benefits from './Benefits.astro';
+import Offer from './Offer.astro';
 import Process from './Process.astro';
+import Pains from './Pains.astro';
+import Compare from './Compare.astro';
+import Calculator from './Calculator.astro';
+import Fit from './Fit.astro';
 import About from './About.astro';
 import Testimonials from './Testimonials.astro';
 import Faq from './Faq.astro';
@@ -20,12 +21,12 @@ const { preview = false } = Astro.props;
 ---
 <Hero preview={preview} />
 <LeadForm preview={preview} />
-<Services />
-<Pains />
-<Results preview={preview} />
-<Calculator />
-<Benefits />
+<Offer />
 <Process preview={preview} />
+<Pains />
+<Compare />
+<Calculator />
+<Fit />
 <About preview={preview} />
 <Testimonials preview={preview} />
 <Faq />

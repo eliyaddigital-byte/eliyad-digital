@@ -1,0 +1,23 @@
+---
+/**
+ * The terms strip under the main CTA (both hero versions and the closing section): what is free, what stays on the client
+ * (the ad budget itself), and what happens from day 15. Every "free" on the page has the ad budget next to it.
+ */
+import Icon from './Icon.astro';
+import { offerTerms } from '../content/home';
+interface Props { tone?: 'light' | 'dark'; class?: string }
+const { tone = 'light', class: cls = '' } = Astro.props;
+---
+<ul class:list={['terms', `terms--${tone}`, cls]} role="list" aria-label="התנאים של ימי הניסיון">
+  {offerTerms.map((t) => (
+    <li><span class="terms__ic" aria-hidden="true"><Icon name={t.icon} size={16} stroke={2.75} /></span><span><strong>{t.strong}</strong> {t.text}</span></li>
+  ))}
+</ul>
+
+<style>
+  .terms { display: grid; gap: 0.5rem; font-size: var(--t-sm); line-height: 1.4; }
+  .terms li { display: flex; align-items: flex-start; gap: 0.6rem; }
+  .terms strong { font-weight: 700; }
+  .terms__ic { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); margin-top: -0.1rem; }
+  .terms--dark .terms__ic { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-on-dark); }
+</style>

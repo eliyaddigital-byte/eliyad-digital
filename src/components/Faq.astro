@@ -7,7 +7,7 @@ import { whatsappUrl, telUrl, site } from '../config/site';
   <div class="wrap faq__layout">
     <div class="faq__intro">
       <h2 id="faq-title" class="h-section">{faqSection.title}</h2>
-      <p class="lede">לא מצאת תשובה? שאלו אותנו ישירות.</p>
+      <p class="lede">לא מצאתם תשובה? שאלו אותנו ישירות.</p>
       <div class="faq__direct">
         {whatsappUrl && <a class="btn btn--whatsapp" href={whatsappUrl} target="_blank" rel="noopener" data-cta-location="faq"><Icon name="whatsapp" size={18} />וואטסאפ</a>}
         {telUrl && <a class="btn btn--action" href={telUrl} data-cta-location="faq"><Icon name="phone" size={18} />התקשרו <span dir="ltr">{site.contact.phone}</span></a>}
@@ -36,6 +36,7 @@ import { whatsappUrl, telUrl, site } from '../config/site';
   .faq__layout { display: grid; gap: 3rem; }
   .faq__intro { display: grid; gap: 1.25rem; align-content: start; justify-items: start; }
   .faq__direct { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+  .faq__direct [dir='ltr'] { white-space: nowrap; }
   @media (max-width: 599px) {
     .faq__direct { display: grid; justify-self: stretch; }
     .faq__direct .btn { width: 100%; }
@@ -55,6 +56,6 @@ import { whatsappUrl, telUrl, site } from '../config/site';
   @keyframes qaOpen { from { opacity: 0; transform: translateY(-4px); } }
   @media (min-width: 1024px) {
     .faq__layout { grid-template-columns: 0.8fr 1.2fr; gap: 5rem; }
-    .faq__intro { position: sticky; top: calc(var(--header-h) + 3rem); }
+    .faq__intro { position: sticky; top: calc(var(--header-h) + 3rem); align-self: start; }
   }
 </style>

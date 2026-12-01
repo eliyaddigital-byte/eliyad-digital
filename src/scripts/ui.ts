@@ -41,6 +41,8 @@ function setMenu(open: boolean) {
   toggle.setAttribute('aria-label', open ? 'סגירת תפריט' : 'פתיחת תפריט');
   menu.hidden = !open;
   document.body.classList.toggle('menu-open', open);
+  // keyboard, swipe and screen readers stay inside the open menu
+  for (const el of [document.getElementById('main'), document.querySelector('footer'), document.querySelector('[data-mobile-cta]')]) el?.toggleAttribute('inert', open);
   if (open) menu.querySelector<HTMLElement>('a')?.focus();
   update();
 }

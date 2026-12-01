@@ -1,0 +1,78 @@
+---
+/**
+ * "מה אנחנו עושים בשבילכם": what the management includes (from day 1 of the trial), the two landing-page paths
+ * (have a working page: CRM + lead automation at no cost; no page yet: a one-time setup for the first clients),
+ * and what happens on day 15. Every number comes from site.offer through src/content/home.ts.
+ */
+import Icon from './Icon.astro';
+import { offerSection as s } from '../content/home';
+---
+<section class="band offer" id="offer" aria-labelledby="offer-title" data-section="offer">
+  <div class="wrap">
+    <div class="section-intro">
+      <h2 id="offer-title" class="h-section">{s.title}</h2>
+      <p class="lede">{s.lede}</p>
+    </div>
+
+    <ul class="offer__list" role="list">
+      {s.items.map((it) => (
+        <li>
+          <span class="offer__ic" aria-hidden="true"><Icon name={it.icon} size={22} /></span>
+          <div><p class="offer__t">{it.title}</p><p class="offer__x">{it.text}</p></div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="offer__more">
+      <div class="paths">
+        <h3 class="offer__h3">{s.pathsTitle}</h3>
+        <div class="paths__grid">
+          {s.paths.map((p) => (
+            <div class="path"><p class="path__q">{p.q}</p><p class="path__a">{p.a}</p></div>
+          ))}
+        </div>
+      </div>
+      <div class="after">
+        <h3 class="offer__h3">{s.after.title}</h3>
+        <dl class="after__grid">
+          <div class="after__opt after__opt--yes"><dt>{s.after.yes.t}</dt><dd>{s.after.yes.x}</dd></div>
+          <div class="after__opt"><dt>{s.after.no.t}</dt><dd>{s.after.no.x}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .offer__list { display: grid; border-top: 3px solid var(--color-foreground); }
+  .offer__list li { display: grid; grid-template-columns: 2.85rem minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 1.25rem; border-bottom: 1px solid var(--color-border); }
+  .offer__ic { width: 2.85rem; height: 2.85rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-foreground); color: var(--color-brand); }
+  .offer__t { font-size: var(--t-md); font-weight: 700; line-height: 1.3; margin-bottom: 0.25rem; }
+  .offer__x { line-height: 1.5; max-width: 46ch; }
+
+  .offer__more { display: grid; gap: 1.5rem; margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
+  .offer__h3 { font-family: var(--display); font-weight: 800; font-size: var(--d-sm); line-height: 1.2; margin-bottom: 1rem; }
+  .paths__grid { display: grid; gap: 0.75rem; }
+  .path { display: grid; gap: 0.35rem; border: 2px solid var(--color-border); border-radius: var(--r-panel); padding: 1.2rem 1.25rem; }
+  .path__q { font-weight: 700; font-size: var(--t-md); line-height: 1.3; }
+  .path__a { line-height: 1.5; }
+  .after { background: var(--color-foreground); color: var(--color-on-dark); border-radius: var(--r-panel); padding: clamp(1.5rem, 1rem + 2vw, 2.25rem); }
+  .after__grid { display: grid; gap: 1rem; }
+  .after__opt { display: grid; gap: 0.3rem; padding-top: 1rem; border-top: 1px solid var(--color-on-dark); }
+  .after__opt dt { font-weight: 700; font-size: var(--t-md); line-height: 1.3; }
+  /* Orange text only on carbon (6.5:1); never on the light ground */
+  .after__opt--yes dt { color: var(--color-brand); }
+  .after__opt dd { line-height: 1.5; }
+
+  @media (min-width: 720px) {
+    .offer__list { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+    .paths__grid, .after__grid { grid-template-columns: 1fr 1fr; }
+    .after__grid { column-gap: 2rem; }
+  }
+  @media (min-width: 1100px) {
+    .offer__list { grid-template-columns: repeat(3, 1fr); }
+    .offer__more { grid-template-columns: 1.05fr 0.95fr; gap: 2rem; align-items: start; }
+    .paths__grid { grid-template-columns: 1fr; }
+    .after__grid { grid-template-columns: 1fr; }
+  }
+</style>

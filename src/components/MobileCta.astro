@@ -1,10 +1,11 @@
 ---
-/** Sticky CTA במובייל – מוביל לשאלון; אייקון וואטסאפ לפנייה ישירה. נעלם כשהשאלון על המסך */
+/** Sticky CTA במובייל – מוביל לשאלון (אותו כפתור כמו בפתיח); אייקון וואטסאפ לפנייה ישירה. נעלם כשהשאלון על המסך */
 import Icon from './Icon.astro';
+import TrialCta from './TrialCta.astro';
 import { whatsappUrl } from '../config/site';
 ---
 <div class="mcta" data-mobile-cta aria-hidden="true">
-  <a class="btn btn--action mcta__main" href="#contact" data-cta="mobile-sticky-quiz" tabindex="-1">בדיקה בדקה: איפה השיווק נתקע?</a>
+  <TrialCta cta="mobile-sticky-quiz" size="md" class="mcta__main" tabindex="-1" />
   {whatsappUrl && (
     <a class="mcta__icon" href={whatsappUrl} target="_blank" rel="noopener" aria-label="וואטסאפ" data-cta-location="mobile-sticky" tabindex="-1"><Icon name="whatsapp" size={24} /></a>
   )}
@@ -12,12 +13,13 @@ import { whatsappUrl } from '../config/site';
 
 <style>
   .mcta {
-    position: fixed; z-index: 70; inset-inline: 0; bottom: 0; display: flex; gap: 0.5rem;
+    position: fixed; z-index: 70; inset-inline: 0; bottom: 0; display: flex; align-items: center; gap: 0.5rem;
     padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
     background: var(--color-background); box-shadow: 0 -2px 0 var(--color-border); transform: translateY(110%); transition: transform 280ms var(--ease);
   }
   .mcta:global(.is-visible) { transform: none; }
-  .mcta__main { flex: 1; min-height: 52px; font-size: var(--t-base); }
+  :global(html:has(.mcta.is-visible)) { scroll-padding-bottom: 5.5rem; }
+  .mcta :global(.mcta__main) { flex: 1; min-height: 54px; font-size: var(--t-base); padding-inline: 1rem; }
   .mcta__icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-whatsapp); color: var(--color-on-whatsapp); transition: transform 160ms var(--ease); }
   .mcta__icon:active { transform: scale(0.94); }
   @media (min-width: 900px) { .mcta { display: none; } }
