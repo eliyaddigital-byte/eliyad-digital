@@ -21,7 +21,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
     "@fontsource-variable/rubik": "^5.3.0",
-    "astro": "^7.4.13"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
