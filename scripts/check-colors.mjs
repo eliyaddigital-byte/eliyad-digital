@@ -4,13 +4,13 @@
  * Fails (exit 1) if any interface color outside the approved palette appears in
  * source CSS / Astro / TS / SVG / config files.
  *
- *   Approved:  #FAF8F5  #161616  #EE751B  #2563EB   (case-insensitive, also as %23… in data URIs)
+ *   Approved:  #FAF8F5  #161616  #E85D04  #2563EB   (case-insensitive, also as %23… in data URIs)
  *   + client-approved exception (2026-11-29): #25D366 WhatsApp green, defined once as
  *     --color-whatsapp and used ONLY by .btn--whatsapp / buttons that open WhatsApp and the WhatsApp icon of a WhatsApp link (.ftr__whatsapp).
  *   Allowed keywords: transparent, currentColor, inherit, var(--…)
  *
  * Not scanned (real/official assets that must not be recolored):
- *   public/icons/**  (third-party platform logos)   public/brand/boostrize-logo.png (original logo)
+ *   public/icons/**  (third-party platform logos)   public/brand/*.png (raster copy of the logo)
  *   public/media/**  (real photos/video)
  * Defining the four colors is allowed only in src/styles/global.css (:root tokens).
  *
@@ -19,7 +19,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
 
-const APPROVED = new Set(['faf8f5', '161616', 'ee751b', '2563eb', '25d366']);
+const APPROVED = new Set(['faf8f5', '161616', 'e85d04', '2563eb', '25d366']);
 const ROOTS = ['src', 'public', 'scripts', 'backend/google-sheets'];
 const EXT = new Set(['.astro', '.css', '.scss', '.ts', '.tsx', '.js', '.mjs', '.jsx', '.svg', '.html', '.json', '.gs']);
 const SKIP_DIRS = [join('public', 'icons'), join('public', 'media'), 'node_modules', 'dist'];
@@ -72,7 +72,7 @@ for (const f of files) {
 }
 
 if (problems.length) {
-  console.error(`✗ check:colors – ${problems.length} unapproved color use(s). Only #FAF8F5 #161616 #EE751B #2563EB (+ #25D366 for WhatsApp buttons) via var(--color-*) are allowed.\n`);
+  console.error(`✗ check:colors – ${problems.length} unapproved color use(s). Only #FAF8F5 #161616 #E85D04 #2563EB (+ #25D366 for WhatsApp buttons) via var(--color-*) are allowed.\n`);
   console.error(problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);
 }

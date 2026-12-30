@@ -93,7 +93,7 @@ function getSheet_() {
   if (sh.getLastRow() === 0) {
     sh.appendRow(COLUMNS.map((c) => c[1]));
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold').setBackground('#EE751B');
+    sh.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold').setBackground('#E85D04');
     sh.setRightToLeft(true);
   }
   return sh;

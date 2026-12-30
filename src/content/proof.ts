@@ -40,6 +40,18 @@ export type Testimonial = {
   videoUrl?: string; // קישור YouTube/Vimeo
 };
 
+/** ביקורת שהגיעה בוואטסאפ, מוצגת כשיחה. from: 'client' = הלקוח, 'us' = אנחנו. בלי מספר טלפון ובלי פרטים מזהים שלא אושרו */
+export type WhatsappReview = {
+  verified: boolean;
+  /** אישור בכתב לפרסום התקבל? */
+  consentToPublish: boolean;
+  /** דוגמה בלבד: מוצגת עם התווית "דוגמה", ורק בתצוגה מקדימה. לעולם לא באתר החי */
+  example?: boolean;
+  name: string;
+  role: string;
+  messages: { from: 'client' | 'us'; text: string; time: string }[];
+};
+
 export const caseStudies: CaseStudy[] = [
   // דוגמה – למחוק את סימני ההערה ולהחליף בנתונים אמיתיים בלבד:
   // {
@@ -66,6 +78,27 @@ export const testimonials: Testimonial[] = [
   //   quote: 'ציטוט אמיתי מהלקוח',
   // },
 ];
+
+export const whatsappReviews: WhatsappReview[] = [
+  // הדוגמה מראה איך ביקורת תיראה. כשמגיעה ביקורת אמיתית עם אישור: מוסיפים אותה כאן עם verified ו-consentToPublish, ומוחקים את הדוגמה.
+  {
+    verified: false,
+    consentToPublish: false,
+    example: true,
+    name: 'שם הלקוח',
+    role: 'סוג העסק',
+    messages: [
+      { from: 'client', text: 'היי אלייד, רציתי לעדכן אותך', time: '10:42' },
+      { from: 'client', text: 'השבוע דיברתי עם אנשים שבאמת מתעניינים, לא כאלה שסתם השאירו פרטים', time: '10:42' },
+      { from: 'client', text: 'סוף סוף ברור לי על מה אני משלם', time: '10:43' },
+      { from: 'us', text: 'איזה כיף לשמוע! נעבור יחד על השיחות בזום, ונראה מה כדאי להגדיל', time: '10:47' },
+      { from: 'client', text: 'סגור, תודה על הכול', time: '10:48' },
+    ],
+  },
+];
+
+/** הדוגמאות מוצגות רק בבנייה עם PUBLIC_EXAMPLE_REVIEWS=1 (לא מוגדר ב-GitHub, אז האתר החי לא מציג אותן) */
+export const showExampleReviews = import.meta.env.PUBLIC_EXAMPLE_REVIEWS === '1';
 
 export const publishedCases = caseStudies.filter((c) => c.verified);
 export const publishedTestimonials = testimonials.filter((t) => t.verified && t.consentToPublish);

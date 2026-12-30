@@ -73,8 +73,9 @@ export const site = {
     /** Cloudflare Turnstile – לא בשימוש: השאלון לא מציג שום בדיקת "אני לא רובוט" (החלטת בעל האתר, 30.11.2026) */
     turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? '',
     /** גרסת הטופס – לשימוש ב-A/B testing (נשלח עם כל ליד ו-dataLayer) */
+    // offer14-v2 = אותו שאלון, אחרי שיפור העמודים מ-30.12.2026 (תהליך קצר, שאלות קצרות, סדר חדש בגרסה B)
     // offer14-v1 = השאלון של 4 שאלות להצעת 14 ימי הניסיון (1.12.2026). multistep-v1 = השאלון הקודם של 6 שאלות
-    formVariant: (env.PUBLIC_FORM_VARIANT as string | undefined) || 'offer14-v1', // || כי משתנה ריק ב-CI מגיע כמחרוזת ריקה
+    formVariant: (env.PUBLIC_FORM_VARIANT as string | undefined) || 'offer14-v2', // || כי משתנה ריק ב-CI מגיע כמחרוזת ריקה
     requireMarketingConsent: false, // הסכמה לדיוור: תיבה נפרדת, אופציונלית ולא מסומנת מראש (חוק הספאם, סעיף 30א)
     /**
      * גרסת נוסח ההסכמה לדיוור (בשאלון ובמחשבון, MarketingConsent.astro). התאריך נשמר עם כל "כן" בגיליון, בעמודה V (הוכחה).

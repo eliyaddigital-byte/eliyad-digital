@@ -1,5 +1,7 @@
 # COLOR_AUDIT – BoostRize Strict 4-Color System
 
+> **Update 2026-12-30:** brand orange changed from #EE751B to #E85D04 together with the approved logo. New ratios: 5.2:1 with #161616, 3.3:1 on #FAF8F5 (still not for normal text). The tables below are the 2026-11-29 audit.
+
 **Date:** 2026-11-29 · **Skill:** boostrize-design-system v4 + conversion-color-system · **Scope:** whole site (home, quiz, legal pages, thank-you, 404, media preview, generated OG/favicons)
 
 ## Palette

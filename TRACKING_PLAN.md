@@ -25,7 +25,7 @@
 | `form_start` | פוקוס ראשון בטופס | `form_id`, `form_variant` | לא (מיקרו) |
 | `form_step_completed` | מעבר לשלב הבא בשאלון (4 שלבים מ-1.12.2026) | `form_id`, `form_variant`, `form_step` | לא (מיקרו) |
 | `form_error` | שגיאת ולידציה, שרת או רשת | `form_id`, `form_step`, `error_field`, `error_type` (`validation` / `server_validation` / `rate_limited` / `network`) | לא |
-| `generate_lead` | **בשאלון עצמו, מיד אחרי ש-Make החזיר `ok:true`** (לפני המעבר לעמוד התודה). פעם אחת לכל `lead_id` (נשמר ב-localStorage) | `lead_id`, `form_id` (`marketing_diagnosis`), `form_variant` (`offer14-v1` מ-1.12.2026), `home_version`, `currency` | **כן, ההמרה הראשית** |
+| `generate_lead` | **בשאלון עצמו, מיד אחרי ש-Make החזיר `ok:true`** (לפני המעבר לעמוד התודה). פעם אחת לכל `lead_id` (נשמר ב-localStorage) | `lead_id`, `form_id` (`marketing_diagnosis`), `form_variant` (`offer14-v2` אחרי שיפור העמודים מ-30.12.2026, `offer14-v1` מ-1.12.2026), `home_version`, `currency` | **כן, ההמרה הראשית** |
 | `whatsapp_click` | לחיצה על קישור wa.me | `click_location` | כן (משני) |
 | `phone_click` | לחיצה על `tel:` | `click_location` | כן (משני) |
 | `email_click` | לחיצה על `mailto:` | `click_location` | לא |

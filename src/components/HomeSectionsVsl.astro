@@ -2,7 +2,7 @@
 /**
  * כל סקשני עמוד הבית, גרסה B: עמוד ה-VSL בכתובת /vsl/ (ניסוי A/B "home", בקשת הלקוח 30.11.2026; A = HomeSections.astro).
  * VSL-first (החלטת הלקוח, 29.11.2026), ומ-1.12.2026 עם ההצעה של 14 ימי הניסיון:
- * סדר B: כותרת קצרה + סרטון → שאלון → מה אנחנו עושים → 14 הימים → בעיות → השוואה → מחשבון → התאמה → אודות → המלצות → שאלות → סיום.
+ * סדר B: כותרת קצרה + סרטון → שאלון → בעיות → מה אנחנו עושים → 14 הימים → המלצות → השוואה → מחשבון → התאמה → אודות → שאלות → סיום.
  */
 import Hero from './HeroVsl.astro';
 import LeadForm from './LeadForm.astro';
@@ -21,13 +21,13 @@ const { preview = false } = Astro.props;
 ---
 <Hero preview={preview} />
 <LeadForm preview={preview} />
+<Pains />
 <Offer />
 <Process preview={preview} />
-<Pains />
+<Testimonials preview={preview} />
 <Compare />
 <Calculator />
 <Fit />
 <About preview={preview} />
-<Testimonials preview={preview} />
 <Faq />
 <FinalCta />

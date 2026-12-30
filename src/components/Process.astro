@@ -11,6 +11,7 @@ import Icon from './Icon.astro';
 import TrialCta from './TrialCta.astro';
 import { processSection as p, ctaNote } from '../content/home';
 import { site } from '../config/site';
+/** The work photo (media slot #4) shows on /media-preview/ only: it is a still from the same video as the founder photo, so on the pages it looked like a repeat (2026-12-30) */
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const D = site.offer.trialDays;
@@ -57,7 +58,7 @@ const stripLabel = `${p.strip.week1}. ${p.strip.week2}. ${p.strip.decide}.`;
       </ol>
       <!-- Phones: the CTA comes after the steps (on desktop it sits in the sticky intro) -->
       <div class="process__cta process__cta--end"><TrialCta cta="process" /><p class="cta-note">{ctaNote}</p></div>
-      <MediaSlot id="process" preview={preview} class="process__media" alt="המייסד של BoostRize בשיחת עבודה" />
+      {preview && <MediaSlot id="process" preview={preview} class="process__media" alt="המייסד של BoostRize בשיחת עבודה" />}
     </div>
   </div>
 </section>

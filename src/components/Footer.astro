@@ -35,12 +35,12 @@ const year = new Date().getFullYear();
         <p>{site.brand.tagline}</p>
       </div>
       <nav aria-label="ניווט בתחתית העמוד">
-        <h2 class="ftr__h">ניווט</h2>
+        <p class="ftr__h">ניווט</p>
         <ul role="list">{nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
       </nav>
       {(whatsappUrl || telUrl || mailUrl) && (
         <div>
-          <h2 class="ftr__h">יצירת קשר</h2>
+          <p class="ftr__h">יצירת קשר</p>
           <ul role="list">
             {whatsappUrl && <li><a class="ftr__whatsapp" href={whatsappUrl} target="_blank" rel="noopener" data-cta-location="footer"><Icon name="whatsapp" size={20} />וואטסאפ</a></li>}
             {telUrl && <li><a href={telUrl} data-cta-location="footer"><Icon name="phone" size={18} /><span dir="ltr">{site.contact.phone}</span></a></li>}
@@ -52,7 +52,7 @@ const year = new Date().getFullYear();
       )}
       {socials.length > 0 && (
         <div>
-          <h2 class="ftr__h">רשתות</h2>
+          <p class="ftr__h">רשתות</p>
           <ul role="list" class="ftr__social">
             {socials.map(([k, url]) => <li><a href={url} target="_blank" rel="noopener" aria-label={socialLabel[k] || k}><Icon name={k} size={20} /></a></li>)}
           </ul>

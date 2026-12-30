@@ -13,7 +13,7 @@ This skill is how those rules are implemented and enforced in **this** codebase.
 |---|---|---|
 | `--color-background` | #FAF8F5 | ~70%: backgrounds, surfaces, forms, text on dark |
 | `--color-foreground` | #161616 | ~15%: headings, text, menus, borders, dark sections, secondary buttons |
-| `--color-brand` | #EE751B | ~5%: logo, icons, selected graphics. Never normal text on light (2.7:1). OK as text on #161616 |
+| `--color-brand` | #E85D04 | ~5%: logo, icons, selected graphics. Never normal text on light (3.3:1). OK as text on #161616 |
 | `--color-action` | #2563EB | ≤10%: main conversion buttons ONLY, text #FAF8F5 (4.95:1) |
 
 **Client-approved exception (2026-11-29):** `--color-whatsapp` #25D366 with `--color-on-whatsapp` (= #161616, 9.1:1; white text would be 1.9:1 and fail AA). Used only through `.btn--whatsapp` (and the sticky-bar WhatsApp circle `.mcta__icon`) on buttons that open WhatsApp, plus the WhatsApp icon of the footer WhatsApp link (`.ftr__whatsapp`, client request 2026-11-29). Never text, other icons, charts, graphics or backgrounds. `check:colors` flags any other use of the token.
@@ -34,7 +34,7 @@ One priority per decision area; don't add blue elements to "reach" 10%.
 - Disabled: `opacity: .6` on the control is allowed (it is not a decorative shade), plus `disabled` semantics and text.
 
 ## Assets
-- Logo: `public/brand/boostrize-logo.png`, original pixels, light grounds only. Never recolor it (no white/inverted versions without approval).
+- Logo (approved 2026-12-30): `public/brand/boostrize-logo.svg` on light grounds, `boostrize-logo-dark.svg` on dark grounds. Never recolor it or make other versions without approval. Source: `scripts/brand-logo.mjs`, regenerate with `npm run brand`.
 - Third-party platform logos in `public/icons/` and real photos/video in `public/media/` keep their own colors (excluded from the check).
 - Generated assets (OG image, favicons) use only the four colors: `npm run brand`.
 

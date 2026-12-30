@@ -4,20 +4,46 @@
  * או סרטוני המלצה במקומות מדיה #6–#8 (src/content/media.ts). בעמוד התצוגה מוצגים כל המקומות.
  */
 import MediaSlot from './MediaSlot.astro';
-import { publishedTestimonials as items } from '../content/proof';
+import Icon from './Icon.astro';
+import { publishedTestimonials as items, whatsappReviews, showExampleReviews } from '../content/proof';
 import { slot } from '../content/media';
 import { withBase } from '../lib/text';
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
 const videoIds = ['testimonial-1', 'testimonial-2', 'testimonial-3'].filter((id) => preview || slot(id).file);
-const show = items.length > 0 || videoIds.length > 0;
+const chats = whatsappReviews.filter((r) => (r.example ? showExampleReviews : r.verified && r.consentToPublish));
+const show = items.length > 0 || videoIds.length > 0 || chats.length > 0;
+const solo = chats.length === 1 && items.length === 0 && videoIds.length === 0;
 ---
 {show && (
   <section class="band t" id="testimonials" aria-labelledby="t-title" data-section="testimonials">
-    <div class="wrap">
+    <div class:list={['wrap', { 't__solo': solo }]}>
       <div class="section-intro">
         <h2 id="t-title" class="h-section">מה הלקוחות אומרים</h2>
+        {chats.length > 0 && <p class="lede">ככה זה נשמע בוואטסאפ, במילים שלהם.</p>}
       </div>
+      {chats.length > 0 && (
+        <ul class="t__chats" role="list">
+          {chats.map((c) => (
+            <li class="chat">
+              <div class="chat__top">
+                <span class="chat__av" aria-hidden="true"><Icon name="whatsapp" size={24} /></span>
+                <span class="chat__who"><strong>{c.name}</strong><small>{c.role}</small></span>
+                {c.example && <span class="chat__ex">דוגמה</span>}
+              </div>
+              <ol class="chat__log" role="list">
+                {c.messages.map((m) => (
+                  <li class:list={['chat__m', { 'chat__m--us': m.from === 'us' }]}>
+                    <span class="sr-only">{m.from === 'us' ? 'BoostRize:' : `${c.name}:`}</span>
+                    <p>{m.text}</p>
+                    <time>{m.time}</time>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ul>
+      )}
       {videoIds.length > 0 && (
         <div class="t__videos">
           {videoIds.map((id) => <MediaSlot id={id} preview={preview} alt="סרטון המלצה של לקוח" />)}
@@ -41,6 +67,23 @@ const show = items.length > 0 || videoIds.length > 0;
 )}
 
 <style>
+  /* A review that arrived on WhatsApp, drawn as a chat in the site's own colors (WhatsApp green stays on WhatsApp buttons only) */
+  .t__chats { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  .chat { width: 100%; max-width: 32rem; border-radius: var(--r-panel); overflow: hidden; box-shadow: inset 0 0 0 2px var(--color-border); background: var(--color-background); }
+  .chat__top { display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1.25rem; background: var(--color-foreground); color: var(--color-background); }
+  .chat__av { width: 2.75rem; height: 2.75rem; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-background); color: var(--color-foreground); }
+  .chat__who { display: grid; line-height: 1.35; }
+  .chat__who strong { font-size: var(--t-md); }
+  .chat__ex { margin-inline-start: auto; border: 1.5px solid var(--color-brand); color: var(--color-brand); border-radius: var(--r-pill); padding: 0.2rem 0.75rem; font-size: var(--t-sm); font-weight: 700; }
+  .chat__log { display: grid; gap: 0.6rem; padding: 1.25rem; }
+  .chat__m { justify-self: start; max-width: 86%; padding: 0.7rem 0.95rem 0.45rem; border-radius: 16px; border-start-start-radius: 4px; border: 1.5px solid var(--color-border); }
+  .chat__m p { line-height: 1.5; text-wrap: pretty; }
+  .chat__m time { display: block; font-size: 0.8125rem; text-align: end; font-variant-numeric: tabular-nums; }
+  .chat__m--us { justify-self: end; background: var(--color-foreground); color: var(--color-background); border-start-start-radius: 16px; border-start-end-radius: 4px; }
+  @media (min-width: 900px) {
+    .t__solo { display: grid; grid-template-columns: 1fr minmax(0, 32rem); gap: 5rem; align-items: center; }
+    .t__solo .t__chats { margin-top: 0; }
+  }
   .t__videos { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
   .t__videos > :global(*) { scroll-snap-align: start; }
   .t__grid { display: grid; gap: 1.25rem; margin-top: 2rem; }

@@ -3,7 +3,7 @@
  * כל סקשני עמוד הבית, גרסה A: העמוד הרגיל בכתובת הראשית /.
  * ניסוי A/B "home" (בקשת הלקוח, 30.11.2026): A = העמוד הזה, B = עמוד ה-VSL בכתובת /vsl/ (HomeSectionsVsl.astro).
  * מ-1.12.2026 שתי הגרסאות מוכרות את 14 ימי הניסיון. ההבדל ביניהן הוא הפתיחה והמקום של השאלון:
- * סדר A: כותרת + ההצעה + מחשבון → בעיות → מה אנחנו עושים → 14 הימים → סרטון → השוואה → התאמה → אודות → המלצות → שאלות → שאלון.
+ * סדר A: כותרת + ההצעה + מחשבון → בעיות → מה אנחנו עושים → 14 הימים → סרטון → המלצות → השוואה → התאמה → אודות → שאלות → שאלון.
  * preview=true מציג את כל מקומות המדיה עם סרטון הדוגמה ותוויות (עמוד /media-preview/)
  */
 import Hero from './Hero.astro';
@@ -25,9 +25,9 @@ const { preview = false } = Astro.props;
 <Offer />
 <Process preview={preview} />
 <Vsl preview={preview} />
+<Testimonials preview={preview} />
 <Compare />
 <Fit />
 <About preview={preview} />
-<Testimonials preview={preview} />
 <Faq />
 <LeadForm preview={preview} />

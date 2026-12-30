@@ -9,7 +9,7 @@
   /* ---- The only four interface colors ---- */
   --color-background: #FAF8F5;  /* Warm White  ~70% */
   --color-foreground: #161616;  /* Carbon Black ~15% */
-  --color-brand: #EE751B;       /* Brand Orange ~5%  – logo, icons, selected graphics (no text on light) */
+  --color-brand: #E85D04;       /* Brand Orange ~5%  – logo, icons, selected graphics (no text on light) */
   --color-action: #2563EB;      /* Action Blue ≤10% – main conversion buttons ONLY */
 
   /* ---- Client-approved exception (2026-11-29) ----

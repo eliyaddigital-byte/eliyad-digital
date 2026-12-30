@@ -147,7 +147,7 @@ const teaser = dur ? t.replace('{dur}', dur) : t.replace(/\s*ב-\{dur\}/, '').re
   .hero__line { display: block; white-space: nowrap; font-size: var(--s); animation: lineIn 760ms var(--ease) both; animation-delay: var(--d); }
   .hero__line--punch { font-size: min(calc(var(--s) * var(--ratio)), calc(var(--p-fit) * 1cqi)); margin-top: 0.35rem; }
   @supports not (width: 1cqi) { .hero__line { white-space: normal; font-size: inherit; } .hero__line--punch { font-size: 1.5em; } }
-  /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 2.7:1 */
+  /* Emphasis words: the logo's orange (the R) on carbon – orange on the light ground would be only 3.3:1 */
   .hero__em { font-style: normal; color: var(--color-brand); background: var(--color-foreground); padding: 0 0.14em 0.05em; border-radius: 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   @keyframes lineIn { from { opacity: 0; transform: translateY(0.35em); } }
   .hero__sub { margin-top: 1.2rem; font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem); font-weight: 600; line-height: 1.45; max-width: 38ch; text-wrap: pretty; }

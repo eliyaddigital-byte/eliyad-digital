@@ -14,7 +14,7 @@ Apply these project-specific constraints before generic visual-design recommenda
 |---|---|---|
 | background | #FAF8F5 | Warm neutral canvas, surfaces, inverse text |
 | foreground | #161616 | Charcoal text, dark sections, borders, secondary actions |
-| brand | #EE751B | Original brand orange, restrained decorative graphics |
+| brand | #E85D04 | Brand orange (deepened 2026-12-30), restrained decorative graphics |
 | action | #2563EB | Royal blue for primary conversion actions only |
 
 Use semantic aliases referring to these four values. No additional authored gray, white, green, red, blue shades, gradients, opacity-derived decorative shades, or new hover colors. Transparency used to leave a surface unpainted, natural antialiasing, original logo pixels, authentic photographs and authorized external logos are not new authored interface colors. Do not recolor originals without permission. Prefer monochrome graphics where feasible. If embedded external widgets cannot comply, report rather than silently change their brand or break functionality.
@@ -24,7 +24,7 @@ Example (adapt to existing framework):
 :root {
   --color-background: #FAF8F5;
   --color-foreground: #161616;
-  --color-brand: #EE751B;
+  --color-brand: #E85D04;
   --color-action: #2563EB;
   --color-on-action: var(--color-background);
   --color-on-dark: var(--color-background);

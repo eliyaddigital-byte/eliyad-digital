@@ -1,18 +1,19 @@
 ---
 /**
- * Logo – BoostRize, קובץ הלוגו המקורי (public/brand/boostrize-logo.png) – בלי שינוי צבעים.
- * מוצג רק על רקע בהיר (Warm White). לא להציב על רקע כתום או שחור, ולא ליצור גרסאות צבע אחרות בלי אישור.
+ * Logo – BoostRize, קובץ וקטורי (public/brand/boostrize-logo.svg), מאושר מ-30.12.2026. מצויר ב-scripts/brand-logo.mjs.
+ * על רקע בהיר בלבד. לרקע כהה יש קובץ נפרד: boostrize-logo-dark.svg. לא ליצור גרסאות צבע אחרות בלי אישור.
  */
 import { withBase } from '../lib/text';
 interface Props { class?: string; size?: 'sm' | 'md' | 'lg' }
 const { class: cls = '', size = 'md' } = Astro.props;
-const src = withBase('brand/boostrize-logo.png');
+const src = withBase('brand/boostrize-logo.svg');
 ---
-<img class:list={['logo', `logo--${size}`, cls]} src={src} alt="BoostRize" width="396" height="74" decoding="async" translate="no" />
+<img class:list={['logo', `logo--${size}`, cls]} src={src} alt="BoostRize" width="1644" height="296" decoding="async" translate="no" />
 
 <style>
   .logo { display: block; width: auto; max-width: none; }
   .logo--sm { height: 28px; }
   .logo--md { height: 34px; }
   .logo--lg { height: 48px; }
+  @media (min-width: 1024px) { .logo--sm { height: 34px; } }
 </style>

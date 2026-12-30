@@ -62,13 +62,13 @@ const email = site.contact.email;
   </button>
   <div class="a11y__panel" id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title" hidden data-a11y-panel>
     <div class="a11y__head">
-      <h2 id="a11y-title" class="a11y__title" tabindex="-1">תפריט נגישות</h2>
+      <p id="a11y-title" class="a11y__title" tabindex="-1">תפריט נגישות</p>
       <button type="button" class="a11y__close" aria-label="סגירת תפריט הנגישות" data-a11y-close><Icon name="x" size={22} stroke={2.5} /></button>
     </div>
     <p class="a11y__hint">פתיחה וסגירה מהמקלדת: Alt+A</p>
 
     <section class="a11y__sec" aria-labelledby="a11y-prof">
-      <h3 id="a11y-prof" class="a11y__h">פרופילים</h3>
+      <p id="a11y-prof" class="a11y__h">פרופילים</p>
       <ul class="a11y__chips" role="list">
         {profiles.map((p) => (
           <li><button type="button" class="a11y__chip" aria-pressed="false" data-a11y-profile={p.key}><Icon name={p.icon} size={18} />{p.label}</button></li>
@@ -87,7 +87,7 @@ const email = site.contact.email;
 
     {groups.map((g, gi) => (
       <section class="a11y__sec" aria-labelledby={`a11y-g${gi}`}>
-        <h3 id={`a11y-g${gi}`} class="a11y__h">{g.title}</h3>
+        <p id={`a11y-g${gi}`} class="a11y__h">{g.title}</p>
         <ul class="a11y__grid" role="list">
           {g.tiles.map((t) => (
             <li>

@@ -23,7 +23,7 @@ const lines = hero.headline.split('|');
   <div class="wrap hero__grid">
     <div class="hero__copy">
       <h1 id="hero-title" class="hero__title display">
-        <span>{lines.map((l, j) => <span class="hero__line" style={`--d:${j * 110}ms`}>{l}</span>)}</span>
+        <span>{lines.map((l, j) => <span class="hero__line" style={`--d:${j * 110}ms`}>{l}{' '}</span>)}</span>
       </h1>
       <p class="hero__sub">{hero.subheadline}</p>
       <div class="hero__ctas">
